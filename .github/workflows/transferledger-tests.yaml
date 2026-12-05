@@ -14,13 +14,18 @@ on:
 
 jobs:
   test:
-    name: transferledger - Python ${{ matrix.python-version }}
+    name: transferledger - Python ${{ matrix.python-version }}${{ matrix.versions == 'lowest' && ', lowest declared versions' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
+        versions: ["latest"]
+        include:
+          # the lower bounds in pyproject.toml are a claim; this job holds the package to it
+          - python-version: "3.10"
+            versions: "lowest"
     defaults:
       run:
         working-directory: packages/transferledger
@@ -40,6 +45,10 @@ jobs:
       - name: Install the package alone
         run: |
           uv venv --python ${{ matrix.python-version }}
+          if [ "${{ matrix.versions }}" = "lowest" ]; then
+            uv pip compile pyproject.toml --extra test --resolution lowest-direct -o "$RUNNER_TEMP/lowest.txt"
+            uv pip install -r "$RUNNER_TEMP/lowest.txt"
+          fi
           uv pip install -e ".[test]" ruff==0.16.7
 
       - name: Lint and format check
