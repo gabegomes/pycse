@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "transferledger"
-version = "0.2.1"
+version = "0.3.0"
 description = "Readable equations from tabular data, and an account of which parts of a model still hold under a named shift"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,6 +22,7 @@ kan = ["pycse"]      # KAN curve source and KAN rungs (JAX)
 pysr = ["pysr>=2.0"] # symbolic search over pieces (installs Julia on first use)
 sympy = ["sympy>=1.12"] # to_sympy()
 plot = ["matplotlib>=3.7"]
+baselines = ["interpret-core>=0.6"] # the explainable boosting machine among field_baselines()
 test = ["pytest>=7.0"]
 
 [project.scripts]
