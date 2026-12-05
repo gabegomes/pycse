@@ -51,10 +51,10 @@ def _predict(model, Xn, fam):
     return np.asarray(model.predict(Xn), float).ravel()
 
 
-def _fold(X, y, w, tr, te, proto, variants, extra, fam, blocks, rule=None):
+def _fold(X, y, w, tr, te, proto, variants, extra, fam, blocks, rules=None):
     """Everything one train/test split contributes. ``variants`` maps a name to the shift the
     equation is chosen under, already restricted to the training rows (None: random folds).
-    ``rule`` is the one-variable model scored beside the equation, or None."""
+    ``rules`` maps a rung name to a one-variable model scored beside the equation."""
     Xtr, Xte = X.iloc[tr], X.iloc[te]
     ytr, yte, wtr, wte = y[tr], y[te], w[tr], w[te]
     out = {"rows": te, "loss": {}, "drop": {}, "selected": {}, "pred": {}}
@@ -74,9 +74,9 @@ def _fold(X, y, w, tr, te, proto, variants, extra, fam, blocks, rule=None):
         out["loss"][rung], out["pred"][rung] = _loss(fam, yte, mu, wte), mu
         if name is None:
             reference_model = m
-        if rule is not None:
+        for label, rule in (rules or {}).items():
             one = clone(rule).set_params(select_on=shift).fit(Xtr, ytr, sample_weight=wtr)
-            rung = RULE if name is None else f"{RULE}, chosen for {name}"
+            rung = label if name is None else f"{label}, chosen for {name}"
             mu = one.predict(Xte)
             out["loss"][rung], out["pred"][rung] = _loss(fam, yte, mu, wte), mu
             out["selected"][rung] = list(one.variables_)
@@ -194,6 +194,10 @@ class Ledger:
         ceilings: with ``ceiling=True``, per shift that holds out groups, the
             :class:`~transferledger.ceiling.Ceiling`: whether the units differ at all once the
             other variables are known. Read it before a "does not transfer".
+        losses, baselines: per scheme, the mean held-out loss of every row under every rung,
+            and the baseline's loss on the same folds (a rung scored on fewer repeats has its
+            own). :meth:`compare` reads them.
+        units: per scheme, the unit of every row (the group, when groups are held out).
         family, level, n_splits, n_repeats, schemes, meta (rows, columns, units per scheme).
     """
 
@@ -216,6 +220,10 @@ class Ledger:
     preflight: object = None
     meta: dict = field(default_factory=dict)
     ceilings: dict = field(default_factory=dict)
+    losses: dict = field(default_factory=dict)
+    baselines: dict = field(default_factory=dict)
+    units: dict = field(default_factory=dict)
+    tol: float = 0.005
 
     @property
     def ladder(self):
@@ -240,13 +248,164 @@ class Ledger:
             EQUATION if shift is None else f"{EQUATION}, chosen for {shift}"
         ].equation()
 
-    def rule(self, shift=None):
+    def rule(self, shift=None, name=RULE):
         """The one-variable rule fitted to all rows (``rule=True``), chosen on the reference
-        (None) or for a shift."""
-        key = RULE if shift is None else f"{RULE}, chosen for {shift}"
+        (None) or for a shift. ``name`` picks one when several rules were given."""
+        key = name if shift is None else f"{name}, chosen for {shift}"
         if key not in self.models:
             raise KeyError(f"no {key!r}: run transfer_ledger(..., rule=True)")
         return self.models[key].equation()
+
+    def compare(self, a, b, schemes=None, tol=None):
+        """Does rung ``a`` earn its place over rung ``b``?
+
+        The skill of ``a`` minus the skill of ``b`` under each scheme, with an interval from
+        leaving out the scheme's units one at a time. The two rungs are scored on the same
+        held-out rows, so the difference is far better determined than the two intervals of
+        the ladder suggest when read side by side: what the rungs get wrong together cancels.
+
+        Args:
+            a, b: rung names, as in ``ladder.index``. A rule or an equation chosen for a shift
+                has that shift in its name ("one rule, chosen for new ligand").
+            schemes: the schemes to report. Default: all.
+            tol: the smallest difference that counts. Default: the ledger's.
+
+        Returns:
+            one row per scheme: ``difference`` (positive: ``a`` is better), ``lo``, ``hi``,
+            ``units``, ``units where a is better`` (the share of units whose own loss is lower
+            under ``a``) and ``verdict``: ``a is better``, ``b is better`` or ``not told apart``.
+        """
+        if not self.losses:
+            raise ValueError("this ledger was built without per-row losses")
+        tol = self.tol if tol is None else tol
+        rows = []
+        for name in self.schemes if schemes is None else list(schemes):
+            loss, base = self.losses[name], self.baselines[name]
+            for rung in (a, b):
+                if rung not in loss.columns:
+                    raise KeyError(f"no rung {rung!r}; the rungs are {list(loss.columns)}")
+            ok = (loss[[a, b]].notna().all(axis=1)).to_numpy()
+            _, unit_idx = np.unique(np.asarray(self.units[name])[ok], return_inverse=True)
+            g = int(unit_idx.max()) + 1
+
+            def per_unit(v):
+                return np.bincount(unit_idx, weights=v[ok], minlength=g)
+
+            la, lb = per_unit(loss[a].to_numpy()), per_unit(loss[b].to_numpy())
+            ba, bb = per_unit(base[a].to_numpy()), per_unit(base[b].to_numpy())
+            point = lb.sum() / bb.sum() - la.sum() / ba.sum()
+            row = {"scheme": name, "difference": point, "lo": -np.inf, "hi": np.inf, "units": g,
+                   "units where a is better": float(np.mean(la < lb))}  # fmt: skip
+            if g > 1:
+                loo = (lb.sum() - lb) / (bb.sum() - bb) - (la.sum() - la) / (ba.sum() - ba)
+                se = np.sqrt((g - 1) / g * np.sum((loo - loo.mean()) ** 2))
+                half = student_t.ppf(0.5 + self.level / 2, g - 1) * se
+                row["lo"], row["hi"] = point - half, point + half
+            side = _side(point, row["lo"], row["hi"], tol)
+            row["verdict"] = {"helps": "a is better", "hurts": "b is better",
+                              "unclear": "not told apart"}[side]  # fmt: skip
+            rows.append(row)
+        out = pd.DataFrame(rows).set_index("scheme")
+        out.attrs.update(a=a, b=b)
+        return out
+
+    def rungs_for(self, scheme):
+        """The rungs that belong to one scheme, in ladder order, without the baseline.
+
+        The one rule, the equation and the curves exist once per scheme ("equation, chosen for
+        X"); under X the one made for X is kept and the others are left out. Extra models are
+        the same under every scheme.
+        """
+        names = [r for r in self.ladder.index if r != BASELINE]
+        out = []
+        for r in names:
+            made_for = r.partition(", chosen for ")[2] or r.partition(", tuned for ")[2]
+            if made_for:
+                if made_for == scheme:
+                    out.append(r)
+            elif scheme == self.schemes[0] or not any(
+                n in (f"{r}, chosen for {scheme}", f"{r}, tuned for {scheme}") for n in names
+            ):
+                out.append(r)
+        return out
+
+    def standings(self, scheme=None, rung=None, tol=None):
+        """Every other rung against one rung, under one scheme.
+
+        Args:
+            scheme: the reference or a shift. Default: the first shift.
+            rung: the rung the others are measured against. Default: the equation chosen for
+                that scheme.
+            tol: as for :meth:`compare`.
+
+        Returns:
+            a table indexed by rung: its skill, the skill of ``rung`` minus its skill with a
+            jackknife interval (see :meth:`compare`), and whether ``rung`` is "better", "worse"
+            or "not told apart".
+        """
+        scheme = (self.schemes[1] if len(self.schemes) > 1 else self.schemes[0]) if scheme is None else scheme  # fmt: skip
+        if scheme not in self.schemes:
+            raise KeyError(f"no scheme {scheme!r}; the schemes are {self.schemes}")
+        rungs = self.rungs_for(scheme)
+        if rung is None:
+            rung = next(r for r in rungs if r.startswith(EQUATION))
+        words = {"a is better": "better", "b is better": "worse", "not told apart": "not told apart"}  # fmt: skip
+        rows = []
+        for other in rungs:
+            if other == rung:
+                continue
+            c = self.compare(rung, other, schemes=[scheme], tol=tol).loc[scheme]
+            rows.append({"rung": other, "skill": float(self.ladder.loc[other, scheme]),
+                         "difference": c["difference"], "lo": c["lo"], "hi": c["hi"],
+                         "verdict": words[c["verdict"]]})  # fmt: skip
+        out = pd.DataFrame(rows, columns=["rung", "skill", "difference", "lo", "hi", "verdict"])
+        out = out.set_index("rung")
+        out.attrs.update(rung=rung, scheme=scheme, skill=float(self.ladder.loc[rung, scheme]))
+        return out
+
+    def brief(self):
+        """What the ledger says, in a few plain lines per shift.
+
+        For each shift: the skill of the equation chosen for it and whether that is told apart
+        from the training mean; which other rungs it beats, loses to, or is not told apart
+        from; the one rule, if asked for; and the variables by verdict.
+        """
+        pct = f"{100 * self.level:.0f} %"
+        out = []
+        for s in self.schemes[1:]:
+            units = (self.meta or {}).get("units", {}).get(s)
+            out.append(f"{s}" + (f" ({units} units held out in turn)" if units else "") + ":")
+            eq = next(r for r in self.rungs_for(s) if r.startswith(EQUATION))
+            row = self.skill[(self.skill.rung == eq) & (self.skill.scheme == s)].iloc[0]
+            side = _side(row.skill, row.lo, row.hi, self.tol)
+            says = {"helps": "better than the training mean",
+                    "hurts": "worse than the training mean",
+                    "unclear": "not told apart from the training mean"}[side]  # fmt: skip
+            out.append(
+                f"  {eq}: skill {row.skill:.3f} [{row.lo:.3f}, {row.hi:.3f}] ({pct}), {says}"
+            )
+            if self.losses:
+                table = self.standings(s, eq)
+                for verdict, label in (("better", "it is better than"), ("worse", "it is worse than"),
+                                       ("not told apart", "it is not told apart from")):  # fmt: skip
+                    names = [f"{r.partition(',')[0] if ', chosen for ' in r or ', tuned for ' in r else r}"
+                             f" ({v.skill:.3f})" for r, v in table[table.verdict == verdict].iterrows()]  # fmt: skip
+                    if names:
+                        out.append(f"  {label}: {', '.join(names)}")
+            for key in (k for k in self.models if k.endswith(f", chosen for {s}")
+                        and not k.startswith(EQUATION)):  # fmt: skip
+                lines = self.models[key].equation().split("\n")
+                piece = next((ln.strip() for ln in lines if ln.strip().startswith("p0")), None)
+                if piece:
+                    out.append(f"  {key.partition(',')[0]}: {piece}")
+            for frame, word in ((self.block_verdicts, "blocks"), (self.verdicts, "variables")):
+                if len(frame) and s in frame.columns:
+                    groups = frame[s].groupby(frame[s], sort=False).apply(lambda v: list(v.index))
+                    out.append(f"  {word}: " + "; ".join(f"{k}: {', '.join(map(str, v))}"
+                                                           for k, v in groups.items()))  # fmt: skip
+        for name, top in (self.ceilings or {}).items():
+            out.append(f"{name}: {top.state()}")
+        return "\n".join(out)
 
     def summary(self):
         pct = f"{100 * self.level:.0f} %"
@@ -321,6 +480,8 @@ class Ledger:
             "notes": list(self.preflight.warnings) if self.preflight is not None else [],
             **({"ceilings": {k: c.to_dict() for k, c in self.ceilings.items()}}
                if self.ceilings else {}),
+            **({"standings": {s: records(self.standings(s)) for s in self.schemes[1:]}}
+               if self.losses else {}),
         }  # fmt: skip
 
     def to_json(self, path):
@@ -360,7 +521,9 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
             values for an edge as a line. Pass a :class:`~transferledger.model.PieceModel` to
             use other settings. When this rung keeps under a shift what the equation loses,
             the rule is the thing to carry to a new case, and the rest of the equation is
-            detail of the cases seen.
+            detail of the cases seen. Pass ``{name: PieceModel}`` to score several statements
+            side by side, each as a rung of its own name (for example a cut alone and a window
+            alone), and :meth:`Ledger.compare` to ask whether one earns its place over another.
         n_splits: folds per scheme. A group shift with fewer groups leaves one out at a time.
         n_repeats: repeats of schemes whose splits depend on a seed.
         model_repeats: score the extra ``models`` on this many repeats only (default: all).
@@ -393,15 +556,26 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
         raise ValueError(f"the model's family is {proto.family!r} but the ledger's is {fam.name!r}")
     extra = dict(models or {})
     if rule is True:
-        rule = clone(proto).set_params(forms=list(RULE_FORMS), max_variables=1, products=False)
+        rules = {RULE: clone(proto).set_params(forms=list(RULE_FORMS), max_variables=1,
+                                               products=False)}  # fmt: skip
     elif rule is False or rule is None:
-        rule = None
-    elif not isinstance(rule, PieceModel):
-        raise TypeError("rule must be True, False or a PieceModel")
-    elif rule.family != fam.name:
-        raise ValueError(f"the rule's family is {rule.family!r} but the ledger's is {fam.name!r}")
+        rules = {}
+    elif isinstance(rule, PieceModel):
+        rules = {RULE: rule}
+    elif isinstance(rule, dict) and rule and all(isinstance(r, PieceModel) for r in rule.values()):
+        rules = {str(k): r for k, r in rule.items()}
     else:
-        rule = clone(rule)
+        raise TypeError("rule must be True, False, a PieceModel or a dict of named PieceModels")
+    reserved = (BASELINE, EQUATION, CURVES)
+    for label, r in rules.items():
+        if r.family != fam.name:
+            raise ValueError(f"the rule's family is {r.family!r} but the ledger's is {fam.name!r}")
+        if label.startswith(reserved) or label in extra or ", chosen for " in label:
+            raise ValueError(f"{label!r} cannot name a rule: the name is taken by another rung")
+    for label in rules:  # a name that begins another would claim its "chosen for" rungs
+        if any(o != label and o.startswith(label + ", ") for o in rules):
+            raise ValueError(f"rule names must not extend one another: {label!r}")
+    rules = {label: clone(r) for label, r in rules.items()}
     blocks = {b: list(v) for b, v in (blocks or {}).items()}
     schemes = {"reference": reference, **shifts}
 
@@ -433,7 +607,7 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
             extra if r < slow else {},
             fam,
             blocks,
-            rule,
+            rules,
         )
         for _, tr, te, r in tasks
     )
@@ -441,13 +615,14 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
     found = list(dict.fromkeys(k for r in results for k in r["loss"]))
     rungs = (
         [BASELINE]
-        + [k for k in found if k.startswith(RULE)]
+        + [k for r in rules for k in found if k == r or k.startswith(r + ", chosen for ")]
         + [k for k in found if k.startswith(EQUATION)]
         + [k for k in found if k.startswith(CURVES)]
         + [k for k in found if k in extra]
     )
     variables = list(dict.fromkeys(v for r in results for v in r["drop"]))
     skill_rows, contrib_rows, sides, distance, trend_rows, predictions = [], [], {}, {}, [], {}
+    row_losses, row_baselines, row_units = {}, {}, {}
     block_rows, block_sides = [], {}
     reference_boot = None
     for sname, s in schemes.items():
@@ -527,6 +702,13 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
         predictions[sname] = pd.DataFrame(
             {k: np.where(cnt[k] > 0, pred[k] / np.maximum(cnt[k], 1), np.nan) for k in rungs}
         )
+        row_losses[sname] = pd.DataFrame(
+            {k: np.where(cnt[k] > 0, L[k] / np.maximum(cnt[k], 1), np.nan) for k in rungs}
+        )
+        row_baselines[sname] = pd.DataFrame(
+            {k: np.where(cnt[k] > 0, Lb[k] / np.maximum(cnt[k], 1), np.nan) for k in rungs}
+        )
+        row_units[sname] = np.asarray(s.units())
         # loss against distance to the training rows, per unit
         per_unit = pd.DataFrame({"unit": np.asarray(s.units())[seen], "distance": dist[seen] / c,
                                  **{k: L[k][seen] / np.maximum(cnt[k][seen], 1) for k in rungs}})  # fmt: skip
@@ -600,12 +782,12 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
         final[f"{EQUATION}, chosen for {name}"] = (
             clone(proto).set_params(select_on=s).fit(frame, y, sample_weight=w)
         )
-    if rule is not None:
-        final[RULE] = clone(rule).set_params(select_on=None).fit(frame, y, sample_weight=w)
+    for label, one in rules.items():
+        final[label] = clone(one).set_params(select_on=None).fit(frame, y, sample_weight=w)
         for name, s in shifts.items():
             if f"{EQUATION}, chosen for {name}" in final:
-                final[f"{RULE}, chosen for {name}"] = (
-                    clone(rule).set_params(select_on=s).fit(frame, y, sample_weight=w)
+                final[f"{label}, chosen for {name}"] = (
+                    clone(one).set_params(select_on=s).fit(frame, y, sample_weight=w)
                 )
     ceilings = {}
     if ceiling:
@@ -625,7 +807,7 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
                     n_jobs=n_jobs,
                 )
     return Ledger(
-        ceilings=ceilings,
+        ceilings=ceilings, losses=row_losses, baselines=row_baselines, units=row_units, tol=tol,
         skill=skill, contributions=contributions, verdicts=verdicts, blocks=block_table,
         block_verdicts=block_verdicts, memorized=memorized,
         selection=selection, distance=distance,

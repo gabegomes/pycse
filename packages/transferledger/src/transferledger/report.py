@@ -176,6 +176,31 @@ def render(ledger, title="Transfer ledger", preflight=None, ceilings=None):
         + "</p>"
     )
 
+    # ---- is the equation told apart from the other rungs
+    if getattr(ledger, "losses", None) and shifts:
+        parts.append("<h2>Is the equation told apart from the other models?</h2>")
+        parts.append(
+            "<p>Under each shift, the skill of the equation chosen for that shift minus the skill of every "
+            "other model, on the rows both were scored on. The interval comes from leaving out the shift's "
+            "units one at a time. A model whose interval includes zero is not told apart from the equation "
+            "by this table, whichever of the two has the higher skill.</p>"
+        )
+        chip = {"better": "good", "worse": "bad", "not told apart": "mute"}
+        says = {"better": "equation better", "worse": "equation worse", "not told apart": "not told apart"}  # fmt: skip
+        for s in shifts:
+            table = ledger.standings(s)
+            rows = [[_e(name), _num(r.skill), f"{r.difference:+.3f}", f"[{_num(r.lo)}, {_num(r.hi)}]",
+                     f'<span class="chip {chip[r.verdict]}">{says[r.verdict]}</span>']
+                    for name, r in table.iterrows()]  # fmt: skip
+            parts.append(
+                f"<h3>{_e(s)}: {_e(table.attrs['rung'])}, skill {_num(table.attrs['skill'])}</h3>"
+                + _table(
+                    ["model", "its skill", "equation minus model", f"{pct} interval", ""],
+                    rows,
+                    numeric=(1, 2, 3),
+                )  # fmt: skip
+            )
+
     # ---- do the units differ at all
     for name, top in (ceilings or {}).items():
         parts.append(f"<h2>Do the {_e(top.unit)}s differ at all?</h2>")

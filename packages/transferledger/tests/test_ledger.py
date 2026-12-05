@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from transferledger import BeyondRange, NewGroups, preflight, transfer_ledger
+from transferledger import BeyondRange, NewGroups, PieceModel, preflight, transfer_ledger
 from transferledger.ledger import _intervals
 
 
@@ -177,6 +177,91 @@ def test_no_rule_rung_unless_asked():
         L.rule()
     with pytest.raises(TypeError):
         transfer_ledger(X, y, NewGroups(g, "new group"), rule="window", n_repeats=1)
+
+
+def test_several_rules_side_by_side_and_compare():
+    """A window in a group property. A cut alone can keep only one of its two edges, and
+    compare() says that the window earns its place over it on groups never seen."""
+    rng = np.random.default_rng(0)
+    n_groups, per = 40, 10
+    g = np.repeat(np.arange(n_groups), per)
+    size = rng.uniform(20, 40, n_groups)
+    x = rng.normal(size=len(g))
+    y = 2.0 * ((size[g] > 25) & (size[g] < 31)) + 0.5 * x + 0.2 * rng.normal(size=len(g))
+    X = pd.DataFrame({"size": size[g], "x": x, "noise": rng.normal(size=n_groups)[g]})
+    rules = {
+        "one cut": PieceModel(forms=["step"], max_variables=1, products=False),
+        "one window": PieceModel(forms=["window"], max_variables=1, products=False),
+    }
+    L = transfer_ledger(X, y, NewGroups(g, "new group"), rule=rules, n_repeats=1)
+    lad = L.ladder
+    assert list(lad.index[1:5]) == [
+        "one cut", "one cut, chosen for new group", "one window", "one window, chosen for new group",
+    ]  # fmt: skip
+    a, b = "one window, chosen for new group", "one cut, chosen for new group"
+    c = L.compare(a, b)
+    assert list(c.index) == ["reference", "new group"] and c.loc["new group", "units"] == n_groups
+    assert c.loc["new group", "verdict"] == "a is better" and c.loc["new group", "lo"] > 0
+    assert np.isclose(
+        c.loc["new group", "difference"], lad.loc[a, "new group"] - lad.loc[b, "new group"]
+    )
+    assert L.compare(b, a).loc["new group", "verdict"] == "b is better"
+    same = L.compare("equation", "equation")
+    assert (same["difference"] == 0).all() and (same["verdict"] == "not told apart").all()
+    assert "W(size" in L.rule("new group", name="one window")
+    assert "S((size" in L.rule(name="one cut")
+    with pytest.raises(KeyError):
+        L.compare("equation", "no such rung")
+    with pytest.raises(KeyError):
+        L.rule()  # no rung is called "one rule" here
+    for bad in ({"equation": rules["one cut"]}, {"a": rules["one cut"], "a, b": rules["one cut"]}):
+        with pytest.raises(ValueError):
+            transfer_ledger(X, y, NewGroups(g, "new group"), rule=bad, n_repeats=1)
+
+
+def test_standings_and_brief_put_the_equation_among_the_other_rungs():
+    from sklearn.linear_model import LinearRegression
+
+    X, y, g = grouped_data(n_groups=12, per=8, seed=2)
+    L = transfer_ledger(X, y, NewGroups(g, "new group"), models={"line": LinearRegression()},
+                        rule=True, n_repeats=1)  # fmt: skip
+    assert L.rungs_for("reference") == ["one rule", "equation", "curves", "line"]
+    assert L.rungs_for("new group") == ["one rule, chosen for new group",
+                                        "equation, chosen for new group",
+                                        "curves, tuned for new group", "line"]  # fmt: skip
+    table = L.standings()  # the first shift, against the equation chosen for it
+    assert table.attrs["rung"] == "equation, chosen for new group"
+    assert list(table.index) == [
+        "one rule, chosen for new group",
+        "curves, tuned for new group",
+        "line",
+    ]
+    assert set(table["verdict"]) <= {"better", "worse", "not told apart"}
+    assert np.isclose(table.loc["line", "difference"],
+                      L.ladder.loc["equation, chosen for new group", "new group"]
+                      - L.ladder.loc["line", "new group"])  # fmt: skip
+    on_reference = L.standings("reference", "curves")
+    assert "equation" in on_reference.index and "curves" not in on_reference.index
+    text = L.brief()
+    assert text.startswith("new group (12 units held out in turn):")
+    assert "equation, chosen for new group: skill" in text and "one rule: p0 = " in text
+    assert "variables: " in text
+    assert "new group" in L.to_dict()["standings"]
+    with pytest.raises(KeyError):
+        L.standings("no such shift")
+
+
+def test_compare_with_a_rung_scored_on_fewer_repeats():
+    """An extra model scored on one repeat is compared on its own folds' baseline."""
+    from sklearn.linear_model import LinearRegression
+
+    X, y, g = grouped_data(n_groups=12, per=8, seed=2)
+    L = transfer_ledger(X, y, NewGroups(g, "new group"), models={"line": LinearRegression()},
+                        n_repeats=2, model_repeats=1)  # fmt: skip
+    c = L.compare("equation", "line")
+    lad = L.ladder
+    assert np.allclose(c["difference"], lad.loc["equation"] - lad.loc["line"])
+    assert (c["lo"] <= c["difference"]).all() and (c["difference"] <= c["hi"]).all()
 
 
 def test_ceiling_in_the_ledger_says_when_units_do_not_differ(tmp_path):
