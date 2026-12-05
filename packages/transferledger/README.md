@@ -181,6 +181,38 @@ ligand terms carried, the rate it had learned for one of the two reactions did n
 ligands in the window active in the table, 0.76 among the new ones). A rule has fewer terms
 that can fail in this way (`KAN_Prospective_Followup`, a post hoc analysis).
 
+**Two rungs, told apart or not.** A higher skill is not yet a better model: two rungs scored on
+the same held-out rows share most of their luck. `ledger.compare(a, b)` gives the difference in
+skill of two rungs on the rows both were scored on, with an interval from leaving out the
+shift's units one at a time, and says "a is better", "b is better" or "not told apart".
+`ledger.standings(shift)` does this for every rung against the equation, and `ledger.brief()`
+says the result in words. `rule` also takes several named rules, to put a hypothesis and its
+rival on the same folds:
+
+```python
+one = PieceModel(family="binomial", max_variables=1, products=False)
+ledger = transfer_ledger(X, y, NewGroups(ligand, "new ligand"), family="binomial",
+                         rule={"one cut": clone(one).set_params(forms=["step"]),
+                               "one window": clone(one).set_params(forms=["window"])})
+ledger.compare("one window, chosen for new ligand", "one cut, chosen for new ligand")
+```
+
+On the 90 phosphines the equation says "active inside a window of buried volume", and the
+published reading is a single cut. Given the buried volume alone, the window scores 0.041
+higher than the cut on hidden ligands, with an interval of -0.003 to 0.086: not told apart. The
+lower edge of the window rests on 7 of the 90 ligands (`KAN_Field_Baselines`).
+
+**The field's baselines.** Whether an equation holds on new cases means little until the models
+a field already uses have been put to the same rows. `field_baselines(family)` returns them as
+scikit-learn estimators, ready for `transfer_ledger(..., models=field_baselines(family))`:
+threshold analysis (one variable, one cut: `ThresholdRule`), a linear model, a random forest,
+and, where installed, an explainable boosting machine without and with pairs
+(`pip install "transferledger[baselines]"`) and SISSO (`pip install "pycse[sisso]"`).
+`baseline_status()` says which are missing and why. On the same 90 phosphines, on hidden
+ligands, a random forest (0.41) is level with the additive curves (0.42) and better than the
+equation (0.29; difference -0.128, interval -0.210 to -0.046). The equation is shorter and
+names the window; it is not the best predictor on that table, and the ledger now says so.
+
 ## Before fitting
 
 ```python
@@ -324,6 +356,7 @@ ladder with intervals, each variable under each shift with its verdict, and the 
 ## Command line
 
 ```
+transferledger run       data.csv --target yield --group site
 transferledger preflight data.csv --target yield --group site
 transferledger fit       data.csv --target yield --select-on group:site --save equation.json
 transferledger ledger    data.csv --target yield --group site --time date --report ledger.html
@@ -331,6 +364,13 @@ transferledger plan      data.csv --target yield --group site --floor
 transferledger predict   equation.json new_rows.csv --out predictions.csv
 transferledger truth
 ```
+
+`run` is the whole analysis of a new table in one call: the pre-check, the ledger with the
+one-rule rung and the field's baselines as extra rungs, whether the units of each `--group`
+differ at all, and a few lines saying in words what came out. It writes `report.html`,
+`ledger.json`, `equation.json` and `equation.py` to a folder (`--out`, default
+`<data>_ledger`). The family is read from the target (0/1 gives binomial) unless `--family` is
+given; `--baselines fast` keeps the three quick baselines, `--baselines none` leaves them out.
 
 `--group`, `--time` and `--beyond COL[:high|low|both]` each add a shift and may be repeated;
 `--clusters K` holds out regions of the numeric columns when there are no labels. A column that
@@ -363,6 +403,8 @@ hold each above a stated floor, so a change that makes the method quietly worse 
 |---|---|
 | `PieceModel(source, family, forms, select_on, products, ...)` | the equation; scikit-learn estimator with `fit`, `predict`, `equation()`, `terms_`, `components(X)`, `support(X)` |
 | `transfer_ledger(X, y, shifts, model, models, blocks, rule, ceiling, ...)` | the ledger: `.ladder`, `.skill`, `.contributions`, `.verdicts`, `.blocks`, `.memorized`, `.selection`, `.distance`, `.models`, `.predictions`, `.rule(shift)`, `.ceilings` |
+| `ledger.compare(a, b)`, `ledger.standings(shift)`, `ledger.brief()` | are two rungs told apart on the held-out rows; every rung against the equation; the result in words |
+| `field_baselines(family)`, `baseline_status()` | the standard models as extra rungs: `ThresholdRule`, linear model, random forest, EBM, SISSO (`AsProbability` and `Bounded` wrap a regressor for a yes/no target and keep a formula's predictions in range) |
 | `preflight(X, y, shifts)` | what the data can support |
 | `unit_ceiling(X, y, shift)` | what knowing the group adds on groups already seen, and how much of it the group's description reaches: `.state()`, `.ceiling()`, `.captured()`, `.skill`, `.adds` |
 | `learning_curve(X, y, shift)` | skill on unseen groups against the number of groups trained on: `.curve`, `.state()`, `.floor()`, `.advice()` |
@@ -377,9 +419,23 @@ hold each above a stated floor, so a change that makes the method quietly worse 
 
 ## Status
 
-Version 0.2. The equation's shape parameters (where a step sits, how wide it is) come from the
+Version 0.3. The equation's shape parameters (where a step sits, how wide it is) come from the
 curve and are not refined against the data afterwards. Missing values are an error, not
 handled. Families beyond gaussian, binomial and poisson are not built.
+
+Changes in 0.3.0 (additions only; every table of 0.2.1 is unchanged):
+
+- Added `Ledger.compare(a, b)`: the difference in skill of two rungs on the rows both were
+  scored on, with a delete-one-unit interval and a verdict. `Ledger.standings(shift)` compares
+  every rung with the equation, `Ledger.brief()` says it in words, and the report has a section
+  "Is the equation told apart from the other models?". The ledger keeps the per-row losses it
+  needs for this (`ledger.losses`, `ledger.baselines`, `ledger.units`).
+- `rule` also takes `{name: PieceModel}`: several one-variable rules scored side by side
+  (a cut against a window).
+- Added `field_baselines(family)` and `baseline_status()`: threshold analysis
+  (`ThresholdRule`), linear model, random forest, explainable boosting machine and SISSO as
+  extra rungs. New extra: `transferledger[baselines]`.
+- Added `transferledger run`: a new table to a report in one call.
 
 Changes in 0.2.1:
 
