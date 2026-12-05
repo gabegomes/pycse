@@ -191,9 +191,11 @@ rival on the same folds:
 
 ```python
 one = PieceModel(family="binomial", max_variables=1, products=False)
-ledger = transfer_ledger(X, y, NewGroups(ligand, "new ligand"), family="binomial",
-                         rule={"one cut": clone(one).set_params(forms=["step"]),
-                               "one window": clone(one).set_params(forms=["window"])})
+rules = {
+    "one cut": clone(one).set_params(forms=["step"]),
+    "one window": clone(one).set_params(forms=["window"]),
+}
+ledger = transfer_ledger(X, y, NewGroups(ligand, "new ligand"), family="binomial", rule=rules)
 ledger.compare("one window, chosen for new ligand", "one cut, chosen for new ligand")
 ```
 
