@@ -157,7 +157,9 @@ which is for estimators).
 A standalone, field-neutral package (own `pyproject.toml`, README and tests; core depends only on
 numpy, scipy, pandas, scikit-learn; no import of pycse except the optional KAN curve source). It
 replaced `pycse.sklearn.kan_symbolic`. Install with `pip install -e packages/transferledger`
-(extras: `kan`, `pysr`, `sympy`); it is not a dependency of pycse.
+(extras: `kan`, `pysr`, `sympy`, `baselines`); it is not a dependency of pycse. It needs
+scikit-learn 1.6 or later (shuffled group folds). CI also runs its tests at the lowest declared
+versions, so keep the lower bounds in its `pyproject.toml` true.
 - `PieceModel` - the equation of named pieces. Curve source `"spline"` (default: penalized
   additive splines, exact and repeatable), `"kan"`, or any object with `fit`/`curves`. Families
   gaussian, binomial, poisson. Tables in, text columns, sample weights; missing values are an
@@ -179,6 +181,22 @@ replaced `pycse.sklearn.kan_symbolic`. Install with `pip install -e packages/tra
   existing table
   `ceiling=True` runs `unit_ceiling` for each `NewGroups` shift and puts it in the summary,
   the report ("Do the units differ at all?") and the JSON (`ledger.ceilings`). Opt-in too
+  `rule={name: PieceModel(...)}` gives several rule rungs on the same folds (one cut against
+  one window in `KAN_Field_Baselines`)
+- `ledger.compare(a, b)` - the skill of rung `a` minus the skill of rung `b` on the rows both
+  were scored on, with the same jackknife interval; "not told apart" when the interval
+  includes zero or the difference is under `tol` (0.005). `ledger.standings(scheme, rung)`
+  does it for every other rung, `ledger.rungs_for(scheme)` lists the rungs of a shift and
+  `ledger.brief()` says the result in sentences. A higher skill alone is not "better": say
+  better only when `compare` does
+- `field_baselines(family)` (`baselines.py`) - the models the field already uses, as
+  scikit-learn estimators for `transfer_ledger(models=...)`: threshold analysis
+  (`ThresholdRule`), linear model, random forest, explainable boosting machine without and
+  with pairs (`interpret-core`, extra `baselines`) and SISSO (`pycse[sisso]`).
+  `baseline_status()` says which optional ones are missing; a missing one is left out. In
+  `KAN_Field_Baselines` the best of these is better than the equation in 8 of 14 shifts and
+  not told apart from it in 6; in none is the equation better. The equation is the short,
+  testable rung, not the most accurate one: do not describe it as the best predictor
 - `preflight()` - distinct values, group-level variables, variance between groups, duplicates
 - `unit_ceiling(X, y, NewGroups(...))` (`ceiling.py`) - on random folds (every unit seen), what
   the unit's identity adds over the variables that change within a unit (additive curves, and
@@ -214,7 +232,10 @@ replaced `pycse.sklearn.kan_symbolic`. Install with `pip install -e packages/tra
   A rule that accepted a form within 1.5 standard errors of the curve was tried and dropped: on
   a yes/no target it let a V stand in for a window (the curve's noise says nothing about
   whether a shape predicts); held-out rows decide instead
-- `cli.py`: `transferledger preflight|fit|ledger|plan|predict|truth` on CSV/TSV/Parquet files
+- `cli.py`: `transferledger run|preflight|fit|ledger|plan|predict|truth` on CSV/TSV/Parquet
+  files. `transferledger run table.csv --target yield --group ligand` does the whole analysis
+  of a new table (pre-check, ledger with rule, ceiling and the field's baselines, then
+  `report.html`, `ledger.json`, `equation.json` and `equation.py` in `--out`)
 - `truth.py`: eight known-answer problems; `scorecard(seeds)` gives the share of runs in which
   each fact is recovered, and the slow test holds each above its floor in `FLOORS`. Rerun
   `transferledger truth --seeds 20` after any change to forms, selection or curve sources
@@ -251,6 +272,18 @@ repeats H3 to H6 with the repaired fit (same verdicts), and runs `unit_ceiling`,
 cores with transferledger 0.2.1; `PROSP_RESUME=<folder>` keeps each long step so that an
 interrupted run continues). The Ledger and Planning notebooks were run with 0.2.0; 0.2.1 gives
 the same ledger on the 90 phosphines to within 1e-6.
+`KAN_Field_Baselines` puts the field's baselines beside the rungs of the ledger notebook on its
+five tables (built by running that notebook's data cells, so `KAN_Transfer_Ledger.ipynb` must be
+beside it), scores one cut against one window in the buried volume of the 90 phosphines (hidden
+ligands, the 23 later ligands, refits with ligands left out or resampled), and lists the 17
+plain phosphines of the kraken set below 25.1 % that no table has tested, with the equation's
+forecast and that of a rival with no lower edge (about two hours on four cores with
+transferledger 0.3.0; `FIELD_RESUME=<folder>`, `FIELD_FAST=1`; needs `rdkit`, `pypdf`,
+`interpret-core`, `TorchSisso`). Its sections 1 and 2 are post hoc: the window is not told
+apart from one cut on hidden ligands (+0.041 [-0.003, 0.086]), and its lower edge rests on
+four tri-n-alkylphosphines. `PROSPECTIVE_TEST_2.md` (same folder) holds H12 to H15, written
+before a second ligand table was fitted, and H16 to H18 for a bench plate of small phosphines
+that has not been run; do not edit its predictions, append outcomes.
 All of them download their data at run time and are not executed in CI.
 
 ### Utilities
