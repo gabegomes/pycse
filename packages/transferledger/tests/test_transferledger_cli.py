@@ -59,6 +59,29 @@ def test_ledger_with_report(csv, capsys, tmp_path):
     assert "new site" in json.loads(tables.read_text(encoding="utf-8"))["ceilings"]
 
 
+def test_run_is_the_whole_analysis_in_one_call(csv, capsys, tmp_path):
+    out = tmp_path / "result"
+    assert main(["run", str(csv), "--target", "response", "--group", "site", "--repeats", "1",
+                 "--baselines", "fast", "--out", str(out)]) == 0  # fmt: skip
+    text = capsys.readouterr().out
+    assert "family: gaussian" in text and "In words" in text and "new site (12 units" in text
+    assert (
+        "one rule" in text and "random forest" in text and "report.html (open this first)" in text
+    )
+    page = (out / "report.html").read_text()
+    assert (
+        "Is the equation told apart from the other models?" in page and "threshold analysis" in page
+    )
+    tables = json.loads((out / "ledger.json").read_text())
+    assert {r["rung"] for r in tables["standings"]["new site"]} >= {"random forest", "linear model"}
+    assert "ceilings" in tables and (out / "equation.json").exists()
+    namespace = {}
+    exec((out / "equation.py").read_text(), namespace)
+    assert callable(namespace["predict"])
+    with pytest.raises(SystemExit, match="name what a new case is"):
+        main(["run", str(csv), "--target", "response"])
+
+
 def test_errors_are_plain(csv):
     with pytest.raises(SystemExit, match="no column 'nope'"):
         main(["preflight", str(csv), "--target", "nope"])

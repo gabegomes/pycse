@@ -1,5 +1,6 @@
 """Command line: a pre-check, an equation or a full ledger from a CSV file in one call.
 
+    transferledger run       data.csv --target yield --group ligand
     transferledger preflight data.csv --target yield --group ligand
     transferledger fit       data.csv --target yield --select-on group:ligand --save equation.json
     transferledger ledger    data.csv --target yield --group ligand --group base --report ledger.html
@@ -14,11 +15,13 @@ with ``--keep``.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 import numpy as np
 import pandas as pd
 
+from .baselines import baseline_status, field_baselines
 from .ceiling import unit_ceiling
 from .detection import detectable
 from .learning import learning_curve
@@ -161,6 +164,64 @@ def cmd_ledger(args):
     return 0
 
 
+FAST_BASELINES = ("threshold analysis", "linear model", "random forest")
+
+
+def cmd_run(args):
+    """A new table in one call: pre-check, ledger with the rule rung and the field's baselines,
+    whether the units differ at all, then the report, the tables and the equation in a folder."""
+    X, y, shifts, weight = _prepare(args)
+    if not shifts:
+        raise SystemExit(
+            "name what a new case is: --group COL, --time COL, --beyond COL or --clusters K"
+        )
+    family = args.family
+    if family == "auto":
+        values = set(np.unique(y[~np.isnan(y)]).tolist())
+        family = "binomial" if values <= {0.0, 1.0} and len(values) == 2 else "gaussian"
+        print(f"family: {family} (the target has "
+              f"{'the two values 0 and 1' if family == 'binomial' else f'{len(values)} distinct values'})")  # fmt: skip
+    args.family = family
+    models = {}
+    if args.baselines != "none" and family in ("gaussian", "binomial"):
+        models = field_baselines(family, random_state=args.seed)
+        if args.baselines == "fast":
+            models = {k: models[k] for k in FAST_BASELINES}
+        else:
+            for name, why in baseline_status().items():
+                if why:
+                    print(f"baseline left out: {name} ({why})")
+    elif args.baselines != "none":
+        print(f"no baselines for the {family} family")
+    blocks = {}
+    for item in args.block or []:
+        name, _, cols = item.partition("=")
+        blocks[name] = [c.strip() for c in cols.split(",") if c.strip()]
+    ledger = transfer_ledger(
+        X, y, shifts, model=_model(args), models=models, family=family, sample_weight=weight,
+        blocks=blocks, rule=True, ceiling=any(isinstance(s, NewGroups) for s in shifts.values()),
+        n_repeats=args.repeats, model_repeats=1, n_jobs=args.jobs, random_state=args.seed,
+    )  # fmt: skip
+    print(ledger.preflight)
+    print()
+    print(ledger)
+    print("\nIn words\n--------")
+    print(ledger.brief())
+    out = args.out or os.path.splitext(os.path.basename(str(args.data)))[0] + "_ledger"
+    os.makedirs(out, exist_ok=True)
+    ledger.report(os.path.join(out, "report.html"), title=args.title or f"Transfer ledger: {args.target}")  # fmt: skip
+    ledger.to_json(os.path.join(out, "ledger.json"))
+    first = next(iter(shifts))
+    chosen = ledger.models.get(f"equation, chosen for {first}")
+    if chosen is not None:
+        chosen.save(os.path.join(out, "equation.json"))
+        with open(os.path.join(out, "equation.py"), "w", encoding="utf-8") as f:
+            f.write(chosen.to_python())
+    print(f"\nwritten to {out}{os.sep}: report.html (open this first), ledger.json"
+          + (f", equation.json and equation.py (the equation chosen for {first})" if chosen is not None else ""))  # fmt: skip
+    return 0
+
+
 def cmd_plan(args):
     X, y, shifts, weight = _prepare(args)
     groups = {k: s for k, s in shifts.items() if isinstance(s, NewGroups)}
@@ -266,6 +327,30 @@ def build_parser():
         description="Readable equations from a table, and which parts of them hold under a named shift.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser(
+        "run",
+        help="a new table in one call: ledger, one rule, the field's baselines, report",
+    )
+    _common(p)
+    p.add_argument("--family", default="auto", choices=["auto", "gaussian", "binomial", "poisson"],
+                   help="auto: binomial for a 0/1 target, gaussian otherwise")  # fmt: skip
+    p.add_argument(
+        "--forms", action="append", help="VAR=form[,form]: the forms to try for a variable"
+    )
+    p.add_argument("--no-products", action="store_true", help="do not admit products of pieces")
+    p.add_argument(
+        "--block", action="append", help="NAME=col,col: variables to also remove together"
+    )
+    p.add_argument("--baselines", default="all", choices=["all", "fast", "none"],
+                   help="the field's models as extra rungs: all that are installed, the three "
+                        "fast ones (threshold analysis, linear model, random forest), or none")  # fmt: skip
+    p.add_argument("--repeats", type=int, default=5)
+    p.add_argument("--jobs", type=int, default=None, help="parallel workers")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out", help="folder for the report and tables (default: <data>_ledger)")
+    p.add_argument("--title", help="title of the report")
+    p.set_defaults(run=cmd_run)
 
     p = sub.add_parser("preflight", help="what the data can support, before fitting")
     _common(p)
