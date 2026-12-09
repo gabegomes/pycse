@@ -281,3 +281,30 @@ are not told apart, H17's statement holds, and H18's statement holds:
 
 Each hypothesis is reported as held, failed, undecided or not testable, with the reason. None
 is dropped or redefined after the analysis.
+
+## Outcome of part 1 (added 2026-12-09 after the analysis; the predictions above are unchanged)
+
+Scored in `KAN_Hydrogenation_Ligands.ipynb` with transferledger 0.3.0, as fixed above.
+
+| | statement | found | verdict |
+|---|---|---|---|
+| H12 (a) | `unit_ceiling` says "units differ" | knowing the ligand adds +0.181 [0.117, 0.244] | held |
+| H12 (b) | ligand block "transfers"; the equation keeps a ligand descriptor; skill above zero | "transfers"; four ligand descriptors; 0.142 [0.086, 0.198] | held |
+| H13 (a) | the KAN is below the curves | -1.030 against 0.185 | held |
+| H13 (b) | the equation is not better than the random forest | equation minus forest -0.106 [-0.145, -0.066] | held |
+| H13 (c) | the equation is better than the threshold analysis | +0.094 [0.048, 0.140] | held |
+| H14 | a new kind of ligand is harder than a new ligand | 0.005 against 0.142 | held |
+| H15 | for \|ee\| the equation's skill on new ligands is lower than for activity | 0.203 [0.128, 0.278] against 0.142 | failed |
+
+Three of the four held. H15 failed as written. The number it compares does not separate the
+ligand from the substrate: the \|ee\| equation is two substrate indicators and one step in an
+octant of the buried volume, its substrate block is worth 0.196 [0.129, 0.264] on new ligands
+and its ligand block -0.034 [-0.087, 0.020] (verdict "undetermined"), while for activity the
+ligand block is worth 0.091 [0.029, 0.153] and the substrate block 0.003. A prediction about the
+ligand block would have held; the one that was written did not.
+
+New substrate (no prediction): for activity only the curves tuned for that shift have an
+interval above zero (0.181 [0.029, 0.332]); for \|ee\| no rung is told apart from the training
+mean.
+
+Part 2 has no outcome: the plate has not been run.

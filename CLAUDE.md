@@ -281,9 +281,15 @@ forecast and that of a rival with no lower edge (about two hours on four cores w
 transferledger 0.3.0; `FIELD_RESUME=<folder>`, `FIELD_FAST=1`; needs `rdkit`, `pypdf`,
 `interpret-core`, `TorchSisso`). Its sections 1 and 2 are post hoc: the window is not told
 apart from one cut on hidden ligands (+0.041 [-0.003, 0.086]), and its lower edge rests on
-four tri-n-alkylphosphines. `PROSPECTIVE_TEST_2.md` (same folder) holds H12 to H15, written
-before a second ligand table was fitted, and H16 to H18 for a bench plate of small phosphines
-that has not been run; do not edit its predictions, append outcomes.
+four tri-n-alkylphosphines. `KAN_Hydrogenation_Ligands` runs the ledger with the same rungs on
+192 chiral ligands in Rh-catalysed hydrogenation (Kalikadien 2024, workbook from
+4TU.ResearchData; needs `openpyxl`; about two and three quarter hours on four cores;
+`HYDRO_RESUME=<folder>`, `HYDRO_FAST=1`) and scores H12 to H15: the ligand descriptors transfer
+to new ligands (equation 0.142 [0.086, 0.198], random forest 0.247), not to new kinds of ligand
+for the equation; H12 to H14 held, H15 failed (the |ee| equation's skill comes from the
+substrates). `PROSPECTIVE_TEST_2.md` (same folder) holds H12 to H15, written before that table
+was fitted (outcome appended), and H16 to H18 for a bench plate of small phosphines that has
+not been run; do not edit its predictions, append outcomes.
 All of them download their data at run time and are not executed in CI.
 
 ### Utilities
