@@ -215,7 +215,7 @@ def test_ale_of_a_linear_model_has_the_raw_slope():
     slope = (a.y[-1] - a.y[0]) / (a.x_raw[-1] - a.x_raw[0])
     assert abs(slope - 2.0) < 0.1
     assert np.allclose(a.extra["copy"], a.y)
-    # centred on the mean prediction
+    # centered on the mean prediction
     assert (
         abs(np.mean(lr.predict(scaler.transform(X))) - np.interp(np.median(X[:, 0]), a.x_raw, a.y))
         < 0.5

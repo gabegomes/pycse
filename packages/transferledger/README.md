@@ -270,7 +270,7 @@ a gradient-boosting model in which a group may also change how the other variabl
 identity adds is the most any description of the group could add. If that cannot be told from
 zero the state is "nothing to explain": the table cannot test a description of the group,
 however many groups it has, and "does not transfer" says nothing about the description. This
-is what happened on an outside table of Ni-catalysed C-N couplings, where every active
+is what happened on an outside table of Ni-catalyzed C-N couplings, where every active
 reaction also ran without the metal: knowing the ligand added +0.001 [-0.006, +0.008].
 Otherwise `captured()` is the share of the ceiling that the description reaches on groups
 already seen; whether it carries to a new group is the ledger's verdict.
@@ -333,11 +333,11 @@ differ (identity adds +0.072 [+0.033, +0.112]). The ledger gives the ligand bloc
 why: with 53 ligands a trend must capture 49 % of the ligand-to-ligand differences to be
 established, and the best real descriptor captures 11 %.
 
-Two further predictions concerned the threshold itself (notebook `KAN_Prospective_Followup`).
+Two more predictions concerned the threshold itself (notebook `KAN_Prospective_Followup`).
 The window found on 90 phosphines (minimum buried volume between 25.1 and 31.4 %) was scored on
 23 phosphines it had never seen, screened later in two of the same reactions: active in 74 %
 of their reactions inside the window against 17 % outside (p = 0.0047), balanced accuracy 0.73.
-And in 4 of 6 Pd-catalysed reactions the active ligands lay above a cut, the opposite side, as
+And in 4 of 6 Pd-catalyzed reactions the active ligands lay above a cut, the opposite side, as
 the ligation-state argument says.
 
 ## Taking the result elsewhere
@@ -422,7 +422,7 @@ hold each above a stated floor, so a change that makes the method quietly worse 
 ## Status
 
 Version 0.3. The equation's shape parameters (where a step sits, how wide it is) come from the
-curve and are not refined against the data afterwards. Missing values are an error, not
+curve and are not refined against the data afterward. Missing values are an error, not
 handled. Families beyond gaussian, binomial and poisson are not built.
 
 Changes in 0.3.0 (additions only; every table of 0.2.1 is unchanged):

@@ -408,7 +408,7 @@ def _ale_edges(x, n_bins):
 
 
 def _ale_curve(f, X, j, edges):
-    """First-order ALE of column ``j`` at ``edges``, centred on the mean prediction.
+    """First-order ALE of column ``j`` at ``edges``, centered on the mean prediction.
 
     In each bin only the reactions whose value lies in that bin are moved, from
     the bin's lower edge to its upper edge, so the model is never asked about a
@@ -428,8 +428,8 @@ def _ale_curve(f, X, j, edges):
         lo[:, j], hi[:, j] = edges[k], edges[k + 1]
         local[k] = np.mean(f(hi) - f(lo))
     ale = np.concatenate([[0.0], np.cumsum(local)])
-    centre = np.sum(counts * 0.5 * (ale[:-1] + ale[1:])) / max(counts.sum(), 1)
-    return ale - centre + float(np.mean(f(X)))
+    center = np.sum(counts * 0.5 * (ale[:-1] + ale[1:])) / max(counts.sum(), 1)
+    return ale - center + float(np.mean(f(X)))
 
 
 def _as_function(model, scaler, task):
@@ -458,7 +458,7 @@ def accumulated_local_effects(
     sit near each value, and adds the local changes up. It is the reading to use
     when descriptors are correlated, which in reaction data they almost always are.
 
-    The curve is centred on the model's mean prediction, so it is in the units of
+    The curve is centered on the model's mean prediction, so it is in the units of
     the target and comparable with group means.
 
     Args:
@@ -588,9 +588,9 @@ def accumulated_local_effects_2d(
     f(hi, hi) - f(lo, hi) - f(hi, lo) + f(lo, lo) is averaged. That difference is
     zero for any model that adds a function of one descriptor to a function of
     the other, so what accumulates is the interaction alone. The accumulated
-    surface is double-centred (its row and column means removed), which leaves no
+    surface is double-centered (its row and column means removed), which leaves no
     additive part. Cells without reactions contribute no difference; their area is
-    reported in ``counts`` so a plot can grey it out.
+    reported in ``counts`` so a plot can gray it out.
 
     Returns:
         :class:`Interaction`.

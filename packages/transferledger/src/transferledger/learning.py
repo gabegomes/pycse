@@ -146,7 +146,7 @@ class LearningCurve:
         no skill on a new unit is established. *Established*: it lies above zero.
 
         A finer reading was tried and dropped. Whether an established curve was still rising
-        or had levelled off said nothing about what more units then added (0.10 of skill on
+        or had leveled off said nothing about what more units then added (0.10 of skill on
         average in both cases, over the 168 checks of an earlier run).
         """
         return "nothing yet" if self.top(rung)["lo"] <= 0 else "established"

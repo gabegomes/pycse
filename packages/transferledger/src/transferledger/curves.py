@@ -146,7 +146,7 @@ class _Block:
         if self.kind == "flag":
             return (x > self.cut).astype(float)[:, None]
         if self.kind == "levels":
-            # nearest level, so an unseen value takes the curve of its neighbour
+            # nearest level, so an unseen value takes the curve of its neighbor
             idx = np.abs(x[:, None] - self.levels[None, :]).argmin(axis=1)
             return np.eye(len(self.levels))[idx]
         xc = np.clip(x, self.lo, self.hi)  # flat outside the fitted range
@@ -164,7 +164,7 @@ class _Block:
 class SplineAdditive(BaseEstimator):
     """Additive model of penalized splines, one smooth curve per variable.
 
-    ``y`` (or its link) is modelled as ``b + sum_j f_j(x_j)``. Each ``f_j`` is a cubic B-spline
+    ``y`` (or its link) is modeled as ``b + sum_j f_j(x_j)``. Each ``f_j`` is a cubic B-spline
     with knots at quantiles and a second-difference penalty (a P-spline); a variable with two
     values gets an indicator and one with at most ``max_levels`` values a free mean per value.
     Two strengths are chosen together, one for wiggliness and one that shrinks whole curves
@@ -373,7 +373,7 @@ class SplineAdditive(BaseEstimator):
             )
         self.cov_ = scale2 * np.linalg.pinv(last["M"])
         self.basis_means_ = np.average(B, axis=0, weights=w)
-        # centre each variable's curve on the training rows; the intercept absorbs the shift
+        # center each variable's curve on the training rows; the intercept absorbs the shift
         self.centers_ = np.array([
             np.average(B[:, s] @ self.coef_[s], weights=w) if s.stop > s.start else 0.0
             for s in self.slices_

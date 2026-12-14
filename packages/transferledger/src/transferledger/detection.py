@@ -250,7 +250,7 @@ def detectable(X, y, shift, *, model=None, family="gaussian", sample_weight=None
     """Plant properties of known strength and count how often the analysis establishes them.
 
     Args:
-        X, y: the table and the target, as analysed.
+        X, y: the table and the target, as analyzed.
         shift: a :class:`~transferledger.shifts.NewGroups`; its groups are the units.
         model: a :class:`~transferledger.model.PieceModel` template.
         shares: the shares of the unit-to-unit variance of the target the planted property

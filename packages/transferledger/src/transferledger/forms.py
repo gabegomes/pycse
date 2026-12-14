@@ -251,7 +251,7 @@ SATURATION = Form(
 
 # ---- V: |z - c| plus a line -------------------------------------------------------------------
 def _edge_candidates(u, n_max):
-    """Candidate edge positions: between neighbouring distinct values, thinned to ``n_max``."""
+    """Candidate edge positions: between neighboring distinct values, thinned to ``n_max``."""
     mids = 0.5 * (u[1:] + u[:-1])
     if len(mids) > n_max:
         mids = np.quantile(mids, np.linspace(0, 1, n_max))
@@ -563,7 +563,7 @@ def match_curve(name, x, f, *, weights=None, se=None, forms=None, min_r2=0.97, m
         var_band = None
     else:
         xu, fu, cnt, su = _collapse(x, f, weights, max_points, se)
-        # a floor on the standard error: where the curve is pinned (near its centring point)
+        # a floor on the standard error: where the curve is pinned (near its centering point)
         # no form could be held to it
         var_band = np.maximum(su, 0.25 * np.sqrt(np.average(su**2, weights=cnt))) ** 2
         if not np.all(var_band > 0):

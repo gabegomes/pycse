@@ -144,7 +144,7 @@ which is for estimators).
 - `partial_effects()` / `partial_effects_cv()` - the older reading (other descriptors at their
   mean), kept for comparison
 - `accumulated_local_effects_2d()` / `plot_interaction()` - the interaction of a descriptor
-  pair alone (second-order ALE, double-centred; exactly zero for an additive model)
+  pair alone (second-order ALE, double-centered; exactly zero for an additive model)
 - `transitions()` - where a curve rises to and falls from its maximum, interpolated between
   grid points (the location of a step or of a window's edges)
 - `classify_shape()` / `shape_table()` - Linear, Step, Saturating, Monotone, U-shaped,
@@ -282,7 +282,7 @@ transferledger 0.3.0; `FIELD_RESUME=<folder>`, `FIELD_FAST=1`; needs `rdkit`, `p
 `interpret-core`, `TorchSisso`). Its sections 1 and 2 are post hoc: the window is not told
 apart from one cut on hidden ligands (+0.041 [-0.003, 0.086]), and its lower edge rests on
 four tri-n-alkylphosphines. `KAN_Hydrogenation_Ligands` runs the ledger with the same rungs on
-192 chiral ligands in Rh-catalysed hydrogenation (Kalikadien 2024, workbook from
+192 chiral ligands in Rh-catalyzed hydrogenation (Kalikadien 2024, workbook from
 4TU.ResearchData; needs `openpyxl`; about two and three quarter hours on four cores;
 `HYDRO_RESUME=<folder>`, `HYDRO_FAST=1`) and scores H12 to H15: the ligand descriptors transfer
 to new ligands (equation 0.142 [0.086, 0.198], random forest 0.247), not to new kinds of ligand
