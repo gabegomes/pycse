@@ -291,6 +291,21 @@ for the equation; H12 to H14 held, H15 failed (the |ee| equation's skill comes f
 substrates). `PROSPECTIVE_TEST_2.md` (same folder) holds H12 to H15, written before that table
 was fitted (outcome appended), and H16 to H18 for a bench plate of small phosphines that has
 not been run; do not edit its predictions, append outcomes.
+`KAN_Table_Factors` tries two outside ideas on the six tables of the two notebooks above (it
+runs their code cells, so both and `KAN_Transfer_Ledger.ipynb` must be beside it; about two and
+a half hours on four cores with `FIELD_RESUME` and `HYDRO_RESUME`; `RANK_RESUME=<folder>`,
+`RANK_FAST=1`). An identity model defined in the notebook (a level and a latent vector per
+molecule, no descriptor: matrix factorization, Rasch model, factorization machine) says what a
+table holds when every molecule is seen: a phosphine is one number (rank adds 0.000), a
+ligand's |ee| is two (rank 1 adds 0.202 [0.129, 0.275]; `unit_ceiling` reports 0.125 and 0.112
+for the ligand where rank 1 finds 0.362). It cannot score an unmeasured molecule and is not a
+rung of the ledger: do not present it as one. With k reactions of a new molecule put back, one
+measured reaction replaces a description that does not transfer (aryl halide -0.003 to 0.478),
+and a description that transfers is worth two or more reactions. Its sections 3 and 4 are post
+hoc: an |ee| ledger per family of substrates does not rescue the equation, and with a ligand's
+five outcomes dependent (sd 1.39 on the log-odds after the equation) a plate of 8 candidates
+tells the two forecasts apart in 88 % of simulated plates, not 97 %; 12 or more keep 96 %.
+Skill in bits per reaction is a change of units only.
 All of them download their data at run time and are not executed in CI.
 `phosphine_plate.csv` (same folder) is the bench list for H16 to H18: the 17 candidates and 4
 controls with both forecasts, written by `explainer/export/plate_csv.py`.
