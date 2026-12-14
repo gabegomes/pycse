@@ -1,4 +1,4 @@
-"""Build the explainer page into dist/kan_explainer.html.
+"""Build the explainer page into built/kan_explainer.html.
 
 Sources: article.html (markup, styles, text); article.js, models.js and extra.js (figures);
 prose.py (the text of sections 10 to 13, written from the data and checked against it);
@@ -41,7 +41,7 @@ html = re.sub(r"(\d) %", "\\1\u00a0%", html)  # a number and its percent sign st
 inner = html[html.index("<script>") + 8 : html.rindex("</script>")]
 assert "</script>" not in inner
 
-out = HERE / "dist" / "kan_explainer.html"
+out = HERE / "built" / "kan_explainer.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html)
 body = re.sub(r"<script.*?</script>|<style.*?</style>", "", html, flags=re.S)

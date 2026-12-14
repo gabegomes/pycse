@@ -18,6 +18,7 @@ exclude = [
   "archive/",
   "pycse-jb/",
   "pycse-channel/",
+  "explainer/",
   "docker/",
 ]
 

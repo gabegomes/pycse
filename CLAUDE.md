@@ -297,7 +297,7 @@ controls with both forecasts, written by `explainer/export/plate_csv.py`.
 
 ### Explainer page (`explainer/`)
 The page "Reading KANs as a Chemist" (see `explainer/README.md`). `python explainer/build.py`
-writes `explainer/dist/kan_explainer.html` from `article.html`, three script files, `prose.py`
+writes `explainer/built/kan_explainer.html` from `article.html`, three script files, `prose.py`
 and three data files; the build stops when a sentence of `prose.py` no longer agrees with the
 data. `explainer/export/field_baselines.py` and `hydrogenation.py` write two of the data files by
 running the code cells of `KAN_Field_Baselines` and `KAN_Hydrogenation_Ligands` (a minute each

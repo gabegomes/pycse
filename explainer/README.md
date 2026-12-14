@@ -6,13 +6,14 @@ test, the models and the equation taken apart, the ledger of five tables, the on
 later ligands, the field's models under the same test, the lower edge of the window, and the second
 ligand table.
 
-The built page is `dist/kan_explainer.html`: one self-contained file (fonts aside) that opens in a
-browser as it is.
+The built page is `built/kan_explainer.html`: one file with everything inline except the fonts. It
+is the body of the page as the artifact host takes it, with no doctype or head; `check.js` writes a
+wrapped copy beside it (`kan_explainer.test.html`, not committed) that opens directly in a browser.
 
 ## Build
 
 ```bash
-python explainer/build.py          # writes explainer/dist/kan_explainer.html
+python explainer/build.py          # writes explainer/built/kan_explainer.html
 ```
 
 The build needs only the Python standard library. It stops if a sentence of sections 10 to 13 no
@@ -59,13 +60,13 @@ miniature models in the browser to one reaction of the phosphine table.
 ## Check
 
 ```bash
-node explainer/check.js "$PWD/explainer/dist/kan_explainer.html" all full
-node explainer/dump_text.js "$PWD/explainer/dist/kan_explainer.html" page_text.txt
+node explainer/check.js "$PWD/explainer/built/kan_explainer.html" all full
+node explainer/dump_text.js "$PWD/explainer/built/kan_explainer.html" page_text.txt
 ```
 
 `check.js` opens the page at desktop and phone widths in light and dark, uses every control, and
 reports console errors, horizontal overflow, dead links and empty placeholders; it writes
-screenshots to `dist/shots/`. `dump_text.js` writes every text the page can show, including what
+screenshots to `built/shots/`. `dump_text.js` writes every text the page can show, including what
 appears after each control is used, for proofreading.
 
 ## Conventions
