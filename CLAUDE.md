@@ -37,6 +37,7 @@ pycse/
 │   └── examples/        # Example notebooks
 ├── pycse-jb/            # Jupyter Book documentation (primary docs)
 ├── pycse-channel/       # YouTube companion materials
+├── explainer/           # Sources of the explainer page for the KAN notebooks and transferledger
 ├── archive/             # Legacy org-mode documentation
 ├── data/                # Example data files
 ├── docker/              # Docker development environment
@@ -291,6 +292,18 @@ substrates). `PROSPECTIVE_TEST_2.md` (same folder) holds H12 to H15, written bef
 was fitted (outcome appended), and H16 to H18 for a bench plate of small phosphines that has
 not been run; do not edit its predictions, append outcomes.
 All of them download their data at run time and are not executed in CI.
+`phosphine_plate.csv` (same folder) is the bench list for H16 to H18: the 17 candidates and 4
+controls with both forecasts, written by `explainer/export/plate_csv.py`.
+
+### Explainer page (`explainer/`)
+The page "Reading KANs as a Chemist" (see `explainer/README.md`). `python explainer/build.py`
+writes `explainer/dist/kan_explainer.html` from `article.html`, three script files, `prose.py`
+and three data files; the build stops when a sentence of `prose.py` no longer agrees with the
+data. `explainer/export/field_baselines.py` and `hydrogenation.py` write two of the data files by
+running the code cells of `KAN_Field_Baselines` and `KAN_Hydrogenation_Ligands` (a minute each
+with `FIELD_RESUME` / `HYDRO_RESUME`, hours without). After a change to those notebooks, export,
+build, run `node explainer/check.js`, and commit the built page with its sources. The page and
+the notebooks are written in US English. Not linted or tested in CI.
 
 ### Utilities
 - `hashcache.py` - Disk caching for expensive computations

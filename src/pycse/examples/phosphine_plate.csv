@@ -1,0 +1,24 @@
+# reactions, easiest first (highest mean yield over the 90 ligands of 2021): 1 = 4-CF3-C6H4Cl + 4-MeO-phenylB(OH)2; 2 = 4-MeO-C6H4Cl + 4-CF3-phenylB(OH)2; 3 = 4-MeO-C6H4Cl + phenylB(OH)2; 4 = 4-MeO-C6H4Cl + mesitylB(OH)2; 5 = 4-MeO-C6H4Cl + 4-CO2Et-phenylB(OH)2
+# a pair counts as active at or above this yield in percent (a quarter of the best yield of 2021): 1 = 22.75; 2 = 22.5; 3 = 25.0; 4 = 15.75; 5 = 25.0
+role,kraken id,ligand,SMILES,%Vbur(min),molar mass,aryl on P,"P(active), equation, reaction 1","P(active), equation, reaction 2","P(active), equation, reaction 3","P(active), equation, reaction 4","P(active), equation, reaction 5","P(active), no lower edge, reaction 1","P(active), no lower edge, reaction 2","P(active), no lower edge, reaction 3","P(active), no lower edge, reaction 4","P(active), no lower edge, reaction 5","yield of 2021 (%), reaction 1","yield of 2021 (%), reaction 2","yield of 2021 (%), reaction 3","yield of 2021 (%), reaction 4","yield of 2021 (%), reaction 5"
+candidate,537,1-butylphospholane,CCCCP1CCCC1,22.16,144,no,0.514,0.119,0.012,0.001,0.018,0.988,0.909,0.855,0.915,0.591,,,,,
+candidate,538,PMe2Bn,CP(C)Cc1ccccc1,22.34,152,no,0.54,0.13,0.013,0.001,0.02,0.988,0.91,0.855,0.915,0.592,,,,,
+candidate,557,PnBu2Me,CCCCP(C)CCCC,22.67,160,no,0.563,0.141,0.016,0.001,0.022,0.987,0.901,0.843,0.908,0.569,,,,,
+candidate,398,1-phenylphospholane,c1ccc(P2CCCC2)cc1,22.97,164,yes,0.407,0.08,0.009,0.001,0.012,0.971,0.798,0.7,0.809,0.364,,,,,
+candidate,399,1-phenylphosphinane,c1ccc(P2CCCCC2)cc1,23.28,178,yes,0.619,0.17,0.024,0.003,0.027,0.985,0.882,0.815,0.889,0.52,,,,,
+candidate,80,PMe2Ph,CP(C)c1ccccc1,23.72,138,yes,0.679,0.209,0.036,0.006,0.035,0.983,0.87,0.797,0.878,0.492,,,,,
+candidate,852,1-phenylphosphepane,c1ccc(P2CCCCCC2)cc1,23.72,192,yes,0.758,0.282,0.052,0.008,0.051,0.988,0.908,0.854,0.914,0.589,,,,,
+candidate,836,P(m-tolyl)Me2,Cc1cccc(P(C)C)c1,23.74,152,yes,0.76,0.284,0.053,0.008,0.051,0.988,0.908,0.854,0.914,0.589,,,,,
+candidate,837,P(p-tolyl)Me2,Cc1ccc(P(C)C)cc1,23.79,152,yes,0.779,0.306,0.06,0.01,0.057,0.989,0.913,0.861,0.919,0.604,,,,,
+candidate,554,PnBu2Ph,CCCCP(CCCC)c1ccccc1,23.9,222,yes,0.787,0.316,0.065,0.012,0.059,0.988,0.908,0.854,0.914,0.589,,,,,
+candidate,241,PnPr2Ph,CCCP(CCC)c1ccccc1,24.14,194,yes,0.812,0.35,0.082,0.018,0.069,0.988,0.903,0.846,0.909,0.574,,,,,
+candidate,83,PnPr3,CCCP(CCC)CCC,24.15,160,no,0.796,0.326,0.075,0.016,0.062,0.986,0.892,0.829,0.899,0.544,,,,,
+candidate,553,PnPent3,CCCCCP(CCCCC)CCCCC,24.24,244,no,0.811,0.348,0.084,0.02,0.068,0.986,0.893,0.831,0.9,0.548,,,,,
+candidate,134,PBn2Ph,c1ccc(CP(Cc2ccccc2)c2ccccc2)cc1,24.36,290,yes,0.539,0.127,0.026,0.006,0.02,0.945,0.669,0.543,0.684,0.226,,,,,
+candidate,374,PMe2Cy,CP(C)C1CCCCC1,24.56,144,no,0.833,0.381,0.109,0.033,0.078,0.984,0.876,0.806,0.883,0.504,,,,,
+candidate,558,PnBu2Bn,CCCCP(CCCC)Cc1ccccc1,24.58,236,no,0.878,0.471,0.152,0.048,0.109,0.988,0.909,0.854,0.914,0.59,,,,,
+candidate,469,PnHex3,CCCCCCP(CCCCCC)CCCCCC,24.82,286,no,0.9,0.525,0.198,0.077,0.133,0.988,0.907,0.852,0.913,0.585,,,,,
+control,,PnBu3,CCCCP(CCCC)CCCC,24.24,,,,,,,,,,,,,38,37,23,8,14
+control,,PBn3,c1ccc(CP(Cc2ccccc2)Cc2ccccc2)cc1,28.46,,,,,,,,,,,,,54,67,47,30,44
+control,,PCy2Ph,c1ccc(P(C2CCCCC2)C2CCCCC2)cc1,28.84,,,,,,,,,,,,,76,42,35,33,27
+control,,PtBu3,CC(C)(C)P(C(C)(C)C)C(C)(C)C,36.26,,,,,,,,,,,,,16,2,2,0,0

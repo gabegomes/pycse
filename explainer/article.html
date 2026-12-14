@@ -1,0 +1,674 @@
+<title>Reading KANs as a Chemist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: an article in the manner of Distill. A 700px reading column; figures break out to 1080px as white cards on a pale ground. The square tile is the recurring unit: one tile is one reaction. */
+:root {
+  --bg: #f9fafb; --panel: #ffffff; --tile: #f1f2f4; --tile2: #e3e5e9; --rule: #e5e7eb;
+  --ink: #111111; --ink2: #374151; --muted: #6b7280; --faint: #9ca3af;
+  --crimson: #941120; --teal: #1f4f4a; --navy: #1e2a4a;       /* title inks, from the group site */
+  --red: #c41230; --blue: #2b59c3; --good: #1f7a4d;           /* marks: a validated pair, and one status green */
+  --shadow: 0 28px 56px -30px rgba(17, 24, 39, .28), 0 2px 6px rgba(17, 24, 39, .04);
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0b0d; --panel: #18181b; --tile: #222226; --tile2: #303036; --rule: #2e2e33;
+  --ink: #f4f4f5; --ink2: #d4d4d8; --muted: #a1a1aa; --faint: #71717a;
+  --crimson: #f0738a; --teal: #6fc2b6; --navy: #9db1e6; --red: #e5546c; --blue: #6d93ee; --good: #4cc38a;
+  --shadow: 0 28px 56px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .03); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0b0b0d; --panel: #18181b; --tile: #222226; --tile2: #303036; --rule: #2e2e33;
+  --ink: #f4f4f5; --ink2: #d4d4d8; --muted: #a1a1aa; --faint: #71717a;
+  --crimson: #f0738a; --teal: #6fc2b6; --navy: #9db1e6; --red: #e5546c; --blue: #6d93ee; --good: #4cc38a;
+  --shadow: 0 28px 56px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .03); color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink2); font: 400 18px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 96px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.l-body { max-width: 700px; margin-inline: auto; }
+.l-page { max-width: 1080px; margin-inline: auto; }
+p { margin: 14px 0; } a { color: inherit; }
+code, .mono { font-family: var(--mono); }
+code { font-size: .86em; background: var(--tile); padding: 1px 6px; border-radius: 4px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+/* top bar: the wordmark and a numbered index, as on the group site */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
+  display: flex; align-items: center; gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.bar .wm { font: 500 15px var(--mono); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.bar nav { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.bar nav a { font: 500 13px var(--mono); color: var(--faint); text-decoration: none; padding: 4px 7px; border-radius: 6px; white-space: nowrap; }
+.bar nav a:hover, .bar nav a:focus-visible, .bar nav a.on { color: var(--ink); background: var(--tile); }
+.bar nav a span { display: none; } @media (min-width: 1100px) { .bar nav a:hover span { display: inline; margin-left: 6px; color: var(--ink2); } }
+
+/* header */
+.hero { position: relative; padding: 72px 0 12px; }
+#amb { position: absolute; inset: 0 0 auto 0; height: 420px; pointer-events: none; z-index: 0; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+#amb rect { fill: var(--ink); }
+.hero > * { position: relative; z-index: 1; }
+.kick { font: 500 13px var(--mono); letter-spacing: .04em; color: var(--muted); margin: 0 0 18px; }
+h1 { font: 800 clamp(36px, 6.2vw, 68px)/1.04 var(--sans); letter-spacing: -.035em; color: var(--ink); margin: 0; max-width: 17ch; text-wrap: balance; }
+.dek { font: 300 clamp(19px, 2.3vw, 24px)/1.45 var(--sans); color: var(--ink2); max-width: 44ch; margin: 22px 0 0; letter-spacing: -.005em; }
+.by { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px var(--mono); color: var(--muted); margin: 26px 0 0; }
+.by b { font-weight: 500; color: var(--ink); }
+
+/* sections: a gray number, a lowercase mono title in one of three inks, one bold claim */
+.sec { margin-top: 104px; position: relative; scroll-margin-top: 70px; }
+.sec .no { position: absolute; right: 0; top: 2px; font: 400 clamp(26px, 4vw, 40px)/1 var(--mono); color: var(--faint); }
+.sec h2 { font: 500 clamp(27px, 4.4vw, 42px)/1.1 var(--mono); letter-spacing: -.02em; margin: 0; padding-right: 2.2em; color: var(--crimson); }
+.sec h2.c2 { color: var(--teal); } .sec h2.c3 { color: var(--navy); }
+.claim { font: 600 clamp(20px, 2.5vw, 25px)/1.3 var(--sans); letter-spacing: -.015em; color: var(--ink); margin: 16px 0 0; max-width: 30ch; text-wrap: balance; }
+.txt { margin-top: 14px; } .txt p { max-width: 62ch; } .fig + .txt { margin-top: 30px; }
+.inl { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1.5px dotted var(--red); padding: 0 1px; cursor: pointer; border-radius: 2px 2px 0 0; }
+.inl:hover, .inl:focus-visible { background: var(--tile); }
+@keyframes pop { from { opacity: 0; } to { opacity: 1; } }
+
+/* figure cards */
+.fig { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); padding: 20px 22px 18px; margin: 30px auto 0; scroll-margin-top: 70px; }
+@media (max-width: 560px) { .fig { padding: 16px 14px 14px; } }
+.fh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+.fh .fn { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.fh .ft { font: 600 17px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.fh .run { margin-left: auto; font: 400 12px var(--mono); color: var(--muted); background: var(--tile); padding: 3px 9px; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+figcaption, .cap { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 12px; max-width: 78ch; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.ctl .lab { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
+.pill { font: 500 14px/1.2 var(--sans); padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: background-color .15s, color .15s; }
+.pill:hover { background: var(--tile); } .pill[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.pill.sm { font-size: 13px; padding: 5px 12px; border-color: var(--tile2); color: var(--ink2); }
+.pill.sm:hover { border-color: var(--ink); } .pill.sm[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+.pill:disabled { opacity: .35; cursor: not-allowed; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 8px 0 2px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; background: var(--faint); display: inline-block; }
+.sw.i { background: var(--ink); } .sw.r { background: var(--red); } .sw.b { background: var(--blue); } .sw.o { background: none; box-shadow: inset 0 0 0 1.5px var(--red); }
+.sw.ln { width: 18px; height: 2px; border-radius: 0; } .sw.band { width: 16px; background: color-mix(in srgb, var(--red) 12%, transparent); box-shadow: inset 0 0 0 1px var(--red); }
+.read { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; margin-top: 12px; }
+.read .big { font: 800 38px/1 var(--sans); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.read .lbl { font-size: 14.5px; color: var(--ink2); max-width: 56ch; }
+
+/* charts */
+.chart { width: 100%; min-width: 0; } .chart svg { display: block; max-width: 100%; overflow: visible; }
+.chart text { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+.chart text.m { font-family: var(--mono); font-size: 11px; } .chart text.s { fill: var(--ink); font-weight: 600; }
+.chart text.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; } .chart .axis { stroke: var(--faint); stroke-width: 1; } .chart .zero { stroke: var(--ink2); stroke-width: 1; }
+.chart .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .ln.r { stroke: var(--red); } .chart .ln.b { stroke: var(--blue); } .chart .ln.f { stroke: var(--faint); }
+.chart .env { fill: var(--ink); opacity: .1; } .chart .band { fill: var(--red); opacity: .1; } .chart .bedge { stroke: var(--red); stroke-width: 1; }
+.chart .d { stroke: var(--panel); stroke-width: 1.5; } .chart .d.a { fill: var(--ink); } .chart .d.i { fill: var(--faint); opacity: .7; } .chart .d.n { fill: var(--red); } .chart .d.f { fill: var(--tile2); opacity: .7; } .chart .d.b { fill: var(--blue); }
+.chart .hit { fill: transparent; }
+#tip { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--panel); font: 400 13px/1.4 var(--sans); padding: 7px 10px; border-radius: 8px; max-width: 280px; }
+
+/* fig 01: the table */
+#ft-grid rect.c { fill: var(--ink); } #ft-grid .t { fill: none; stroke: var(--red); stroke-width: 1.5; animation: pop .3s both; }
+#ft-grid .br { stroke: var(--red); stroke-width: 1.5; fill: none; }
+
+/* fig 03: how it connects */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; align-items: stretch; margin-top: 6px; }
+.node { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 14px 12px; margin-right: 26px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--panel); color: var(--ink2); text-decoration: none; min-width: 0; }
+.node:last-child { margin-right: 0; }
+a.node:hover { background: var(--tile); }
+.node b { font: 500 16px var(--mono); letter-spacing: -.01em; color: var(--ink); } .node span { font-size: 13.5px; line-height: 1.4; }
+.node code { margin-top: auto; align-self: flex-start; font-size: 11.5px; }
+.node .th { height: 54px; margin-bottom: 4px; } .node .th svg { display: block; width: 100%; height: 100%; }
+.node:not(:last-child)::after { content: ""; position: absolute; right: -22px; top: 50%; width: 16px; height: 1.5px; background: var(--ink); }
+.node:not(:last-child)::before { content: ""; position: absolute; right: -23px; top: calc(50% - 4px); border: 4.5px solid transparent; border-left-color: var(--ink); border-right-width: 0; z-index: 1; }
+@media (max-width: 860px) { .flow { grid-template-columns: 1fr; } .node { margin: 0 0 24px; } .node:last-child { margin-bottom: 0; }
+  .node:not(:last-child)::after { right: auto; left: 28px; top: auto; bottom: -20px; width: 1.5px; height: 14px; }
+  .node:not(:last-child)::before { right: auto; left: 24.5px; top: auto; bottom: -22px; border: 4.5px solid transparent; border-top-color: var(--ink); border-bottom-width: 0; } }
+.out3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+@media (max-width: 860px) { .out3 { grid-template-columns: 1fr; } }
+.out3 a { display: block; text-decoration: none; background: var(--tile); border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.out3 a:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.out3 a b { display: block; font-weight: 600; color: var(--ink); margin: 6px 0 2px; font-size: 15px; }
+.pillv { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--mono); border: 1px solid var(--tile2); border-radius: 999px; padding: 2px 9px; white-space: nowrap; color: var(--ink); background: var(--panel); }
+.pillv::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--faint); }
+.pillv.yes::before { background: var(--ink); } .pillv.no::before { background: var(--red); }
+.truth { margin-top: 18px; } .truth table { border-collapse: collapse; font-size: 13.5px; width: 100%; max-width: 620px; }
+.truth th, .truth td { text-align: left; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--rule); } .truth th { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.truth td:not(:first-child) { font-family: var(--mono); font-size: 12.5px; }
+
+/* fig 04: a model, taken apart */
+.formula { font: 400 14.5px/1.6 var(--mono); color: var(--ink2); margin: 2px 0 12px; }
+.formula small { font: 400 13px var(--sans); color: var(--muted); display: block; }
+.formula b { color: var(--ink); font-weight: 600; } .formula i { font-style: normal; color: var(--red); }
+.mgrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .mgrid { grid-template-columns: minmax(0, 1fr); } .mgrid > div:last-child { order: -1; } }
+.mgrid > div { min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tile { text-align: left; background: var(--tile); border: 1.5px solid transparent; border-radius: 10px; padding: 9px 10px 8px; cursor: pointer; min-width: 0; }
+.tile:hover { border-color: var(--tile2); } .tile[aria-pressed="true"] { border-color: var(--ink); background: var(--panel); }
+.tile .nm { font: 500 12px/1.3 var(--mono); color: var(--ink); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .sp { height: 44px; margin: 4px 0; } .tile .sp svg { display: block; width: 100%; height: 100%; }
+.tile .sp path.l { fill: none; stroke: var(--ink); stroke-width: 1.6; } .tile .sp path.e { fill: var(--ink); opacity: .12; }
+.tile .vd { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.dots { display: inline-flex; gap: 2px; } .dots i { width: 7px; height: 7px; border-radius: 1.5px; background: var(--tile2); } .dots i.on { background: var(--ink); } .dots i.off { background: var(--red); }
+.refits { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.refits span.c { font: 500 12px var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--tile); color: var(--ink); } .refits span.c.x { box-shadow: inset 0 0 0 1.5px var(--red); background: none; }
+.byname { margin-top: 14px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; font-size: 13.5px; color: var(--muted); }
+@media (max-width: 560px) { .byname { grid-template-columns: 1fr; } }
+
+/* fig 05: an equation, taken apart */
+.eqline { font: 400 clamp(13px, 1.55vw, 17px)/2.2 var(--mono); color: var(--ink); padding: 2px 0 8px; }
+.eqline .g { display: inline-block; padding: 0 8px; border-radius: 8px; border-bottom: 3px solid var(--faint); line-height: 1.7; white-space: nowrap; transition: background-color .15s; }
+@media (max-width: 620px) { .eqline .g { white-space: normal; } }
+.eqline .g.size { border-color: var(--red); } .eqline .g.elec { border-color: var(--blue); }
+.eqline .g.on, .part.on { background: var(--tile); } .eqline .g.off { opacity: .28; }
+.parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 6px; }
+@media (max-width: 860px) { .parts { grid-template-columns: 1fr; } }
+.part { border-radius: 10px; padding: 12px; box-shadow: inset 0 0 0 1px var(--rule); min-width: 0; transition: background-color .15s, opacity .15s; } .part.off { opacity: .32; }
+.part h4 { font: 600 14.5px var(--sans); color: var(--ink); margin: 0 0 2px; display: flex; align-items: center; gap: 7px; }
+.part h4 i { width: 12px; height: 12px; border-radius: 3px; background: var(--faint); } .part.size h4 i { background: var(--red); } .part.elec h4 i { background: var(--blue); }
+.part .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; min-height: 2.9em; }
+.part .v { margin-top: 8px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.part input[type=range] { width: 100%; accent-color: var(--ink); margin: 6px 0 0; }
+.part .val { font: 500 13px var(--mono); color: var(--ink); display: flex; justify-content: space-between; gap: 8px; }
+.rxp { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; }
+.rxp button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; border: 0; background: none; border-radius: 6px; padding: 4px 6px; cursor: pointer; font: 400 11.5px var(--mono); color: var(--ink2); }
+.rxp button:not(:disabled):hover { background: var(--tile); } .rxp button:disabled { cursor: default; opacity: .6; } .rxp button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.rxp button span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sumrow { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 18px; align-items: center; margin-top: 14px; }
+@media (max-width: 700px) { .sumrow { grid-template-columns: 1fr; } }
+.pout { text-align: center; } .pout .big { font: 800 60px/1 var(--sans); letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; } .pout small { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.chart .seg { rx: 3px; } .chart .seg.base { fill: var(--faint); } .chart .seg.size { fill: var(--red); } .chart .seg.elec { fill: var(--blue); }
+
+/* fig 06: the ledger */
+.lgrid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 26px; align-items: start; margin-top: 8px; }
+@media (max-width: 900px) { .lgrid { grid-template-columns: 1fr; } }
+.mx { display: grid; gap: 6px; align-items: center; }
+.mx .hd { font: 500 11px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.mx button.col { border: 0; background: none; border-radius: 8px; padding: 6px 4px; cursor: pointer; font: 600 13.5px/1.25 var(--sans); color: var(--ink); text-align: center; }
+.mx button.col small { display: block; font: 400 11px var(--mono); color: var(--muted); } .mx button.col:hover { background: var(--tile); } .mx button.col[aria-pressed="true"] { background: var(--ink); color: var(--panel); } .mx button.col[aria-pressed="true"] small { color: var(--panel); opacity: .7; }
+.mx .rl { font: 500 13px/1.25 var(--sans); color: var(--ink); padding-right: 6px; }
+.mx .cell { aspect-ratio: 1.5; min-height: 46px; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; font: 600 15px var(--mono); color: var(--ink); position: relative; font-variant-numeric: tabular-nums; }
+.mx .cell small { font: 400 10.5px var(--sans); opacity: .85; } .mx .cell.w { color: #fff; }
+.mx .cell.own { box-shadow: inset 0 0 0 2px var(--ink); } .mx .cell.sel { outline: 2px solid var(--ink); outline-offset: 2px; }
+.scale { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+.scale i { flex: 0 0 150px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--red), var(--tile) 50%, var(--blue)); }
+.det h4 { font: 600 16px var(--sans); color: var(--ink); margin: 0 0 8px; }
+.trk { display: grid; grid-template-columns: 118px minmax(0, 1fr) 104px; gap: 10px; align-items: center; font-size: 13.5px; color: var(--ink2); padding: 3px 0; }
+.trk svg { display: block; width: 100%; height: 20px; overflow: visible; } .trk .num { font: 400 12.5px var(--mono); color: var(--ink2); text-align: right; white-space: nowrap; }
+.trk .z { stroke: var(--faint); } .trk .lk { stroke: var(--tile2); stroke-width: 2; } .trk .r0 { fill: var(--faint); } .trk .r1 { fill: var(--ink); } .trk .r1.neg { fill: var(--red); } .trk .wh { stroke: var(--ink); opacity: .4; stroke-width: 1.5; }
+.det p { font-size: 14.5px; margin: 10px 0 0; } .det details { margin-top: 10px; font-size: 13.5px; color: var(--muted); } .det summary { cursor: pointer; } .det pre { font: 400 11.5px/1.5 var(--mono); background: var(--tile); border-radius: 8px; padding: 10px 12px; overflow-x: auto; margin: 8px 0 0; max-height: 220px; color: var(--ink2); }
+
+/* fig 07: the window */
+.chem { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 30px; margin: 2px 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+@media (max-width: 860px) { .chem { grid-template-columns: 1fr; } }
+.chem .cap { margin-top: 4px; font-size: 13px; } .chem svg { width: 100%; height: auto; color: var(--ink); }
+.chem .bond { stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; } .chem text { font-family: var(--sans); font-size: 13px; fill: var(--ink); }
+.chem text.q { fill: var(--muted); font-size: 12px; } .chem .sph { fill: none; stroke: var(--faint); stroke-width: 1.2; } .chem .lig { fill: var(--ink); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 10px; }
+@media (max-width: 620px) { .steps { grid-template-columns: 1fr; } }
+.steps button { text-align: left; border: 1.5px solid var(--tile2); background: none; border-radius: 10px; padding: 9px 12px; cursor: pointer; font: 400 13.5px/1.35 var(--sans); color: var(--muted); }
+.steps button b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; } .steps button small { font: 500 11px var(--mono); letter-spacing: .08em; color: var(--faint); }
+.steps button[aria-pressed="true"] { border-color: var(--ink); background: var(--tile); }
+.stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+.stat > div { background: var(--tile); border-radius: 10px; padding: 10px 12px; } .stat .l { font-size: 12.5px; color: var(--muted); } .stat .v { font: 700 24px/1.15 var(--sans); letter-spacing: -.02em; color: var(--ink); margin-top: 2px; } .stat .s { font: 400 12px var(--mono); color: var(--muted); margin-top: 2px; }
+
+/* fig 08: sample size */
+.tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+@media (max-width: 860px) { .tree { grid-template-columns: 1fr; } }
+.leaf { border-radius: 10px; padding: 12px 14px; background: var(--tile); font-size: 13.5px; line-height: 1.45; color: var(--ink2); }
+.leaf .q { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); } .leaf b { display: block; font: 700 17px var(--sans); letter-spacing: -.01em; color: var(--ink); margin: 4px 0; } .leaf .ex { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 8px; display: block; text-align: left; }
+.leaf button.ex { background: none; border: 0; border-bottom: 1.5px dotted var(--red); padding: 0; cursor: pointer; } .leaf button.ex:hover { color: var(--ink); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 10px 0; }
+.facts > div { background: var(--tile); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--muted); } .facts b { display: block; color: var(--ink); font: 700 20px/1.2 var(--sans); letter-spacing: -.02em; margin-bottom: 2px; }
+.slide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 10px 0 4px; font-size: 14px; color: var(--ink2); }
+.slide output { font: 500 15px var(--mono); min-width: 4ch; text-align: right; color: var(--ink); } input[type=range] { accent-color: var(--ink); width: 100%; }
+.says { font-size: 15px; color: var(--ink); margin-top: 10px; max-width: 74ch; }
+@media (max-width: 560px) { .slide { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .slide label { grid-column: 1 / -1; } }
+
+/* fig 09: predictions */
+.board { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+@media (max-width: 860px) { .board { grid-template-columns: repeat(6, minmax(0, 1fr)); } } @media (max-width: 420px) { .board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sq { aspect-ratio: 1; border-radius: 8px; border: 0; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 8px; font: 500 12px var(--mono); text-align: left; min-width: 0; }
+.sq.held { background: var(--ink); color: var(--panel); } .sq.failed { background: none; box-shadow: inset 0 0 0 2px var(--red); color: var(--ink); }
+.sq small { font: 400 10.5px var(--sans); opacity: .8; } .sq[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
+.card { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.card h4 { font: 600 17px var(--sans); color: var(--ink); margin: 0 0 8px; }
+.card dl { margin: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 14px; font-size: 15px; max-width: 80ch; }
+.card dt { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding-top: 4px; } .card dd { margin: 0; }
+@media (max-width: 560px) { .card dl { grid-template-columns: 1fr; gap: 2px; } .card dd { margin-bottom: 8px; } }
+
+/* fig 10: what exists */
+.mapwrap { overflow-x: auto; margin-top: 4px; }
+table.map { border-collapse: separate; border-spacing: 0 4px; width: 100%; min-width: 700px; font-size: 14px; }
+table.map th { font: 500 12.5px/1.3 var(--mono); color: var(--ink); text-align: left; padding: 4px 8px 8px; vertical-align: bottom; } table.map th small { display: block; font-weight: 400; font-size: 11px; color: var(--faint); }
+table.map td { padding: 5px 8px; vertical-align: middle; } table.map td.n { color: var(--ink); font-weight: 500; white-space: nowrap; } table.map td.n small { display: block; font: 400 11.5px var(--mono); color: var(--faint); }
+table.map tr.gap td { padding-top: 16px; } table.map tbody tr:hover td { background: var(--tile); } table.map td:first-child { border-radius: 8px 0 0 8px; } table.map td:last-child { border-radius: 0 8px 8px 0; }
+table.map th .sh { display: none; }
+@media (max-width: 640px) { table.map { min-width: 0; font-size: 12.5px; } table.map th small, table.map th .lg { display: none; } table.map th .sh { display: inline; } table.map th, table.map td { padding: 4px 3px; }
+  table.map td.n { white-space: normal; } table.map td.n small { font-size: 10.5px; } .cells i { width: 17px !important; height: 17px !important; } table.map td:last-child { max-width: 66px; } }
+.cells { display: flex; gap: 4px; flex-wrap: wrap; }
+.cells i { width: 22px; height: 22px; border-radius: 5px; display: inline-block; background: var(--tile2); cursor: default; }
+.cells i.k { background: var(--ink); } .cells i.x { background: none; box-shadow: inset 0 0 0 2px var(--red); } .cells i.q { background: none; box-shadow: inset 0 0 0 2px var(--faint); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; margin-top: 26px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+.two h3 { font: 500 20px var(--mono); letter-spacing: -.01em; color: var(--ink); margin: 0 0 6px; }
+.two ul { margin: 0; padding-left: 18px; font-size: 15.5px; } .two li { margin: 7px 0; }
+
+/* fig 03: the models, wired */
+.rungs { margin-top: 4px; }
+.rung { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr) minmax(0, 266px); gap: 6px 26px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule); }
+.rung.head { border-top: 0; padding: 0 0 2px; align-items: end; }
+.rung.head .legend { grid-column: 1 / 3; margin: 0 0 6px; }
+.rung .th svg { display: block; width: 100%; height: auto; }
+.rung h4 { font: 500 17px var(--mono); letter-spacing: -.01em; color: var(--ink); margin: 0 0 4px; }
+.rung p { font-size: 14px; line-height: 1.45; margin: 0; color: var(--ink2); max-width: 54ch; }
+.rung p a { color: var(--ink); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+.rung code { display: inline-block; margin-top: 7px; font-size: 11.5px; max-width: 100%; overflow-wrap: anywhere; }
+.rung .nb { min-width: 0; } .rung .nb svg { display: block; overflow: visible; }
+.rung .nb text { font: 400 11px var(--mono); fill: var(--muted); } .rung .nb text.s { fill: var(--ink); font-weight: 500; }
+.rung .nb .ct { font: 500 12.5px var(--mono); color: var(--ink); margin-bottom: 2px; } .rung .nb .sb { font: 400 11.5px/1.35 var(--mono); color: var(--muted); margin-top: 3px; }
+.rung .nb .hl { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+.rung .nb text.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+@media (max-width: 900px) { .rung { grid-template-columns: 1fr; padding: 16px 0; } .rung.head .legend { grid-column: auto; } .rung .th { max-width: 380px; } }
+.fh .run.toy { background: none; box-shadow: inset 0 0 0 1px var(--tile2); }
+
+/* fig 04: three models and a handful of ligands */
+.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 22px; margin-top: 10px; }
+.pan { min-width: 0; }
+.pan h4 { font: 500 16px var(--mono); color: var(--ink); margin: 0 0 2px; }
+.pan .sub { font-size: 12.5px; line-height: 1.4; color: var(--muted); margin: 0 0 4px; min-height: 2.8em; }
+@media (max-width: 860px) { .panels { grid-template-columns: 1fr; } .pan .sub { min-height: 0; } }
+.pan dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; margin: 6px 0 0; font-size: 13px; }
+.pan dt { color: var(--muted); } .pan dd { margin: 0; font: 500 13px var(--mono); color: var(--ink); text-align: right; white-space: nowrap; }
+.pan dd.neg { color: var(--red); } .pan dd.off { color: var(--faint); font-weight: 400; }
+
+/* fig 05 and 06: a curve as a row of bumps, and the named shape that follows it */
+.chart .bump { fill: var(--ink); fill-opacity: .07; stroke: var(--faint); stroke-width: 1; }
+.chart .handle { fill: var(--panel); stroke: var(--red); stroke-width: 2.2; cursor: ns-resize; touch-action: none; outline: none; }
+.chart .handle:hover, .chart .handle:focus-visible { fill: var(--red); }
+.piece { font: 400 13.5px/1.6 var(--mono); color: var(--ink2); background: var(--tile); border-radius: 8px; padding: 8px 12px; margin: 10px 0 0; overflow-x: auto; white-space: nowrap; }
+.piece b { color: var(--ink); font-weight: 600; } .piece i { font-style: normal; color: var(--red); }
+
+/* summary: the page in one screen */
+.sum { margin: 38px auto 0; }
+.sum-k { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; }
+.sum-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1000px) { .sum-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .sum-g { grid-template-columns: minmax(0, 1fr); } }
+.sum-c { display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 12px; text-decoration: none; color: var(--ink2); min-width: 0; transition: border-color .15s; }
+.sum-c:hover, .sum-c:focus-visible { border-color: var(--ink); }
+.sum-c small { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--crimson); }
+.sum-c:nth-child(2) small { color: var(--teal); } .sum-c:nth-child(3) small { color: var(--navy); }
+.sum-c b { font: 600 17px/1.28 var(--sans); letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
+.sum-c .th { height: 84px; margin: 4px 0 2px; } .sum-c .th svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sum-c span { font-size: 14px; line-height: 1.45; }
+.sum-c em { font: 500 12px var(--mono); font-style: normal; color: var(--faint); margin-top: auto; padding-top: 4px; }
+.sum-n { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 14px 2px 0; font-size: 14px; color: var(--muted); }
+.sum-n b { font: 700 19px var(--sans); letter-spacing: -.02em; color: var(--ink); margin-right: 6px; font-variant-numeric: tabular-nums; }
+
+/* figs 14 to 17: structures, forecasts as squares, prediction cards */
+.ligs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+@media (max-width: 420px) { .ligs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lig { background: var(--tile); border-radius: 10px; padding: 8px 9px 9px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lig.off { background: none; box-shadow: inset 0 0 0 1px var(--rule); }
+.lig b { font: 500 11.5px/1.3 var(--mono); color: var(--ink); overflow-wrap: anywhere; } .lig small { font-size: 11.5px; color: var(--muted); }
+svg.mol { display: block; width: 100%; height: auto; } svg.mol line { stroke: var(--ink); stroke-width: 1.25; stroke-linecap: round; }
+svg.mol text { font: 600 10.5px var(--sans); fill: var(--ink); } svg.mol text.P { fill: var(--red); }
+.sq5 { display: flex; gap: 3px; margin-top: 4px; align-items: center; }
+.sq5 i { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--tile2); background: var(--panel); flex: none; }
+.sq5.obs i { box-shadow: inset 0 0 0 1.5px var(--faint); background: none; } .sq5.obs i.on { background: var(--ink); box-shadow: none; }
+.sq5 em { font: 400 10.5px var(--mono); font-style: normal; color: var(--muted); margin-left: 3px; white-space: nowrap; }
+.edgebar { grid-column: 1 / -1; font: 500 12px var(--mono); color: var(--red); border-top: 1.5px solid var(--red); padding-top: 5px; margin-top: 4px; }
+.says b { font-weight: 600; }
+.sub4 { font: 600 15px var(--sans); color: var(--ink); margin: 18px 0 2px; } .sub4:first-of-type { margin-top: 4px; }
+.sub4 small { font: 400 13px var(--sans); color: var(--muted); margin-left: 6px; }
+.preds { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
+.pred { border-radius: 10px; padding: 10px 12px 11px; font-size: 13.5px; line-height: 1.45; color: var(--ink2); background: var(--tile); display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.pred b { font: 600 14.5px/1.3 var(--sans); color: var(--ink); } .pred small { font-size: 12.5px; color: var(--muted); }
+.pred small em { font-style: normal; font-weight: 600; color: var(--ink); } .pred small em.ko { color: var(--red); }
+.sw.h { background: none; box-shadow: inset 0 0 0 1.5px var(--faint); } .sw.ring { border-radius: 50%; }
+
+details.ref { border-top: 1px solid var(--rule); padding: 12px 0; font-size: 15.5px; } details.ref:last-of-type { border-bottom: 1px solid var(--rule); }
+details.ref summary { cursor: pointer; font: 500 15px var(--mono); color: var(--ink); }
+details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color: var(--ink); margin-top: 10px; } details.ref dd { margin: 2px 0 0; } details.ref ul { padding-left: 18px; } details.ref li { margin: 6px 0; }
+.foot { font: 400 12.5px var(--mono); color: var(--faint); margin-top: 40px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="l-page">
+<div class="bar"><a class="wm" href="#top">gpggrp@cmu</a>
+  <nav aria-label="Sections"><a href="#s1">01<span>the problem</span></a><a href="#s2">02<span>the models</span></a><a href="#s3">03<span>a curve, taken apart</span></a><a href="#s4">04<span>the tool</span></a><a href="#s5">05<span>a model, taken apart</span></a><a href="#s6">06<span>an equation, taken apart</span></a><a href="#s7">07<span>the ledger</span></a><a href="#s8">08<span>one rule that held</span></a><a href="#s9">09<span>sample size</span></a><a href="#s10">10<span>predictions</span></a><a href="#s11">11<span>the field's models</span></a><a href="#s12">12<span>the lower edge</span></a><a href="#s13" id="nav13">13<span>a second table</span></a><a href="#s14">14<span>what exists</span></a></nav></div>
+
+<header class="hero" id="top">
+  <svg id="amb" aria-hidden="true"></svg>
+  <p class="kick">working paper / reaction models</p>
+  <h1>Which lessons from a reaction screen survive a new molecule?</h1>
+  <p class="dek">A model can ace a reaction table by recognizing its molecules. We built a test for that, took models and equations apart to see what they had learned, and checked the one rule that survived on ligands published three years later.</p>
+  <p class="by"><span><b>Gomes Group</b>, Carnegie Mellon University</span><span>draft, December 2026</span><span>code: gabegomes/pycse @ claude/kan-more-datasets</span></p>
+</header>
+
+<section class="sum" id="sum" aria-label="The page in one screen">
+  <p class="sum-k">the page in one screen</p>
+  <div class="sum-g">
+    <a class="sum-c" href="#s1"><small>the question</small><b>Does a model of a reaction screen still work for a molecule it has not seen?</b><div class="th" id="su-1"></div><span id="su-1t"></span><em>sections 01, 07</em></a>
+    <a class="sum-c" href="#s4"><small>the test</small><b>Hide each molecule in turn, refit, and score what is left.</b><div class="th" id="su-2"></div><span>One command runs it on any table: <code>transferledger run</code>. Thirteen kinds of model went through it.</span><em>sections 04, 11</em></a>
+    <a class="sum-c" href="#s8"><small>what held</small><b>One rule: a phosphine works for nickel between 25.1 and 31.4 % buried volume.</b><div class="th" id="su-3"></div><span id="su-3t"></span><em>sections 06, 08, 13</em></a>
+    <a class="sum-c" href="#s12"><small>what is open</small><b>The rule's lower edge rests on seven of the 90 ligands.</b><div class="th" id="su-4"></div><span id="su-4t"></span><em>section 12</em></a>
+  </div>
+  <p class="sum-n" id="su-n"></p>
+</section>
+
+<figure class="fig" id="f-table">
+  <div class="fh"><span class="fn">fig. 01</span><span class="ft">One reaction table: 450 reactions, 90 phosphines</span></div>
+  <div class="ctl" role="group" aria-label="Which reactions are held back for the test">
+    <button class="pill" type="button" data-mode="all" aria-pressed="true">The whole table</button>
+    <button class="pill" type="button" data-mode="shuf" aria-pressed="false">Test on shuffled reactions</button>
+    <button class="pill" type="button" data-mode="hide" aria-pressed="false">Test on hidden ligands</button>
+  </div>
+  <div class="chart" id="ft-grid"></div>
+  <div class="read"><span class="big" id="ft-big"></span><span class="lbl" id="ft-lbl"></span></div>
+  <figcaption>Each tile is one reaction of a nickel Suzuki screen (Newman-Stonebraker et al., 2021): 90 ligands from small to bulky, five substrate pairs, and the more solid a tile the higher its yield. The bracket is the window that section 08 puts to the test. Skill compares a model with always guessing the average: 1 is perfect, 0 is no better, below 0 is worse.</figcaption>
+</figure>
+
+<section class="sec l-body" id="s1"><span class="no">01</span><h2>the problem</h2>
+  <p class="claim">Hide whole molecules, and most models stop working.</p>
+  <div class="txt"><p>In the table above the two tests agree. That is the exception. Below are four published reaction tables and one control, each tested with one component hidden at a time.</p></div>
+</section>
+<figure class="fig l-page" id="f-slope">
+  <div class="fh"><span class="fn">fig. 02</span><span class="ft">The same model, tested two ways</span><code class="run">transfer_ledger(X, y, NewGroups(ligand))</code></div>
+  <div class="ctl"><span class="lab">model</span><span id="fs-pills" role="group" aria-label="Choose a model" style="display:contents"></span></div>
+  <div class="legend"><span class="key"><i class="sw ln r"></i>falls to zero or below</span><span class="key"><i class="sw ln i"></i>keeps its skill</span></div>
+  <div class="chart" id="fs-chart"></div>
+  <figcaption>Each line is one table with one component hidden: on the left the skill on shuffled reactions, on the right the skill on molecules the model never saw. An arrow leaves the scale. Select a line to open it in the ledger. The three models are drawn in fig. 03.</figcaption>
+</figure>
+<div class="txt l-body"><p>The steepest fall is <button class="inl" data-act="slope:arylation|new ligand">the direct arylation table</button>. Gradient boosting removes 89 % of the error on shuffled reactions and does worse than a guess for a new ligand. The table has twelve ligands. Twelve values are enough for a model to tell the ligands apart, and too few to learn what makes one work.</p></div>
+
+<section class="sec l-body" id="s2"><span class="no">02</span><h2 class="c2">the models</h2>
+  <p class="claim">Every model does one job: a row of descriptors goes in, a prediction comes out.</p>
+  <div class="txt"><p>Fitting means the same thing for all of them: adjust the model's numbers until its answers sit close to the measured yields. They differ in how many numbers they have, and so in how much they are free to draw. Here are the five on this page and the guess they are scored against, each wired as it was for the phosphine table.</p></div>
+</section>
+<figure class="fig l-page" id="f-ladder">
+  <div class="fh"><span class="fn">fig. 03</span><span class="ft">Fifteen numbers in, one prediction out</span><span class="run toy">wiring for the phosphine table</span></div>
+  <div class="rungs">
+    <div class="rung head"><div class="legend"><span class="key"><i class="sw r" style="border-radius:50%"></i>5 descriptors of ligand size</span><span class="key"><i class="sw b" style="border-radius:50%"></i>6 of ligand electronics</span><span class="key"><i class="sw" style="border-radius:50%"></i>4 flags for the substrate pair</span><span class="key"><i class="sw i" style="border-radius:50%"></i>the prediction</span></div><div class="nb" id="fa-axis"></div></div>
+    <div id="fa-rows"></div>
+  </div>
+  <figcaption>Each drawing is the model as it was set up for the phosphine table. One reaction is 15 numbers, and the prediction is the chance that the reaction is active. Bars count the numbers a fit may adjust, each step ten times more. A penalty keeps the curves and the KAN from using all of theirs, so the count is a rough measure of freedom. The small curves in the drawings are fitted ones: the rule and the equation as section 06 prints them, the eleven splines of the curves model, and the lines of one fitted KAN.</figcaption>
+  <details class="ref" style="border:0;padding:8px 0 0"><summary style="font-size:13px;font-weight:400;color:var(--muted)">the 15 numbers</summary><p class="cap" style="margin-top:6px"><b>Size:</b> minimum buried volume, buried volume averaged over conformers, Sterimol B1, B5 and L. <b>Electronics:</b> HOMO and LUMO energies, electrostatic potential minimum, NBO charge and pyramidalization at phosphorus, dipole moment. <b>Flags:</b> one for each of four substrate pairs, 1 if that pair was run and 0 if not. The fifth pair is the one with every flag at 0. Hover or tap a dot in a drawing for its name.</p></details>
+</figure>
+<div class="txt l-body"><p>The table holds 90 different ligands. From the curves down, a model has more numbers than that, and can spend them on telling the ligands apart. Below, three of the models see one reaction of the table. Give them <button class="inl" data-act="sand:12">12 ligands</button>, as in the direct arylation table, then <button class="inl" data-act="sand:40">40</button>.</p></div>
+<figure class="fig l-page" id="f-sand">
+  <div class="fh"><span class="fn">fig. 04</span><span class="ft">Three models, a handful of ligands</span><span class="run toy">toy, fitted in your browser</span></div>
+  <div class="slide"><label for="fx-n">Ligands each model may see</label><input type="range" id="fx-n" min="6" max="60" step="1" value="12"><output id="fx-nout" for="fx-n">12</output></div>
+  <div class="ctl"><button class="pill sm" type="button" id="fx-draw">Draw other ligands</button><button class="pill sm" type="button" id="fx-show" aria-pressed="false">Show the other ligands</button><span class="lab" style="margin-left:10px">the free curve has</span><span id="fx-k" role="group" aria-label="Bumps in the free curve" style="display:contents"></span></div>
+  <div class="legend"><span class="key"><i class="sw i" style="border-radius:50%"></i>a ligand the model was fitted on</span><span class="key"><i class="sw" style="border-radius:50%;opacity:.7"></i>a ligand it never saw</span><span class="key"><i class="sw ln r"></i>what the model predicts</span></div>
+  <div class="panels" id="fx-panels"></div>
+  <figcaption>Yield against ligand size for 4-chloroanisole with 4-(trifluoromethyl)phenylboronic acid, one of the five reactions in the table. Each model is fitted only to the ligands it may see. Skill is the share of the error it removes, against guessing their average. These are miniatures that run in your browser, and their scores are not results of the study.</figcaption>
+</figure>
+<div class="txt l-body"><p>With 12 ligands the trees fit their own dots almost exactly, and on the other 78 they beat the guess in a quarter of the draws. The rule manages it in fewer than half, the 12-bump curve in none. With 40 ligands all three hold in most draws. Freedom has to be paid for in molecules, and a dozen ligands buy little.</p></div>
+
+<section class="sec l-body" id="s3"><span class="no">03</span><h2 class="c3">a curve, taken apart</h2>
+  <p class="claim">A learned curve is a row of bumps. Fitting sets their heights.</p>
+  <div class="txt"><p>The curves model and the KAN are built from the same part. It has no formula. It is a row of overlapping bumps at fixed places, and the fit chooses how tall each one stands. Drag the top of a bump, or let the fit set them all.</p></div>
+</section>
+<figure class="fig l-page" id="f-curve">
+  <div class="fh"><span class="fn">fig. 05</span><span class="ft">One curve: bumps, heights, and their sum</span><span class="run toy">toy, fitted in your browser</span></div>
+  <div class="ctl"><span class="lab">curve</span><span id="fc-k" role="group" aria-label="Number of bumps" style="display:contents"></span><span class="lab" style="margin-left:10px">heights</span><button class="pill sm" type="button" id="fc-fit">Fit to the yields</button><button class="pill sm" type="button" id="fc-flat">Flatten</button></div>
+  <div class="legend"><span class="key"><i class="sw" style="border-radius:50%;opacity:.7"></i>one ligand</span><span class="key"><i class="sw" style="background:color-mix(in srgb, var(--ink) 10%, transparent);box-shadow:inset 0 0 0 1px var(--faint)"></i>one bump at its height</span><span class="key"><i class="sw ln i"></i>their sum, the curve</span><span class="key"><i class="sw o" style="border-radius:50%"></i>the top of a bump, to drag</span></div>
+  <div class="chart" id="fc-chart"></div>
+  <div class="read"><span class="big" id="fc-big"></span><span class="lbl" id="fc-lbl"></span></div>
+  <figcaption>The reaction of fig. 04 with all 90 ligands. The curves model gives each descriptor a row of 14 bumps and a penalty against wiggling. A KAN gives each of its lines a row of 6. One descriptor cannot explain every yield, because ligands of the same size differ in other ways.</figcaption>
+</figure>
+<div class="txt l-body"><p>With <button class="inl" data-act="bumps:24">24 bumps</button> the line starts to chase single ligands. A curve that free says nothing a chemist can check at the bench. So the tool swaps each curve for the simplest named shape that follows it.</p></div>
+<figure class="fig l-page" id="f-shape">
+  <div class="fh"><span class="fn">fig. 06</span><span class="ft">From a free curve to a named shape</span><span class="run toy">toy, fitted in your browser</span></div>
+  <div class="legend"><span class="key"><i class="sw ln" style="height:5px;opacity:.6"></i>the curve of fig. 05, with 8 bumps</span><span class="key"><i class="sw ln r"></i>a named shape at its best fit</span></div>
+  <div class="mgrid">
+    <div><div class="tiles" id="fh-tiles"></div></div>
+    <div><div class="chart" id="fh-chart"></div><div class="read"><span class="big" id="fh-big"></span><span class="lbl" id="fh-lbl"></span></div><p class="piece" id="fh-piece"></p><p class="cap" id="fh-note" style="margin-top:6px"></p></div>
+  </div>
+  <figcaption>The tool tries its shapes from the simplest up and takes the first that follows 97 % of the curve, or the best one when none gets there. A shape comes with thresholds in the descriptor's own units, which a curve does not have. This toy sees one reaction and one descriptor, so its window is not the 25.1 to 31.4 % of the page's equation, which was fitted to all five reactions and all 15 columns.</figcaption>
+</figure>
+<div class="txt l-body"><p>A named shape with a weight is one term. The tool admits descriptors one at a time, and only while their terms improve predictions for molecules that were held out. What is left is the equation of section 06. Limit it to one descriptor, with a step or a window, and it is the one rule.</p></div>
+
+<section class="sec l-body" id="s4"><span class="no">04</span><h2>the tool</h2>
+  <p class="claim">One package makes the strict test routine and says what survives it.</p>
+  <div class="txt"><p><code>transferledger</code> takes a table with one row per reaction. The sections that follow are its five steps, looked at closely.</p></div>
+</section>
+<figure class="fig l-page" id="f-scheme">
+  <div class="fh"><span class="fn">fig. 07</span><span class="ft">How it connects</span><code class="run">pip install -e packages/transferledger</code></div>
+  <div class="flow">
+    <a class="node" href="#f-table"><div class="th" id="th-table"></div><b>table</b><span>One row per reaction: descriptors, conditions, yield.</span><code>preflight</code></a>
+    <a class="node" href="#s3"><div class="th" id="th-curves"></div><b>curves</b><span>One learned curve per descriptor, from a spline or a KAN.</span><code>PieceModel</code></a>
+    <a class="node" href="#s6"><div class="th" id="th-eq"></div><b>equation</b><span>Each curve matched to a named shape with thresholds in real units.</span><code>.equation()</code></a>
+    <a class="node" href="#s7"><div class="th" id="th-test"></div><b>strict test</b><span>Hide each ligand, base or substrate in turn. Refit. Score.</span><code>transfer_ledger</code></a>
+    <a class="node" href="#s7"><div class="th" id="th-verdict"></div><b>verdict</b><span>For each group of descriptors: does it still help?</span><code>ledger.verdicts</code></a>
+  </div>
+  <div class="out3">
+    <a href="#s8"><span class="pillv yes">transfers</span><b>Take the rule to the bench.</b>The descriptors still improve predictions for a molecule that was hidden. Section 08.</a>
+    <a href="#s7"><span class="pillv no">does not transfer</span><b>The model knew the molecules by name.</b>The descriptors helped on shuffled reactions and hurt on hidden molecules. Section 07.</a>
+    <a href="#s9"><span class="pillv">undetermined</span><b>Ask whether the table was big enough.</b>The interval reaches zero. Two more checks say what to do. Section 09.</a>
+  </div>
+  <div class="truth"><p class="cap" style="margin:0 0 6px">Before any of this was trusted, it was run on a synthetic table whose answers were planted.</p><table><thead><tr><th>Planted</th><th>Truth</th><th>Spline</th><th>KAN</th></tr></thead><tbody id="truth-body"></tbody></table></div>
+</figure>
+
+<section class="sec l-body" id="s5"><span class="no">05</span><h2 class="c2">a model, taken apart</h2>
+  <p class="claim">To read a KAN, move one descriptor at a time and watch the prediction.</p>
+  <div class="txt"><p>Its middle layer mixes the descriptors, so it has no curve per descriptor to print. The curves below were measured from outside: step one descriptor through its range, leave the others as they are in each reaction, and average the change in the prediction. Each was measured on five KANs fitted to different parts of the table. Where the five disagree, the curve is a lookup drawn through a handful of points. Where they agree, it has passed the first of two tests.</p></div>
+</section>
+<figure class="fig l-page" id="f-model">
+  <div class="fh"><span class="fn">fig. 08</span><span class="ft">What each KAN learned, curve by curve</span><code class="run">kan_interpret.accumulated_local_effects_cv</code></div>
+  <div class="ctl"><span class="lab">table</span><span id="fm-pills" role="group" aria-label="Choose a table" style="display:contents"></span></div>
+  <p class="formula" id="fm-formula"></p>
+  <div class="mgrid">
+    <div><div class="tiles" id="fm-tiles"></div><div class="byname" id="fm-byname" hidden></div></div>
+    <div><div class="chart" id="fm-big"></div><div class="refits" id="fm-refits"></div><p class="cap" id="fm-cap"></p></div>
+  </div>
+</figure>
+<div class="txt l-body"><p>With <button class="inl" data-act="model:0">90 ligands</button>, five refits draw the same window. With <button class="inl" data-act="model:1">12</button>, the refits disagree about the shape of most curves, and the model can still name every ligand's average yield. It learned which ligand is which.</p></div>
+
+<section class="sec l-body" id="s6"><span class="no">06</span><h2 class="c3">an equation, taken apart</h2>
+  <p class="claim">The curves become an equation with three parts. Move its inputs.</p>
+  <div class="txt"><p>This is the equation the tool chose for the phosphine table, with its terms gathered into three parts. Each part is one group of descriptors, and each got its own verdict.</p></div>
+</section>
+<figure class="fig l-page" id="f-eq">
+  <div class="fh"><span class="fn">fig. 09</span><span class="ft">Three parts add up to one prediction</span><code class="run">PieceModel(family="binomial").fit(X, y).equation()</code></div>
+  <div class="ctl"><span class="lab">show</span><button class="pill sm" type="button" id="fe-full" aria-pressed="true">The full equation</button><button class="pill sm" type="button" id="fe-rule" aria-pressed="false">Only its best single rule</button><span class="lab" style="margin-left:10px">try</span><span id="fe-presets" style="display:contents"></span></div>
+  <div class="eqline" id="fe-line"></div>
+  <div class="parts">
+    <div class="part base" data-part="base"><h4><i></i>Base rate</h4><p class="sub">Each substrate pair starts from its own level. Pick one.</p><div class="rxp" id="fe-rx"></div><div class="v" id="fe-vbase"></div></div>
+    <div class="part size" data-part="size"><h4><i></i>Ligand size</h4><p class="sub">A window: on between 25.1 and 31.4 % buried volume, off outside.</p><div class="chart" id="fe-csize"></div><input type="range" id="fe-v" min="21" max="57" step="0.1" value="28" aria-label="Minimum buried volume"><div class="val"><span>buried volume</span><span id="fe-vout"></span></div><div class="v" id="fe-vsize"></div></div>
+    <div class="part elec" data-part="elec"><h4><i></i>Ligand electronics</h4><p class="sub">A tent: best near an electrostatic potential minimum of −0.059, lower on both sides.</p><div class="chart" id="fe-celec"></div><input type="range" id="fe-vm" min="-0.081" max="-0.013" step="0.001" value="-0.055" aria-label="Electrostatic potential minimum"><div class="val"><span>V_min</span><span id="fe-vmout"></span></div><div class="v" id="fe-velec"></div></div>
+  </div>
+  <div class="sumrow"><div class="chart" id="fe-sum"></div><div class="pout"><span class="big" id="fe-p"></span><small>chance the reaction is active</small></div></div>
+  <figcaption id="fe-cap"></figcaption>
+  <details class="ref" style="border:0;padding:8px 0 0"><summary style="font-size:13px;font-weight:400;color:var(--muted)">the equation as the tool prints it</summary><pre id="fe-text" style="font:400 12px/1.5 var(--mono);overflow-x:auto;background:var(--tile);padding:10px 12px;border-radius:8px"></pre></details>
+</figure>
+<div class="txt l-body"><p>Only <button class="inl" data-act="eq:full">the size window</button> passed the strict test. Strip the rest away and <button class="inl" data-act="eq:rule">one rule</button> is left, which is the part that held up later.</p></div>
+
+<section class="sec l-body" id="s7"><span class="no">07</span><h2>the ledger</h2>
+  <p class="claim">For every table: which descriptors still help when their own molecule is new?</p>
+  <div class="txt"><p>Read the outlined tiles. They are a component's own descriptors, scored with that component hidden. In red they are name tags. Start with <button class="inl" data-act="ledger:arylation">direct arylation</button>, then compare <button class="inl" data-act="ledger:ligand">the phosphines</button>.</p></div>
+</section>
+<figure class="fig l-page" id="f-ledger">
+  <div class="fh"><span class="fn">fig. 10</span><span class="ft">What each group of descriptors adds, by what is hidden</span><code class="run">ledger.blocks, ledger.verdicts</code></div>
+  <div class="ctl"><span class="lab">table</span><span id="fl-pills" role="group" aria-label="Choose a table" style="display:contents"></span></div>
+  <div class="lgrid">
+    <div><div class="mx" id="fl-mx"></div><div class="scale"><span>hurts</span><i></i><span>helps</span><span style="margin-left:8px">skill added by the group</span></div></div>
+    <div class="det" id="fl-det"></div>
+  </div>
+  <figcaption>Each tile is the skill one group of descriptors adds when the component in its column is hidden. Outlined tiles are that component's own descriptors. Bracketed numbers are 95 % intervals from deleting one molecule at a time.</figcaption>
+</figure>
+
+<section class="sec l-body" id="s8"><span class="no">08</span><h2 class="c2">one rule that held</h2>
+  <p class="claim">A window of ligand size, read from 90 ligands in 2021 and checked on 23 new ones in 2024.</p>
+  <div class="txt"><p>Size here is the minimum percent buried volume: the share of a sphere around the metal that the ligand fills in its least crowded shape. Step through.</p></div>
+</section>
+<figure class="fig l-page" id="f-window">
+  <div class="fh"><span class="fn">fig. 11</span><span class="ft">Where the active ligands sit</span><code class="run">transfer_ledger(X, y, new_ligand, rule=True)</code></div>
+  <div class="chem"><div><div class="chart" id="fw-rxn"></div><p class="cap">The reaction: an aryl chloride and an aryl boronic acid, coupled by nickel with one of 90 phosphine ligands L.</p></div>
+    <div><div class="chart" id="fw-vbur"></div><p class="cap">The measure, as a sketch: the share of a sphere around nickel that one ligand fills. The 2021 paper's explanation is that nickel needs two ligands, so each has to leave room for the other.</p></div></div>
+  <div class="steps" role="group" aria-label="Steps">
+    <button type="button" data-step="1" aria-pressed="true"><small>STEP 1</small><b>The 2021 table</b>90 ligands in one reaction</button>
+    <button type="button" data-step="2" aria-pressed="false"><small>STEP 2</small><b>What the equation read</b>a window, 25.1 to 31.4 %</button>
+    <button type="button" data-step="3" aria-pressed="false"><small>STEP 3</small><b>The 2024 ligands</b>23 it had never seen</button>
+  </div>
+  <div class="ctl"><span class="lab">reaction</span><span id="fw-pills" role="group" aria-label="Choose a substrate pair" style="display:contents"></span></div>
+  <div class="legend" id="fw-legend"></div>
+  <div class="chart" id="fw-chart"></div>
+  <div class="stat" id="fw-stat"></div>
+  <figcaption id="fw-cap"></figcaption>
+</figure>
+<div class="txt l-body"><p><button class="inl" data-act="window:3">The window carried.</button> The full equation did not: it scored below a guess of the average on the new ligands (skill −0.20), because one reaction ran better in 2024 than its base rate allowed. The window alone scored +0.26. A rule with one term has less that can go wrong.</p></div>
+
+<section class="sec l-body" id="s9"><span class="no">09</span><h2 class="c3">was the table big enough?</h2>
+  <p class="claim">A no can come from the chemistry, or from the sample.</p>
+  <div class="txt"><p>Two checks tell them apart. The second works by experiment: plant a made-up property of known strength in the real table and count how often the whole analysis finds it.</p></div>
+</section>
+<figure class="fig l-page" id="f-size">
+  <div class="fh"><span class="fn">fig. 12</span><span class="ft">Three ways a no can read</span><code class="run">unit_ceiling(X, y, shift); detectable(X, y, shift)</code></div>
+  <div class="tree">
+    <div class="leaf"><span class="q">the molecules do not differ</span><b>Stop.</b>Once the conditions are known, knowing the ligand adds nothing. No descriptor can help.<span class="ex">outside Ni C-N table: +0.001 [−0.006, +0.008]</span></div>
+    <div class="leaf"><span class="q">they differ, but only a huge effect would show</span><b>Add molecules.</b>The table is too small to say anything about weaker effects.<button class="ex" type="button" data-act="size:4">12 arylation ligands: an effect must explain 81 %</button></div>
+    <div class="leaf"><span class="q">a moderate effect would show, and none did</span><b>Change the descriptors.</b>More molecules described the same way would not help.<button class="ex" type="button" data-act="size:1">37 alcohols: an effect of 44 % would show</button></div>
+  </div>
+  <div class="ctl" style="margin-top:18px"><span class="lab">table</span><span id="fz-tables" role="group" aria-label="Choose a table" style="display:contents"></span></div>
+  <div class="facts" id="fz-facts"></div>
+  <div class="ctl"><span class="lab">the effect explains</span><span id="fz-shares" role="group" aria-label="Share of the differences between molecules" style="display:contents"></span><span class="lab" style="margin-left:10px">shape</span><button class="pill sm" type="button" id="fz-trend" aria-pressed="false">Steady trend</button><button class="pill sm" type="button" id="fz-peak" aria-pressed="true">Peak, like the window</button></div>
+  <div class="slide"><label for="fz-n" id="fz-nlab">Molecules</label><input type="range" id="fz-n" min="4" max="270" step="1" value="90"><output id="fz-nout" for="fz-n">90</output></div>
+  <div class="legend" id="fz-legend"></div>
+  <div class="chart" id="fz-chart"></div>
+  <p class="says" id="fz-says"></p>
+  <figcaption>Dots are measured: the share of plantings in which the analysis admitted the planted property. The line is a law fitted to the dots, used to look past the molecules in hand. It is a rough guide. Checked against larger samples it was wrong in both directions.</figcaption>
+</figure>
+
+<section class="sec l-body" id="s10"><span class="no">10</span><h2>eleven predictions</h2>
+  <p class="claim">Written down before the data were opened. Seven held, four failed.</p>
+  <div class="txt"><p>Each tile is one prediction, committed to the repository before its table was read. Open any of them.</p></div>
+</section>
+<figure class="fig l-page" id="f-score">
+  <div class="fh"><span class="fn">fig. 13</span><span class="ft">What was predicted, and what was found</span><code class="run">PROSPECTIVE_TEST.md</code></div>
+  <div class="board" id="fp-board" role="group" aria-label="Predictions"></div>
+  <div class="card" id="fp-card" aria-live="polite"></div>
+</figure>
+<div class="txt l-body"><p>Three of the four failures share a cause that only showed once the yields were read: the nickel C-N table has no activity that depends on the ligand. That became the first check of section 09. The test also exposed a bug in the fit for yes/no outcomes. It was fixed, the four affected predictions were run again, and none changed.</p><p id="s10-more"></p></div>
+
+
+<section class="sec l-body" id="s11"><span class="no">11</span><h2 class="c2">the field's models</h2>
+  <p class="claim" id="s11-claim"></p>
+  <div class="txt"><p>Chemists already have models for a reaction screen: one threshold in one descriptor, a linear model, a random forest, an explainable boosting machine, a short formula from SISSO. Each went through the test of section 07, on the same hidden molecules as the equation. The test is not new. In 2018 Chuang and Keiser showed that models of the C-N table did nearly as well on random numbers as on descriptors, because shuffled folds score a model on reagents it has already seen.</p></div>
+</section>
+<figure class="fig l-page" id="f-field">
+  <div class="fh"><span class="fn">fig. 14</span><span class="ft">Thirteen models, one test</span><code class="run">transfer_ledger(X, y, shifts, models=field_baselines(family))</code></div>
+  <div class="ctl"><span class="lab">table</span><span id="fb-tables" role="group" aria-label="Choose a table" style="display:contents"></span></div>
+  <div class="ctl"><span class="lab">hidden</span><span id="fb-shifts" role="group" aria-label="Choose what is hidden" style="display:contents"></span></div>
+  <div class="legend"><span class="key"><i class="sw i ring"></i>the equation</span><span class="key"><i class="sw b ring"></i>better than the equation</span><span class="key"><i class="sw ring"></i>not told apart from it</span><span class="key"><i class="sw h ring"></i>worse</span></div>
+  <div class="chart" id="fb-chart"></div>
+  <p class="says" id="fb-says"></p>
+  <figcaption>Skill on molecules the model never saw, with 95 % intervals from leaving out one molecule at a time. Rows run from the simplest model to the freest. Each model is compared with the equation on the same held-out reactions, and two models are told apart when the interval of their difference excludes zero. An arrow marks a score left of the scale.</figcaption>
+</figure>
+<div class="txt l-body" id="s11-after"></div>
+
+<section class="sec l-body" id="s12"><span class="no">12</span><h2 class="c3">the lower edge</h2>
+  <p class="claim">The window has two edges. The lower one rests on seven ligands, and four of them are ordinary phosphines.</p>
+  <div class="txt"><p>The 2021 paper drew one cut near 32 %: a phosphine has to be small enough for two of them to fit on nickel. The equation of section 06 added a second edge at 25.1 %, below which a ligand counts as too small. Does a window predict better than that one cut?</p></div>
+</section>
+<figure class="fig l-page" id="f-edge">
+  <div class="fh"><span class="fn">fig. 15</span><span class="ft">One cut, or a window</span><code class="run">ledger.compare("one window", "one cut")</code></div>
+  <div class="ctl"><span class="lab">ligands</span><span id="fg-pills" role="group" aria-label="Choose the ligands" style="display:contents"></span></div>
+  <div class="legend" id="fg-legend"></div>
+  <div class="chart" id="fg-chart"></div>
+  <div class="stat" id="fg-stat"></div>
+  <figcaption>Each dot is one ligand, at the share of its couplings that count as active. Both rules see the buried volume alone and were fitted to the 90 ligands of 2021. The shaded bands show where each edge of the window lands when one ligand at a time is left out and the rule is fitted again.</figcaption>
+</figure>
+<div class="txt l-body" id="s12-mid"></div>
+<figure class="fig l-page" id="f-plate">
+  <div class="fh"><span class="fn">fig. 16</span><span class="ft">What the lower edge rests on, and the plate that would settle it</span><code class="run">PROSPECTIVE_TEST_2.md: H16, H17, H18</code></div>
+  <div class="legend"><span class="key"><span class="sq5 obs"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>&nbsp;the five couplings, easiest first: solid where the ligand was active</span><span class="key"><span class="sq5"><i style="background:color-mix(in srgb, var(--ink) 80%, var(--panel))"></i><i style="background:color-mix(in srgb, var(--ink) 25%, var(--panel))"></i></span>&nbsp;the equation's forecast: the stronger the fill, the more likely active</span><span class="key"><span class="sq5"><i style="background:color-mix(in srgb, var(--blue) 90%, var(--panel))"></i><i style="background:color-mix(in srgb, var(--blue) 50%, var(--panel))"></i></span>&nbsp;the forecast with no lower edge</span></div>
+  <h4 class="sub4">Measured in 2021: the ligands up to 26.2 %<small id="fq-restn"></small></h4>
+  <div class="ligs" id="fq-rest"></div>
+  <h4 class="sub4" id="fq-candh">Not measured: the plain phosphines below 25.1 % that no table has tested<small id="fq-candn"></small></h4>
+  <div class="ctl"><span class="lab">forecast from</span><span id="fq-pills" role="group" aria-label="Choose a forecast" style="display:contents"></span></div>
+  <div class="ligs" id="fq-cand"></div>
+  <h4 class="sub4">Run beside them: four ligands of 2021 as controls<small>the plate counts if 16 of their 20 calls repeat</small></h4>
+  <div class="ligs" id="fq-ctrl"></div>
+  <h4 class="sub4">What one plate would tell</h4>
+  <div class="stat" id="fq-stat" style="margin-top:6px"></div>
+  <div class="preds" id="fq-preds"></div>
+  <figcaption id="fq-cap"></figcaption>
+</figure>
+<div class="txt l-body" id="s12-after"></div>
+
+<section class="sec l-body" id="s13"><span class="no">13</span><h2>a second table</h2>
+  <p class="claim" id="s13-claim"></p>
+  <div class="txt" id="s13-txt"></div>
+</section>
+<figure class="fig l-page" id="f-second">
+  <div class="fh"><span class="fn">fig. 17</span><span class="ft">The same models on 192 hydrogenation ligands</span><code class="run">KAN_Hydrogenation_Ligands.ipynb</code></div>
+  <div class="ctl"><span class="lab">outcome</span><span id="fk-target" role="group" aria-label="Choose the outcome" style="display:contents"></span></div>
+  <div class="ctl"><span class="lab">hidden</span><span id="fk-shifts" role="group" aria-label="Choose what is hidden" style="display:contents"></span></div>
+  <div class="legend"><span class="key"><i class="sw i ring"></i>the equation</span><span class="key"><i class="sw b ring"></i>better than the equation</span><span class="key"><i class="sw ring"></i>not told apart from it</span><span class="key"><i class="sw h ring"></i>worse</span></div>
+  <div class="chart" id="fk-chart"></div>
+  <p class="says" id="fk-says"></p>
+  <div class="preds" id="fk-board"></div>
+  <figcaption>Rhodium-catalyzed hydrogenation of five olefins with 192 chiral ligands (Kalikadien et al., 2024). A ligand-olefin pair counts as active at a conversion of 50 % or more. The four predictions were committed to the repository before any model saw the table.</figcaption>
+</figure>
+<div class="txt l-body" id="s13-after"></div>
+
+<section class="sec l-body" id="s14"><span class="no">14</span><h2 class="c2">what exists</h2>
+  <p class="claim">One package, thirteen notebooks, eleven published tables.</p>
+  <div class="txt"><p>All of it, the sources of this page included, is on one branch of the group's repository. It is not merged, has no pull request, and is not on PyPI.</p></div>
+</section>
+<figure class="fig l-page" id="f-map">
+  <div class="fh"><span class="fn">fig. 18</span><span class="ft">Every table, and what was done with it</span><code class="run">src/pycse/examples/KAN_*.ipynb</code></div>
+  <div class="mapwrap"><table class="map"><thead><tr><th>table</th><th><span class="lg">read with a KAN</span><span class="sh">KAN</span><small>Dec 2025 to Oct 2026</small></th><th><span class="lg">strict test</span><span class="sh">test</span><small>Oct 28 to Nov 14</small></th><th><span class="lg">field's models</span><span class="sh">field</span><small>Dec 5</small></th><th><span class="lg">sample size</span><span class="sh">size</span><small>Nov 21</small></th><th><span class="lg">predictions</span><span class="sh">predicted</span><small>Nov 21 to Dec 5</small></th></tr></thead><tbody id="fmap-body"></tbody></table></div>
+  <div class="legend"><span class="key"><i class="sw i"></i>holds, or recovered</span><span class="key"><i class="sw o"></i>fails, or does not transfer</span><span class="key"><i class="sw" style="background:none;box-shadow:inset 0 0 0 1.5px var(--faint)"></i>measured or registered, no verdict yet</span></div>
+  <figcaption>Hover or tap a tile for the notebook and its result.</figcaption>
+  <div class="two">
+    <div><h3>it cannot</h3><ul>
+      <li>Make a model more accurate. It says which parts to believe.</li>
+      <li id="cannot-forest"></li>
+      <li>Vouch for a rule under changed bench conditions. The 2024 runs broke the equation and spared the window.</li>
+      <li>Decide anything about a component with three to five molecules.</li>
+      <li>Find a cause that no descriptor in the table encodes.</li></ul></div>
+    <div><h3>next</h3><ul>
+      <li>Run the plate of fig. 16: the small phosphines, four controls, five couplings. The predictions are written.</li>
+      <li>Run it on a table from the group, a few dozen distinct molecules of the component in question: <code>transferledger run table.csv --target yield --group ligand</code>.</li>
+      <li>Merge the branch. Version 0.3.0 of the package builds as a wheel and passes its tests in a clean environment.</li>
+      <li>Write it up.</li></ul></div>
+  </div>
+</figure>
+
+<section class="sec l-body" style="margin-top:72px">
+<details class="ref"><summary>words used on this page</summary><dl>
+  <dt>Skill</dt><dd>The share of the error a model removes on held-out reactions, compared with always predicting the training average. For a yield the error is the squared error. For an active-or-not outcome it is the log loss.</dd>
+  <dt>Shuffled test, strict test</dt><dd>Shuffled: reactions go to training or test at random, so every molecule is on both sides. Strict: all reactions of some molecules are held out together.</dd>
+  <dt>Verdict</dt><dd>Transfers: the group still improves predictions for a hidden molecule. Does not transfer: it helped on shuffled reactions and hurts on hidden molecules. Undetermined: the interval reaches zero.</dd>
+  <dt>Minimum percent buried volume</dt><dd>The share of a sphere around the metal that the ligand occupies, at the conformer where it is smallest. From the kraken library.</dd>
+  <dt>Balanced accuracy</dt><dd>The average of the share of active cases called active and of inactive cases called inactive. A coin toss gives 0.5.</dd>
+  <dt>Curves model</dt><dd>A generalized additive model: the prediction is a sum of one learned curve per descriptor. Each curve here is a penalized cubic B-spline.</dd>
+  <dt>KAN</dt><dd>A Kolmogorov-Arnold network: a network in which every connection is a learned curve. With no middle layer it is one curve per descriptor, the same model as the penalized spline, and the tool can take its curves from either. The spline is the default because it gives the same answer every run.</dd>
+  <dt>Gradient boosting</dt><dd>As in scikit-learn: 300 decision trees of depth 4, each fitted to the error the earlier ones left.</dd>
+</dl></details>
+<details class="ref"><summary>earlier work this builds on</summary><ul>
+  <li>The trap of shuffled folds, and holding out whole reagents as the control: Chuang and Keiser, <a href="https://doi.org/10.1126/science.aat8603" target="_blank" rel="noopener"><em>Science</em> 2018, 362, eaat8603</a>; the reply of Estrada, Ahneman, Sheridan, Dreher and Doyle, <a href="https://doi.org/10.1126/science.aat8763" target="_blank" rel="noopener"><em>Science</em> 2018, 362, eaat8763</a>; Zahrt, Henle and Denmark, <a href="https://doi.org/10.1021/acscombsci.0c00118" target="_blank" rel="noopener"><em>ACS Comb. Sci.</em> 2020, 22, 586</a>; Sandfort, Strieth-Kalthoff, Kühnemund, Beecks and Glorius, <a href="https://doi.org/10.1016/j.chempr.2020.02.017" target="_blank" rel="noopener"><em>Chem</em> 2020, 6, 1379</a>.</li>
+  <li>Threshold analysis: Wu and Doyle, <a href="https://doi.org/10.1038/nchem.2741" target="_blank" rel="noopener"><em>Nat. Chem.</em> 2017, 9, 779</a>, and the 2021 phosphine paper below.</li>
+  <li>Explainable boosting machine: Lou, Caruana, Gehrke and Hooker, <a href="https://doi.org/10.1145/2487575.2487579" target="_blank" rel="noopener"><em>KDD</em> 2013, 623</a>; InterpretML, <a href="https://arxiv.org/abs/1909.09223" target="_blank" rel="noopener">arXiv:1909.09223</a>.</li>
+  <li>SISSO: Ouyang, Curtarolo, Ahmetcik, Scheffler and Ghiringhelli, <a href="https://doi.org/10.1103/PhysRevMaterials.2.083802" target="_blank" rel="noopener"><em>Phys. Rev. Materials</em> 2018, 2, 083802</a>; TorchSISSO, Muthyala, Sorourifar and Paulson, <a href="https://doi.org/10.1016/j.dche.2024.100198" target="_blank" rel="noopener"><em>Digit. Chem. Eng.</em> 2024, 13, 100198</a>.</li>
+</ul></details>
+<details class="ref"><summary>where the data come from</summary><ul>
+  <li>Phosphines: Newman-Stonebraker et al., <a href="https://doi.org/10.1126/science.abj4213" target="_blank" rel="noopener"><em>Science</em> 2021, 374, 301</a>. Descriptors, and the candidates of fig. 16, from the kraken library: Gensch, Gomes, Friederich et al., <a href="https://doi.org/10.1021/jacs.1c09718" target="_blank" rel="noopener"><em>JACS</em> 2022, 144, 1205</a>.</li>
+  <li id="src-second">Rhodium hydrogenation: Kalikadien, Valsecchi, van Putten, Maes, Muuronen, Dyubankova, Lefort and Pidko, <a href="https://doi.org/10.1039/D4SC03647F" target="_blank" rel="noopener"><em>Chem. Sci.</em> 2024, 15, 13618</a>; the workbook is at 4TU.ResearchData, <a href="https://doi.org/10.4121/ecbd4b91-c434-4bdf-a0ed-4e9e0fb05e94" target="_blank" rel="noopener">doi 10.4121/ecbd4b91</a>.</li>
+  <li>The 2024 phosphines and the palladium reactions: LeSueur, Tao, Doyle and Sigman, <em>Eur. J. Org. Chem.</em> 2024, tables from Zenodo record 15652094.</li>
+  <li>C-N coupling: Ahneman, Estrada, Lin, Dreher and Doyle, <em>Science</em> 2018, 360, 186.</li>
+  <li>Direct arylation: Shields et al., <em>Nature</em> 2021, 590, 89.</li>
+  <li>Deoxyfluorination: Nielsen, Ahneman, Riera and Doyle, <em>JACS</em> 2018, 140, 5004.</li>
+  <li>Thioetherification: Zwick, Eckhoff, Sigman et al., <em>JACS</em> 2025, 147.</li>
+  <li>Outside tables: the Cernak C-N couplings in the Open Reaction Database, a 24-ligand C-H arylation, 8 more alcohols and a nickel borylation.</li>
+  <li>House prices: the California housing table that ships with scikit-learn.</li>
+</ul></details>
+<p class="foot">Every number on this page is read from the executed notebooks, except in figs. 04 to 06, which fit miniature models in your browser to one reaction of the table. Fig. 09 evaluates the printed equation at the inputs you choose.</p>
+</section>
+</div>
+<div id="tip" hidden></div>
+<script>
+const DATA = __DATA__;
+const NEW = __DATA8__;
+__JS__
+</script>
