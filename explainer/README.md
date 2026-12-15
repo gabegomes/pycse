@@ -1,6 +1,6 @@
 # Explainer page: which lessons from a reaction screen survive a new molecule?
 
-The sources of the page "Reading KANs as a Chemist". It walks through the KAN notebooks in
+The sources of the page "Reaction lessons that transfer" (until December 15, 2026 titled "Reading KANs as a Chemist"). It walks through the KAN notebooks in
 `src/pycse/examples/` and the `transferledger` package in `packages/transferledger/`: the strict
 test, the models and the equation taken apart, the ledger of five tables, the one rule that held on
 later ligands, the field's models under the same test, the lower edge of the window, the second

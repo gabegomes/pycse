@@ -9,7 +9,7 @@ were fitted (part 1) or measured (part 2), so its git timestamp precedes the res
 ### The table
 
 Kalikadien, Valsecchi, van Putten, Maes, Muuronen, Dyubankova, Lefort, Pidko, *Chem. Sci.*
-**2024**, *15*, 13618 (DOI 10.1039/D4SC03647F): Rh-catalysed asymmetric hydrogenation of five
+**2024**, *15*, 13618 (DOI 10.1039/D4SC03647F): Rh-catalyzed asymmetric hydrogenation of five
 olefins with 192 chiral ligands (142 bidentate P,P ligands, 25 P,N, 11 phosphoramidites, 10
 monophosphines, 4 others); conversion and enantiomeric excess from high-throughput
 experiments, and 36 descriptors per ligand computed by the authors on the Rh complex. Workbook
@@ -23,7 +23,7 @@ another kind (mostly bidentate), another metal and another reaction: it is the f
 see whether that result repeats.
 
 Disclosure. Before this was written the workbook's sheets and column names were read, and the
-outcome columns were summarised on their own: conversion has a mean of 0.66 and is at least
+outcome columns were summarized on their own: conversion has a mean of 0.66 and is at least
 0.5 for 64 % of the pairs (45 to 76 % by substrate); |ee| has a mean of 0.37 and is recorded as
 0 for 59 % of the pairs with a conversion under 5 %. No descriptor was set against any outcome,
 and no model was fitted. The article's abstract was read; it says that out of domain the
@@ -274,7 +274,7 @@ are not told apart, H17's statement holds, and H18's statement holds:
 ### Not known
 
 - Whether the candidates can be bought, and at what purity. Several small alkylphosphines are
-  air-sensitive; a ligand that oxidised before the reaction would look like a ligand below the
+  air-sensitive; a ligand that oxidized before the reaction would look like a ligand below the
   edge. PnBu3 among the controls is the check: it gave 38 and 37 % in reactions 1 and 2 in 2021.
 - Whether the plate repeats the 2021 yields. LeSueur et al. found bench yields higher than
   plate yields (plate = 0.88 x bench - 8.8 %). The controls, not this relation, decide.
@@ -345,3 +345,11 @@ and in 80 % if the dependence is twice what the 2021 table shows. With 12 candid
 candidates are advised. What it does not change: H16 to H18, the definitions, the controls,
 the rule that at least 8 candidates are run, and how each hypothesis is scored. A plate of 8
 to 11 still counts; it is more likely to end as "undecided".
+
+## Note on spelling and on the plate (added 2026-12-15)
+
+Three words above were respelled in US English on this date: "catalysed" to "catalyzed",
+"summarised" to "summarized" and "oxidised" to "oxidized" (one place each). Nothing else was
+changed: no number, no prediction, no rule. The earlier text is in the repository's history.
+
+No bench run of the plate is planned at this time. H16 to H18 stay registered and unscored.

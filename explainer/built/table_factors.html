@@ -1,9 +1,9 @@
 <title>Reaction table factors</title>
-<meta name="claude:search" content="A visual explainer of how low-rank models of a reaction table and information in bits are applied to six chemistry reaction tables. Schemes show the model and which cells each test hides; interactive figures show the phosphine and hydrogenation tables, a rank ladder, known reactions against descriptors, a bench plate and skill in bits. Companion to Reading KANs as a Chemist.">
+<meta name="claude:search" content="A visual explainer of how low-rank models of a reaction table and information in bits are applied to six chemistry reaction tables. Schemes show the model and which cells each test hides; interactive figures show the phosphine and hydrogenation tables, a rank ladder, known reactions against descriptors, a bench plate and skill in bits. Companion to Reaction lessons that transfer.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: the companion of "Reading KANs as a Chemist" and in its manner. A 700px reading column; figures break out to 1080px as white cards. The square tile is one reaction; here whole tables are drawn tile by tile. */
+/* Layout: the companion of "Reaction lessons that transfer" and in its manner. A 700px reading column; figures break out to 1080px as white cards. The square tile is one reaction; here whole tables are drawn tile by tile. */
 :root {
   --bg: #f9fafb; --panel: #ffffff; --tile: #f1f2f4; --tile2: #e3e5e9; --rule: #e5e7eb;
   --ink: #111111; --ink2: #374151; --muted: #6b7280; --faint: #9ca3af;
@@ -137,7 +137,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
 <div id="tip" hidden></div>
 
 <header class="hero l-body">
-  <p class="kick">pycse · transferledger · companion to <a href="https://claude.ai/artifact/KDod7XQAHJqikLatQ7nLs5">Reading KANs as a Chemist</a></p>
+  <p class="kick">pycse · transferledger · companion to <a href="https://claude.ai/artifact/KDod7XQAHJqikLatQ7nLs5">Reaction lessons that transfer</a></p>
   <h1>What a reaction table knows before any descriptor</h1>
   <p class="dek">Two outside ideas, a table as a low-rank array and skill as information in bits, applied to our six reaction tables. Each figure shows where the idea plugs in and what it found.</p>
   <p class="aside"><b>What is and is not used.</b> The mathematics OpenAI released is exact algebra on abstract tensors; it has nothing to say about a noisy table of 12 to 192 molecules. What is used here are the two older ideas it shares words with. Everything on this page is computed in <code>KAN_Table_Factors.ipynb</code>.</p>

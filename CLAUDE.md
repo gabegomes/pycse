@@ -307,9 +307,11 @@ to new ligands (equation 0.142 [0.086, 0.198], random forest 0.247), not to new 
 for the equation; H12 to H14 held, H15 failed (the |ee| equation's skill comes from the
 substrates). `PROSPECTIVE_TEST_2.md` (same folder) holds H12 to H15, written before that table
 was fitted (outcome appended), and H16 to H18 for a bench plate of small phosphines that has
-not been run; do not edit its predictions, append outcomes. A note dated 2026-12-15 at its end
+not been run and is not planned at this time; do not edit its predictions, append outcomes. A note dated 2026-12-15 at its end
 records that a ligand's five outcomes are dependent and advises 12 or more candidates; the
-predictions and the "at least 8" rule above it are unchanged.
+predictions and the "at least 8" rule above it are unchanged. On that date both prediction files
+were also respelled in US English (catalyzed, analyzed, summarized, oxidized: spelling only,
+recorded in a note at the end of each).
 `KAN_Table_Factors` tries two outside ideas on the six tables of the two notebooks above (it
 runs their code cells, so both and `KAN_Transfer_Ledger.ipynb` must be beside it; about two and
 a half hours on four cores with `FIELD_RESUME` and `HYDRO_RESUME`; `RANK_RESUME=<folder>`,
@@ -333,7 +335,7 @@ All of them download their data at run time and are not executed in CI.
 controls with both forecasts, written by `explainer/export/plate_csv.py`.
 
 ### Explainer page (`explainer/`)
-The page "Reading KANs as a Chemist" (see `explainer/README.md`). `python explainer/build.py`
+The page "Reaction lessons that transfer" (see `explainer/README.md`). `python explainer/build.py`
 writes `explainer/built/kan_explainer.html` from `article.html`, three script files, `prose.py`,
 four data files and the figures of `factors.html` and `factors.js` (below); the build stops when a sentence of `prose.py` no longer agrees with the
 data. `explainer/export/field_baselines.py` and `hydrogenation.py` write two of the data files by

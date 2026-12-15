@@ -1,4 +1,4 @@
-# Prospective test: predictions written before the outside data were analysed
+# Prospective test: predictions written before the outside data were analyzed
 
 Written 2026-11-21, before any yield of the outside table below was read. The numbers this file
 predicts from come from `KAN_Transfer_Ledger` and `KAN_Transfer_Planning` as executed and
@@ -24,14 +24,14 @@ Definitions fixed in advance:
   (179.6 A^3), as in that notebook.
 - A ligand's *activity* under a metal: the share of its reactions with that metal that are
   active.
-- Ni, Pd and Cu are analysed separately. Reactions without a ligand, or with a ligand that is
+- Ni, Pd and Cu are analyzed separately. Reactions without a ligand, or with a ligand that is
   not a monodentate phosphine in kraken, are left out of H1 to H4.
 
 ## Predictions
 
-**H1. The target transfers to Ni.** The window found on 90 phosphines in a Ni-catalysed
+**H1. The target transfers to Ni.** The window found on 90 phosphines in a Ni-catalyzed
 Suzuki coupling, minimum buried volume between 25.1 and 31.4 %, marks the active ligands in the
-Ni-catalysed C-N couplings: ligands inside it have a higher activity than ligands outside it
+Ni-catalyzed C-N couplings: ligands inside it have a higher activity than ligands outside it
 (one-sided Mann-Whitney test over ligands, p < 0.05), and the share of active reactions is
 higher inside than outside.
 
@@ -78,7 +78,7 @@ draws).
 ## A second outside table, added before its yields were read
 
 Wang, J. Y.; Stevens, J. M.; Kariofillis, S. K.; ... Doyle, A. G. *Nature* **2024**, *626*,
-1025 ("Identifying general reaction conditions by bandit optimization"): Pd-catalysed C-H
+1025 ("Identifying general reaction conditions by bandit optimization"): Pd-catalyzed C-H
 arylation of imidazoles, 24 ligands with 8 aryl bromides and 8 imidazoles (1536 reactions), the
 reaction family of the 12-ligand direct arylation table (Shields et al. 2021). File
 `deebo/aryl-scope-ligand.csv` of the Doyle lab data repository; 22 of the 24 ligands are in
@@ -112,16 +112,16 @@ the equation chosen on random folds scores below the conditions-only rung. (The 
 own model, with interaction terms, reached a mean absolute error of 13 % against 18 % for a
 random forest, so this can fail.)
 
-## A fourth outside table: Ni-catalysed borylation
+## A fourth outside table: Ni-catalyzed borylation
 
 Stevens, Li, Simmons, ... Jackson, *Organometallics* **2022**, *41*, 1847 (DOI
-10.1021/acs.organomet.2c00089): Ni-catalysed borylation of 33 aryl (pseudo)halides with 24
+10.1021/acs.organomet.2c00089): Ni-catalyzed borylation of 33 aryl (pseudo)halides with 24
 ligands in ethanol and methanol, plus an external set of 12 further ligands with 2 substrates.
 Files `NiB/rxns/inchi.csv` and `NiB/rxns/inchi_val.csv` of the Doyle lab data repository; 19 of
 the 24 ligands and all 12 external ones are in kraken. Not one yield of this table was read
 before this was written.
 
-**H9. The window marks the active ligands in Ni-catalysed borylation too.** Over the kraken
+**H9. The window marks the active ligands in Ni-catalyzed borylation too.** Over the kraken
 ligands of both files, ligands with a minimum buried volume between 25.1 and 31.4 % have a
 higher activity (share of reactions with at least 10 % yield) than ligands outside it
 (one-sided Mann-Whitney over ligands, p < 0.05).
@@ -133,7 +133,7 @@ or redefined after the analysis.
 
 LeSueur, Tao, Doyle, Sigman, *Eur. J. Org. Chem.* **2024**, e202400428 (DOI
 10.1002/ejoc.202400428): 28 further monophosphines screened on the bench in two of the
-Ni-catalysed Suzuki-Miyaura couplings ("reactions 2 and 4") from which the window came.
+Ni-catalyzed Suzuki-Miyaura couplings ("reactions 2 and 4") from which the window came.
 Supporting information, Tables S8 and S9, as archived at Zenodo record 15652094. This is the
 closest test of the window there is: the same reaction family, ligands screened later.
 
@@ -157,7 +157,7 @@ has a balanced accuracy of at least 0.65 over the ligand-reaction pairs.
 
 ## A sixth set of tables, added 2026-11-22 before their yields were read
 
-The same supporting information reprints yields for Pd-catalysed reactions VI to XIII
+The same supporting information reprints yields for Pd-catalyzed reactions VI to XIII
 (Tables S3 to S7: four cross-couplings, a Suzuki-Miyaura coupling, two Heck reactions and a
 C(sp3)-H arylation, from several laboratories), each with kraken monophosphines. Only the
 table captions were read before this was written.
@@ -210,3 +210,9 @@ The repeat changed no verdict:
 - H5 held, and no longer on one check: established at half the ligands in 10 of 16 draws,
   kept with all of them in all 10.
 - H6 held: spread-out ligands better in 50 % of draws (registered 19 %).
+
+## Note on spelling (added 2026-12-15)
+
+Two words above were respelled in US English on this date: "catalysed" to "catalyzed" (eight
+places) and "analysed" to "analyzed" (two places, the title among them). Nothing else was
+changed: no number, no prediction, no rule. The earlier text is in the repository's history.

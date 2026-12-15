@@ -260,7 +260,7 @@ def write(D, strict=True):
         f"In {B['n_sim']} simulated plates that draw each reaction on its own, the {n_c} candidates told the two forecasts apart every time, and 8 candidates did in {100 * worst8:.1f} % of them at worst. "
         f"That was too high for 8. A ligand's five outcomes move together: after the equation's forecast the 90 ligands still differ by a standard deviation of {num(sd)} on the log-odds. "
         f"Simulated with that dependence (fig. 16b), 8 candidates tell the forecasts apart in {100 * dep8:.1f} % of plates at worst, and 12 or more in {100 * dep12:.1f} % or above. "
-        f"The three predictions are registered as H16 to H18 and are unchanged; a note dated December 15 records the lower figure. The plate is the group's to run.</p>"
+        f"The three predictions are registered as H16 to H18 and are unchanged; a note dated December 15 records the lower figure. No bench run is planned at this time.</p>"
     )
     out["fq-cap"] = (
         "Plain means three P-C bonds, only carbon, hydrogen and phosphorus, no C=C outside an aromatic ring, no ring of fewer than five atoms, and phosphorus in at most one ring. "
