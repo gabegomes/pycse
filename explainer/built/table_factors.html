@@ -1,0 +1,702 @@
+<title>Reaction table factors</title>
+<meta name="claude:search" content="A visual explainer of how low-rank models of a reaction table and information in bits are applied to six chemistry reaction tables. Schemes show the model and which cells each test hides; interactive figures show the phosphine and hydrogenation tables, a rank ladder, known reactions against descriptors, a bench plate and skill in bits. Companion to Reading KANs as a Chemist.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: the companion of "Reading KANs as a Chemist" and in its manner. A 700px reading column; figures break out to 1080px as white cards. The square tile is one reaction; here whole tables are drawn tile by tile. */
+:root {
+  --bg: #f9fafb; --panel: #ffffff; --tile: #f1f2f4; --tile2: #e3e5e9; --rule: #e5e7eb;
+  --ink: #111111; --ink2: #374151; --muted: #6b7280; --faint: #9ca3af;
+  --crimson: #941120; --teal: #1f4f4a; --navy: #1e2a4a;
+  --red: #c41230; --blue: #2b59c3; --good: #1f7a4d;
+  --shadow: 0 28px 56px -30px rgba(17, 24, 39, .28), 0 2px 6px rgba(17, 24, 39, .04);
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0b0d; --panel: #18181b; --tile: #222226; --tile2: #303036; --rule: #2e2e33;
+  --ink: #f4f4f5; --ink2: #d4d4d8; --muted: #a1a1aa; --faint: #71717a;
+  --crimson: #f0738a; --teal: #6fc2b6; --navy: #9db1e6; --red: #e5546c; --blue: #6d93ee; --good: #4cc38a;
+  --shadow: 0 28px 56px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .03); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0b0b0d; --panel: #18181b; --tile: #222226; --tile2: #303036; --rule: #2e2e33;
+  --ink: #f4f4f5; --ink2: #d4d4d8; --muted: #a1a1aa; --faint: #71717a;
+  --crimson: #f0738a; --teal: #6fc2b6; --navy: #9db1e6; --red: #e5546c; --blue: #6d93ee; --good: #4cc38a;
+  --shadow: 0 28px 56px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .03); color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink2); font: 400 18px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 96px; }
+.l-body { max-width: 700px; margin-inline: auto; }
+.l-page { max-width: 1080px; margin-inline: auto; }
+p { margin: 14px 0; } a { color: inherit; }
+code, .mono { font-family: var(--mono); }
+code { font-size: .86em; background: var(--tile); padding: 1px 6px; border-radius: 4px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.n { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+.hero { padding: 64px 0 8px; }
+.kick { font: 500 13px var(--mono); letter-spacing: .04em; color: var(--muted); margin: 0 0 18px; }
+.kick a { text-decoration-color: var(--faint); text-underline-offset: 3px; }
+h1 { font: 800 clamp(34px, 5.6vw, 60px)/1.05 var(--sans); letter-spacing: -.035em; color: var(--ink); margin: 0; max-width: 18ch; text-wrap: balance; }
+.dek { font: 300 clamp(19px, 2.3vw, 23px)/1.45 var(--sans); color: var(--ink2); max-width: 46ch; margin: 22px 0 0; }
+.aside { margin-top: 26px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); font-size: 15.5px; line-height: 1.55; }
+.aside b { color: var(--ink); }
+
+/* the map: one row per question */
+.map { display: grid; gap: 10px; margin-top: 34px; }
+.mrow { display: grid; grid-template-columns: 1.1fr 28px 1fr 28px 1.25fr; align-items: stretch; text-decoration: none; }
+.mrow > div { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mrow:hover > div { border-color: var(--ink); }
+.mrow small { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.mrow b { font: 600 16px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.mrow span { font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.mrow i { align-self: center; justify-self: center; width: 16px; height: 1.5px; background: var(--ink); position: relative; }
+.mrow i::after { content: ""; position: absolute; right: -2px; top: -4px; border: 4.5px solid transparent; border-left-color: var(--ink); border-right-width: 0; }
+.mrow .q small { color: var(--crimson); } .mrow .t small { color: var(--teal); } .mrow .a small { color: var(--navy); }
+@media (max-width: 860px) { .mrow { grid-template-columns: 1fr; gap: 0; } .mrow i { width: 1.5px; height: 12px; margin: 3px 0 7px 28px; justify-self: start; }
+  .mrow i::after { right: -4px; top: auto; bottom: -5px; border: 4.5px solid transparent; border-top-color: var(--ink); border-bottom-width: 0; } }
+
+.sec { margin-top: 96px; position: relative; scroll-margin-top: 24px; }
+.sec .no { position: absolute; right: 0; top: 2px; font: 400 clamp(26px, 4vw, 40px)/1 var(--mono); color: var(--faint); }
+.sec h2 { font: 500 clamp(25px, 4vw, 38px)/1.12 var(--mono); letter-spacing: -.02em; margin: 0; padding-right: 2.2em; color: var(--crimson); }
+.sec h2.c2 { color: var(--teal); } .sec h2.c3 { color: var(--navy); }
+.claim { font: 600 clamp(20px, 2.5vw, 25px)/1.3 var(--sans); letter-spacing: -.015em; color: var(--ink); margin: 16px 0 0; max-width: 32ch; text-wrap: balance; }
+.txt { margin-top: 14px; } .txt p { max-width: 62ch; } .fig + .txt { margin-top: 30px; }
+.txt ul { margin: 12px 0; padding-left: 22px; max-width: 62ch; } .txt li { margin: 6px 0; }
+
+.fig { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); padding: 20px 22px 18px; margin: 30px auto 0; }
+@media (max-width: 560px) { .fig { padding: 16px 14px 14px; } }
+.fh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+.fh .fn { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.fh .ft { font: 600 17px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.fh .run { margin-left: auto; font: 400 12px var(--mono); color: var(--muted); background: var(--tile); padding: 3px 9px; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+figcaption, .cap { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 12px; max-width: 78ch; }
+figure { margin-inline: 0; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.ctl .lab { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
+.pill { font: 500 13px/1.2 var(--sans); padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--tile2); background: transparent; color: var(--ink2); cursor: pointer; transition: background-color .15s, color .15s; }
+.pill:hover { border-color: var(--ink); background: var(--tile); } .pill[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 8px 0 2px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; background: var(--faint); display: inline-block; }
+.sw.i { background: var(--ink); } .sw.r { background: var(--red); } .sw.b { background: var(--blue); } .sw.t { background: var(--tile2); }
+.sw.o { background: none; box-shadow: inset 0 0 0 1.5px var(--red); } .sw.ln { width: 18px; height: 2px; border-radius: 0; }
+.sw.band { width: 16px; background: color-mix(in srgb, var(--red) 12%, transparent); box-shadow: inset 0 0 0 1px var(--red); }
+.sw.dash { width: 18px; height: 0; background: none; border-top: 2px dashed var(--ink); border-radius: 0; }
+.read { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; margin-top: 14px; }
+.read .big { font: 800 38px/1 var(--sans); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.read .lbl { font-size: 14.5px; color: var(--ink2); max-width: 60ch; flex: 1 1 280px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+.two.eq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 820px) { .two, .two.eq { grid-template-columns: minmax(0, 1fr); } }
+.sub { font: 600 14px/1.35 var(--sans); color: var(--ink); margin: 0 0 6px; }
+
+.chart { width: 100%; min-width: 0; } .chart svg { display: block; max-width: 100%; overflow: visible; }
+.chart text { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+.chart text.m { font-family: var(--mono); font-size: 11px; } .chart text.s { fill: var(--ink); font-weight: 600; }
+.chart text.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; } .chart .axis { stroke: var(--faint); stroke-width: 1; } .chart .zero { stroke: var(--ink2); stroke-width: 1; }
+.chart .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .ln.r { stroke: var(--red); } .chart .ln.b { stroke: var(--blue); } .chart .ln.f { stroke: var(--tile2); } .chart .ln.dash { stroke-dasharray: 5 4; }
+.chart .wh { stroke: var(--ink); stroke-width: 1.5; } .chart .wh.r { stroke: var(--red); } .chart .wh.b { stroke: var(--blue); } .chart .wh.f { stroke: var(--faint); }
+.chart .band { fill: var(--red); opacity: .1; } .chart .bedge { stroke: var(--red); stroke-width: 1; } .chart .iband { fill: var(--ink); opacity: .07; }
+.chart .d { stroke: var(--panel); stroke-width: 1.5; fill: var(--ink); } .chart .d.r { fill: var(--red); } .chart .d.b { fill: var(--blue); } .chart .d.f { fill: var(--faint); }
+.chart .d.hot { fill: var(--red); stroke: var(--red); stroke-width: 3; }
+.chart .c1 { fill: var(--ink); } .chart .c0 { fill: var(--tile2); } .chart .cm { fill: none; }
+.chart .hl { fill: none; stroke: var(--red); stroke-width: 1.5; pointer-events: none; }
+.chart .hit { fill: transparent; }
+.chart .track { fill: var(--tile); } .chart .bar { fill: var(--ink); } .chart .bar.r { fill: var(--red); } .chart .bar.b { fill: var(--blue); } .chart .bar.f { fill: var(--faint); }
+#tip { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--panel); font: 400 13px/1.4 var(--sans); padding: 7px 10px; border-radius: 8px; max-width: 280px; }
+
+/* schemes */
+.scheme { overflow-x: auto; } .scheme svg { display: block; min-width: 660px; width: 100%; height: auto; color: var(--ink); }
+.scheme text { font-family: var(--sans); font-size: 12.5px; fill: var(--ink2); } .scheme text.m { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
+.scheme text.h { font-weight: 600; fill: var(--ink); font-size: 13px; } .scheme text.op { font: 500 22px var(--mono); fill: var(--faint); }
+.scheme .t0 { fill: var(--tile2); } .scheme .t1 { fill: var(--ink); } .scheme .tr { fill: var(--red); } .scheme .tb { fill: var(--blue); }
+.scheme .box { fill: none; stroke: var(--faint); stroke-width: 1; } .scheme .ar { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.hide3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 820px) { .hide3 { grid-template-columns: minmax(0, 1fr); } }
+.hcard { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hcard small { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.hcard b { font: 600 15.5px/1.3 var(--sans); color: var(--ink); } .hcard span { font-size: 14px; line-height: 1.45; }
+.hcard svg { display: block; margin: 4px 0; } .hcard .asks { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); }
+.hcard .k0 { fill: var(--tile2); } .hcard .k1 { fill: none; stroke: var(--red); stroke-width: 1.5; } .hcard .k2 { fill: var(--blue); }
+.hcard text { font: 400 10.5px var(--mono); fill: var(--muted); }
+.new { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--panel); background: var(--teal); padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+
+table.t { border-collapse: collapse; width: 100%; font-size: 15px; } .tw { overflow-x: auto; margin-top: 16px; }
+table.t th { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); }
+table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.45; } table.t td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.foot { margin-top: 80px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 18px; }
+</style>
+
+<div id="tip" hidden></div>
+
+<header class="hero l-body">
+  <p class="kick">pycse · transferledger · companion to <a href="https://claude.ai/artifact/KDod7XQAHJqikLatQ7nLs5">Reading KANs as a Chemist</a></p>
+  <h1>What a reaction table knows before any descriptor</h1>
+  <p class="dek">Two outside ideas, a table as a low-rank array and skill as information in bits, applied to our six reaction tables. Each figure shows where the idea plugs in and what it found.</p>
+  <p class="aside"><b>What is and is not used.</b> The mathematics OpenAI released is exact algebra on abstract tensors; it has nothing to say about a noisy table of 12 to 192 molecules. What is used here are the two older ideas it shares words with. Everything on this page is computed in <code>KAN_Table_Factors.ipynb</code>.</p>
+</header>
+
+<section class="l-page" aria-label="Three questions">
+  <div class="map">
+    <a class="mrow" href="#one">
+      <div class="q"><small>Question</small><b>How much does a table hold in who is in the reaction?</b><span>And is a molecule one number, or several?</span></div><i></i>
+      <div class="t"><small>Technique</small><b>Identity model, cells hidden</b><span>A level and a short latent vector per molecule. No descriptor.</span></div><i></i>
+      <div class="a"><small>Found</small><b>A phosphine is one number. A ligand's selectivity is two.</b><span>For selectivity, <code>unit_ceiling</code> saw a third of it.</span></div>
+    </a>
+    <a class="mrow" href="#known">
+      <div class="q"><small>Question</small><b>A new molecule arrives. Describe it, or run it once?</b><span>How many of its own reactions equal its descriptors?</span></div><i></i>
+      <div class="t"><small>Technique</small><b>Hide the molecule, put k reactions back</b><span>Score its remaining reactions for k = 0, 1, 2, ...</span></div><i></i>
+      <div class="a"><small>Found</small><b>One reaction replaces a description that does not transfer.</b><span>A description that transfers is worth two or more.</span></div>
+    </a>
+    <a class="mrow" href="#plate">
+      <div class="q"><small>Question</small><b>Is the bench plate as decisive as we said?</b><span>Its power assumed five independent reactions per ligand.</span></div><i></i>
+      <div class="t"><small>Technique</small><b>Bits, and one level per ligand</b><span>Measure the dependence, then simulate the plate with it.</span></div><i></i>
+      <div class="a"><small>Found</small><b>17 or 12 candidates hold. 8 do not.</b><span>Skill in bits itself changes nothing: it is a unit.</span></div>
+    </a>
+  </div>
+</section>
+
+<section class="sec l-body" id="model">
+  <span class="no">01</span>
+  <h2>the model</h2>
+  <p class="claim">Give every molecule a level and a few hidden numbers. Use no chemistry at all.</p>
+</section>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 01</span><span class="ft">A table written as the sum of simple parts</span></div>
+  <div class="scheme">
+    <svg viewBox="0 0 760 244" role="img" aria-label="A reaction table equals a mean, plus a level for each ligand, plus a level for each reaction, plus the product of a ligand trait and a reaction loading.">
+      <g id="sch-table"></g>
+      <text class="op" x="150" y="98">=</text>
+      <rect class="t0" x="186" y="76" width="30" height="30" rx="3"/>
+      <text class="op" x="232" y="98">+</text>
+      <g id="sch-col"></g>
+      <text class="op" x="298" y="98">+</text>
+      <g id="sch-row"></g>
+      <text class="op" x="452" y="98">+</text>
+      <g id="sch-u"></g>
+      <text class="op" x="512" y="98" style="font-size:16px">×</text>
+      <g id="sch-v"></g>
+      <text class="op" x="664" y="98">+ …</text>
+      <text class="h" x="20" y="176">the table</text><text class="m" x="20" y="194">ligand × reaction</text>
+      <text class="h" x="178" y="176">mean</text>
+      <text class="h" x="252" y="176">level</text><text class="m" x="252" y="194">per ligand</text>
+      <text class="h" x="330" y="176">level</text><text class="m" x="330" y="194">per reaction</text>
+      <text class="h" x="484" y="176">trait × loading</text><text class="m" x="484" y="194">how a ligand changes with the partner</text>
+      <text class="m" x="20" y="220">levels only: the Rasch model of test theory</text>
+      <text class="m" x="20" y="238">with traits: matrix factorization (two components) or a factorization machine (more)</text>
+    </svg>
+  </div>
+  <figcaption>A <b>level</b> is what a molecule adds whatever its partners are. A <b>trait</b> lets it do well with some partners and badly with others; the <b>rank</b> is how many traits each molecule gets. Everything is fitted from the outcomes alone, so the model has nothing to say about a molecule with no row in the table. It is not a rung of the ledger.</figcaption>
+</figure>
+
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 02</span><span class="ft">Three ways to hide part of a table, three different questions</span></div>
+  <div class="hide3" id="hide3"></div>
+  <div class="legend"><span class="key"><i class="sw t"></i>used for fitting</span><span class="key"><i class="sw o"></i>hidden, then scored</span><span class="key"><i class="sw b"></i>put back: a reaction of the new molecule that was run</span></div>
+</figure>
+
+<section class="sec l-body" id="one">
+  <span class="no">02</span>
+  <h2>one number</h2>
+  <p class="claim">In its table, a phosphine is one number.</p>
+  <div class="txt"><p>Levels alone reach a skill of <span class="n" data-n="phosLevels"></span> on hidden cells. Adding traits adds <span class="n" data-n="phosRank"></span>. Sort the table by the fitted level and the reason is visible.</p></div>
+</section>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 03</span><span class="ft">The 90 phosphines in five couplings, tile by tile</span><span class="run">real table · 450 reactions</span></div>
+  <div class="ctl"><span class="lab">Ligands in order of</span><span id="phos-order"></span></div>
+  <div class="chart" id="phos-grid"></div>
+  <div class="legend"><span class="key"><i class="sw i"></i>active</span><span class="key"><i class="sw t"></i>not active</span><span class="key">rows: the five couplings, from the one most ligands manage to the one fewest do</span></div>
+  <div class="read"><span class="big" data-n="phosScale"></span><span class="lbl">ligands are active in the easier couplings up to some point and in none beyond it. Only <span data-n="phosPatterns"></span> of the 32 possible rows of five outcomes occur.</span></div>
+  <div class="two" style="margin-top:22px">
+    <div><p class="sub">The same level against buried volume, which the fit never saw</p><div class="chart" id="phos-scatter"></div>
+      <div class="legend"><span class="key"><i class="sw band"></i>the window of the equation</span><span class="key"><i class="sw i"></i>one ligand</span></div></div>
+    <div><p class="sub">What a ligand's identity is worth, by four measures</p><div class="chart" id="phos-worth"></div>
+      <p class="cap">The level agrees with the additive figure of <code>unit_ceiling</code>. Its other kind, gradient boosting, is lower because there is no interaction to find.</p></div>
+  </div>
+  <figcaption>The level traces the window in buried volume although no descriptor was used to fit it. Below the window there are few ligands and they are mixed: the lower edge is the weak one, as the main page found. Hover a ligand in either picture.</figcaption>
+</figure>
+
+<section class="sec l-body" id="two">
+  <span class="no">03</span>
+  <h2 class="c2">two numbers</h2>
+  <p class="claim">A hydrogenation ligand's selectivity is two unrelated properties.</p>
+  <div class="txt"><p>For |ee|, one trait adds <span class="n" data-n="eeRank1"></span> over levels. Sorted by the measured |ee| on SM1 to SM3, the first three rows fade together and the last two do not follow.</p></div>
+</section>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 04</span><span class="ft">186 chiral ligands, five substrates: |ee| tile by tile</span><span class="run">real table · 740 pairs</span></div>
+  <div class="ctl"><span class="lab">Ligands in order of their measured mean |ee| on</span><span id="ee-order"></span></div>
+  <div class="chart" id="ee-grid"></div>
+  <div class="legend"><span class="key"><i class="sw i"></i>|ee| near 1</span><span class="key"><i class="sw t"></i>|ee| near 0</span><span class="key">blank: conversion under 20 %, no |ee|</span></div>
+  <div class="two eq" style="margin-top:22px">
+    <div><p class="sub">Rank correlation of |ee| between substrates, over the ligands</p><div class="chart" id="ee-corr"></div></div>
+    <div><p class="sub">What a ligand's identity is worth for |ee|</p><div class="chart" id="ee-worth"></div>
+      <p class="cap"><code>unit_ceiling</code> cannot say "good for one family of substrates and not for the other" from the three or four pairs a ligand has in training. One trait can, and finds about three times as much.</p></div>
+  </div>
+</figure>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 05</span><span class="ft">Does one equation per family rescue the descriptors? No.</span><span class="run">post hoc</span></div>
+  <div class="two eq">
+    <div><p class="sub">Within SM1 to SM3 (<span data-n="famApairs"></span> pairs)</p><div class="chart" id="fam-a"></div></div>
+    <div><p class="sub">Within SM4 and SM5 (<span data-n="famBpairs"></span> pairs)</p><div class="chart" id="fam-b"></div></div>
+  </div>
+  <figcaption>Within SM1 to SM3 the ligand's identity is worth <span data-n="famAid"></span>: selectivity there is a strong and repeatable property of a ligand. The 33 descriptors carry about a fifth of it to a ligand they have not seen, and the equation chosen for a new ligand is a constant. Within SM4 and SM5 there is little to describe.</figcaption>
+</figure>
+
+<section class="sec l-body" id="ladder">
+  <span class="no">04</span>
+  <h2 class="c2">all six tables</h2>
+  <p class="claim">Yes/no tables are scales. Yield tables need interactions.</p>
+</section>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 06</span><span class="ft">Skill on hidden cells from identities alone, as traits are added</span></div>
+  <div class="ctl"><span class="lab">Table</span><span id="lad-pick"></span></div>
+  <div class="two">
+    <div><div class="chart" id="lad-chart"></div></div>
+    <div><p class="sub" id="lad-sub"></p><div class="chart" id="lad-worth"></div><p class="cap" id="lad-read"></p></div>
+  </div>
+  <figcaption>Every molecule is seen in training; only cells are hidden. Whiskers are 95 % intervals over molecules. For the yields, gradient boosting inside <code>unit_ceiling</code> finds more than a low rank does; for |ee| it finds less. Neither measure contains the other.</figcaption>
+</figure>
+
+<section class="sec l-body" id="known">
+  <span class="no">05</span>
+  <h2 class="c3">describe it, or run it</h2>
+  <p class="claim">Where a description fails, the molecule's first measured reaction replaces it.</p>
+  <div class="txt"><p>The ledger hides a whole molecule and asks its descriptors to do everything. Here k of its reactions are put back and the rest are scored, so a description can be priced in experiments.</p></div>
+</section>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 07</span><span class="ft">A new molecule: skill on its other reactions as its own reactions become known</span></div>
+  <div class="ctl"><span class="lab">New molecule</span><span id="rev-pick"></span></div>
+  <div class="chart" id="rev-chart"></div>
+  <div class="legend"><span class="key"><i class="sw dash"></i>its description alone (the ledger's question), with its 95 % band</span><span class="key"><i class="sw b"></i>no description: identity model (thin dashed: with one trait)</span><span class="key"><i class="sw r"></i>description, plus one level fitted from the known reactions</span><span class="key"><i class="sw i"></i>description, forest refitted with the known reactions</span></div>
+  <div class="read"><span class="big" id="rev-big"></span><span class="lbl" id="rev-read"></span></div>
+  <figcaption>The known reactions are drawn at random. The models were not compared as pairs on the same rows, so where intervals overlap none is called better. A forest refitted with one to three yes/no outcomes gets worse: it repeats them with certainty.</figcaption>
+</figure>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 08</span><span class="ft">Which reaction to run first</span></div>
+  <div class="ctl"><span class="lab">Table</span><span id="first-pick"></span></div>
+  <div class="chart" id="first-chart"></div>
+  <figcaption id="first-cap"></figcaption>
+</figure>
+
+<section class="sec l-body" id="plate">
+  <span class="no">06</span>
+  <h2 class="c3">the bench plate</h2>
+  <p class="claim">A ligand's five outcomes move together, so a small plate decides less than we said.</p>
+  <div class="txt"><p>After the equation's forecast, the 90 phosphines still differ by a standard deviation of <span class="n" data-n="sdEq"></span> on the log-odds. The earlier simulation drew each ligand's five reactions independently.</p></div>
+</section>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 09</span><span class="ft">The plate of small phosphines, simulated with and without that dependence</span><span class="run">post hoc · <span data-n="nSim"></span> plates each</span></div>
+  <div class="two">
+    <div class="scheme">
+      <svg viewBox="0 0 520 250" style="min-width:420px" role="img" aria-label="Before: each of a ligand's five reactions is drawn on its own from the forecast. Now: one hidden level per ligand shifts all five at once.">
+        <text class="h" x="10" y="20">before: five separate draws</text>
+        <text class="h" x="280" y="20">now: one level shifts all five</text>
+        <g id="pl-a"></g><g id="pl-b"></g>
+        <text class="m" x="10" y="238">forecast → each outcome alone</text>
+        <text class="m" x="280" y="238">forecast + level → all five</text>
+      </svg>
+    </div>
+    <div><p class="sub">Share of plates in which the equation is shown to be better, if it is right</p><div class="chart" id="pl-chart"></div>
+      <div class="legend"><span class="key"><i class="sw i"></i>independent, as first simulated</span><span class="key"><i class="sw r"></i>dependence as measured</span><span class="key"><i class="sw b"></i>twice that</span></div></div>
+  </div>
+  <figcaption>With the measured dependence, <span data-n="pl17"></span> of plates with 17 candidates and <span data-n="pl12"></span> with 12 still tell the two forecasts apart. With 8, the fewest the registered rules allow, it is <span data-n="pl8"></span>, not <span data-n="pl8ind"></span>. Nothing in <code>PROSPECTIVE_TEST_2.md</code> has been changed.</figcaption>
+</figure>
+
+<section class="sec l-body" id="bits">
+  <span class="no">07</span>
+  <h2 class="c3">bits</h2>
+  <p class="claim">Skill in bits is the same ledger in another unit.</p>
+</section>
+<figure class="fig l-page">
+  <div class="fh"><span class="fn">Fig. 10</span><span class="ft">How many bits about one reaction of a new ligand each source supplies</span></div>
+  <div class="ctl"><span class="lab">Table</span><span id="bits-pick"></span></div>
+  <div class="two">
+    <div><div class="chart" id="bits-chart"></div><p class="cap" id="bits-cap"></p></div>
+    <div><p class="sub">The one new number: a ligand's row of five outcomes</p><div class="chart" id="ent-chart"></div>
+      <p class="cap">If a ligand's five reactions were unrelated, its row would hold the upper figure. It holds the lower one. The gap is the dependence that fig. 09 puts into the plate.</p></div>
+  </div>
+</figure>
+
+<section class="sec l-body" id="limits">
+  <span class="no">08</span>
+  <h2>what it can and cannot do</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Piece</th><th>It can</th><th>It cannot</th></tr>
+    <tr><td>Identity model</td><td>Say what kind of thing a molecule is in its table (one number, two, more) and how much its identity holds.</td><td>Forecast a molecule that has no measured reaction. It is not a rung of the ledger.</td></tr>
+    <tr><td>k known reactions</td><td>Price a description in experiments, and say which reaction to run first.</td><td>Choose the reactions by design: here they are drawn at random. No pairwise comparison of the models was made.</td></tr>
+    <tr><td>Dependent plate</td><td>Give the plate's power under the dependence the table shows.</td><td>Change the registered predictions. It is post hoc, like fig. 05.</td></tr>
+    <tr><td>Bits</td><td>Put skill and a table's redundancy in one unit.</td><td>Change any ranking.</td></tr>
+  </table></div>
+  <div class="txt"><p>Open, and yours to decide:</p>
+  <ul>
+    <li>Add a low-rank kind to <code>unit_ceiling</code>, and a "k known reactions" tool, to <code>transferledger</code>.</li>
+    <li>Correct the main page's sentence on a plate of 8 candidates, and append a dated note to <code>PROSPECTIVE_TEST_2.md</code>.</li>
+  </ul></div>
+  <p class="foot">Numbers: <code>KAN_Table_Factors.ipynb</code>, exported by <code>explainer/export/table_factors.py</code> (transferledger <span data-n="version"></span>). Skill is the share of the baseline's loss removed on held-out rows; intervals are 95 %, from a delete-one-molecule jackknife. Tables: Newman-Stonebraker et al. 2021 (phosphines), Kalikadien et al. 2024 (hydrogenation), and the three yield tables of the main page.</p>
+</section>
+
+<script>
+const D = {"versions":{"transferledger":"0.3.0","pycse":"2.13.0"},"tables":{"phosphines, active":{"rows":450,"family":"binomial","parts":{"ligand":90,"reaction":5}},"hydrogenation, active":{"rows":960,"family":"binomial","parts":{"ligand":192,"substrate":5}},"hydrogenation, |ee|":{"rows":740,"family":"gaussian","parts":{"ligand":186,"substrate":5}},"deoxyfluorination, yield":{"rows":740,"family":"gaussian","parts":{"alcohol":37,"sulfonyl fluoride":5,"base":4}},"direct arylation, yield":{"rows":1728,"family":"gaussian","parts":{"ligand":12,"base":4,"solvent":4,"temperature":3,"concentration":3}},"Buchwald-Hartwig, yield":{"rows":3955,"family":"gaussian","parts":{"additive":22,"aryl halide":15,"base":3,"ligand":4}}},"phos":{"reactions":["4-CF3-C6H4Cl + 4-MeO-phenylB(OH)2","4-MeO-C6H4Cl + 4-CF3-phenylB(OH)2","4-MeO-C6H4Cl + mesitylB(OH)2","4-MeO-C6H4Cl + phenylB(OH)2","4-MeO-C6H4Cl + 4-CO2Et-phenylB(OH)2"],"share_active":[0.567,0.333,0.244,0.233,0.133],"window":[25.1,31.4],"ligands":[{"id":"p(exo-norbornenyl)(3,5-tbu2-ph)2","level":5.558,"vbur":27.451,"row":[1,1,1,1,1]},{"id":"pcyp(3,5-mes2-ph)2","level":5.558,"vbur":26.789,"row":[1,1,1,1,1]},{"id":"pcyp(3,5-tbu2-ph)2","level":5.558,"vbur":27.12,"row":[1,1,1,1,1]},{"id":"pbn3","level":5.558,"vbur":28.465,"row":[1,1,1,1,1]},{"id":"pcy2ph","level":5.558,"vbur":28.843,"row":[1,1,1,1,1]},{"id":"pch2cyp(3,5-tbu2-ph)2","level":5.558,"vbur":25.549,"row":[1,1,1,1,1]},{"id":"pcy(3,5-tbu2-ph)2","level":5.558,"vbur":27.691,"row":[1,1,1,1,1]},{"id":"pcy(4-ome-ph)2","level":5.558,"vbur":27.903,"row":[1,1,1,1,1]},{"id":"pcyp(3,5-me2-ph)2","level":5.558,"vbur":27.457,"row":[1,1,1,1,1]},{"id":"pph(3,5-tbu2-ph)2","level":5.558,"vbur":27.695,"row":[1,1,1,1,1]},{"id":"p(3-omeph)3","level":3.732,"vbur":27.826,"row":[1,1,1,1,0]},{"id":"p(3,5-tbu2-ph)3","level":3.732,"vbur":27.161,"row":[1,0,1,1,1]},{"id":"pcyph2","level":3.732,"vbur":27.957,"row":[1,1,1,1,0]},{"id":"pph2(4-me-ph)","level":3.732,"vbur":28.208,"row":[1,1,1,1,0]},{"id":"pmtol3","level":3.732,"vbur":28.143,"row":[1,1,1,1,0]},{"id":"pcyp2(4-ome-ph)","level":3.732,"vbur":28.035,"row":[1,1,1,1,0]},{"id":"p(ibu)3","level":2.549,"vbur":31.096,"row":[1,1,0,0,1]},{"id":"pcyp2(3,5-trip2-ph)","level":2.549,"vbur":27.806,"row":[1,1,1,0,0]},{"id":"pcy3","level":2.549,"vbur":30.204,"row":[1,1,1,0,0]},{"id":"pcy2(3,5-trip2-ph)","level":2.549,"vbur":28.431,"row":[1,1,0,1,0]},{"id":"ptbu(3,5-tbu2-ph)2","level":2.549,"vbur":29.798,"row":[1,1,0,1,0]},{"id":"cyjohnphos","level":2.549,"vbur":31.757,"row":[1,1,0,1,0]},{"id":"nph-pyrrole-pcy2, catacxiumpcy","level":2.549,"vbur":31.568,"row":[1,1,0,1,0]},{"id":"catacxiumpincy","level":2.549,"vbur":30.877,"row":[1,1,0,1,0]},{"id":"ptbu2me","level":2.549,"vbur":31.54,"row":[1,1,1,0,0]},{"id":"pet3","level":1.385,"vbur":24.404,"row":[1,1,0,0,0]},{"id":"pph2otol","level":1.385,"vbur":28.959,"row":[1,1,0,0,0]},{"id":"pnbu3","level":1.385,"vbur":24.244,"row":[1,1,0,0,0]},{"id":"n(2-ome-ph)-pyrrole-pcy2, catacxiumpomecy","level":1.385,"vbur":30.879,"row":[1,1,0,0,0]},{"id":"p(noct)3","level":1.385,"vbur":23.635,"row":[1,1,0,0,0]},{"id":"p(3,5-tbu2-ph)2(3,5-trip2-ph)","level":1.385,"vbur":26.925,"row":[1,1,0,0,0]},{"id":"pcyp3","level":1.385,"vbur":29.31,"row":[1,0,1,0,0]},{"id":"pipr3","level":1.385,"vbur":28.951,"row":[1,0,1,0,0]},{"id":"pcyp(9thpq)2","level":1.385,"vbur":27.252,"row":[1,0,1,0,0]},{"id":"cphos","level":-0.167,"vbur":32.595,"row":[1,0,0,0,0]},{"id":"pcypmes2","level":-0.167,"vbur":38.117,"row":[1,0,0,0,0]},{"id":"pme3","level":-0.167,"vbur":22.129,"row":[1,0,0,0,0]},{"id":"pcyotol2","level":-0.167,"vbur":31.365,"row":[1,0,0,0,0]},{"id":"pad2nbu, catacxium a","level":-0.167,"vbur":32.808,"row":[1,0,0,0,0]},{"id":"pcypmes(3,5-tbu2-ph)","level":-0.167,"vbur":29.637,"row":[1,0,0,0,0]},{"id":"pph2(2-br-ph)","level":-0.167,"vbur":28.861,"row":[1,0,0,0,0]},{"id":"cataxium picy","level":-0.167,"vbur":36.128,"row":[1,0,0,0,0]},{"id":"cy-phencarphos","level":-0.167,"vbur":31.525,"row":[1,0,0,0,0]},{"id":"mephos","level":-0.167,"vbur":31.506,"row":[1,0,0,0,0]},{"id":"cy-bippyphos","level":-0.167,"vbur":30.118,"row":[1,0,0,0,0]},{"id":"nappyphos ptbu2(n-1nap-pyrazol-5-yl)","level":-0.167,"vbur":51.31,"row":[1,0,0,0,0]},{"id":"p(3-fph)3","level":-0.167,"vbur":28.137,"row":[1,0,0,0,0]},{"id":"1-cy2p-2’,4’,6’-meo-ph2","level":-0.167,"vbur":31.632,"row":[1,0,0,0,0]},{"id":"ptbucy2","level":-0.167,"vbur":32.028,"row":[1,0,0,0,0]},{"id":"tbubrettphos","level":-0.167,"vbur":43.926,"row":[1,0,0,0,0]},{"id":"pph (4-(2,2-(cf3)2-f7pent)-ph)2","level":-0.167,"vbur":27.419,"row":[1,0,0,0,0]},{"id":"p(ch2ch2cn)3","level":-2.834,"vbur":26.031,"row":[0,0,0,0,0]},{"id":"p(3,5me2-ph)2(2-cho-ph)","level":-2.834,"vbur":31.069,"row":[0,0,0,0,0]},{"id":"p(ch2ch2ch2oh)3","level":-2.834,"vbur":25.455,"row":[0,0,0,0,0]},{"id":"p(3,5tbu2-4-ome-ph)2(2-cho-ph)","level":-2.834,"vbur":27.898,"row":[0,0,0,0,0]},{"id":"p(3-cl-ph)3","level":-2.834,"vbur":28.169,"row":[0,0,0,0,0]},{"id":"nph-pyrrole-ptbu2, catacxium ptb","level":-2.834,"vbur":51.744,"row":[0,0,0,0,0]},{"id":"(hoch2)3p","level":-2.834,"vbur":21.878,"row":[0,0,0,0,0]},{"id":"(meo2cch2ch2)3p","level":-2.834,"vbur":25.792,"row":[0,0,0,0,0]},{"id":"adbippyphos","level":-2.834,"vbur":56.092,"row":[0,0,0,0,0]},{"id":"bippyphos","level":-2.834,"vbur":55.736,"row":[0,0,0,0,0]},{"id":"jackiephos = (35cf3)2phbrettphos","level":-2.834,"vbur":33.568,"row":[0,0,0,0,0]},{"id":"m-miranphos, p(3-co2h-ph)(3-cf3-ph)2","level":-2.834,"vbur":27.944,"row":[0,0,0,0,0]},{"id":"m-miran2phos, p(3-co2h-ph)2(3-cf3-ph)","level":-2.834,"vbur":27.238,"row":[0,0,0,0,0]},{"id":"ph2p(2-phcn)","level":-2.834,"vbur":28.875,"row":[0,0,0,0,0]},{"id":"phdbp dibenzophosphole-ph","level":-2.834,"vbur":26.197,"row":[0,0,0,0,0]},{"id":"pcyp2(3,5-(2,4,6-tbu3-ph)2-ph)","level":-2.834,"vbur":30.086,"row":[0,0,0,0,0]},{"id":"pallyl3","level":-2.834,"vbur":22.885,"row":[0,0,0,0,0]},{"id":"p-miran2phos, p(4-co2h-ph)2(4-cf3-ph)","level":-2.834,"vbur":28.176,"row":[0,0,0,0,0]},{"id":"pad3","level":-2.834,"vbur":36.571,"row":[0,0,0,0,0]},{"id":"pad2bn, catacxium abn","level":-2.834,"vbur":33.208,"row":[0,0,0,0,0]},{"id":"p-miranphos, p(4-co2h-ph)(4-cf3-ph)2","level":-2.834,"vbur":28.103,"row":[0,0,0,0,0]},{"id":"p(2,4-me2-ph)3","level":-2.834,"vbur":34.211,"row":[0,0,0,0,0]},{"id":"p(26omeph)3","level":-2.834,"vbur":41.061,"row":[0,0,0,0,0]},{"id":"n(2-ome-ph)-pyrrole-ptbu2, catacxiumpometb","level":-2.834,"vbur":54.574,"row":[0,0,0,0,0]},{"id":"pph2(2-cho-ph)","level":-2.834,"vbur":31.238,"row":[0,0,0,0,0]},{"id":"ptbu2cy","level":-2.834,"vbur":34.276,"row":[0,0,0,0,0]},{"id":"ptbu2(n-ph-indol-2-yl), catacxiumpintb","level":-2.834,"vbur":52.129,"row":[0,0,0,0,0]},{"id":"ptbu2neopentyl","level":-2.834,"vbur":40.541,"row":[0,0,0,0,0]},{"id":"pnbutbu2","level":-2.834,"vbur":32.665,"row":[0,0,0,0,0]},{"id":"ptbu3","level":-2.834,"vbur":36.264,"row":[0,0,0,0,0]},{"id":"rockphos","level":-2.834,"vbur":41.754,"row":[0,0,0,0,0]},{"id":"tbudavephos","level":-2.834,"vbur":36.653,"row":[0,0,0,0,0]},{"id":"tbumephos","level":-2.834,"vbur":36.884,"row":[0,0,0,0,0]},{"id":"tbuxphos","level":-2.834,"vbur":56.728,"row":[0,0,0,0,0]},{"id":"triazaphosphaadamantane pta","level":-2.834,"vbur":21.331,"row":[0,0,0,0,0]},{"id":"trippyphos ptbu2(2-ph2pyrazol-1-yl-ph)","level":-2.834,"vbur":54.833,"row":[0,0,0,0,0]},{"id":"trixiephos (ptbu2(binaphthyl))","level":-2.834,"vbur":57.182,"row":[0,0,0,0,0]},{"id":"trop2pph","level":-2.834,"vbur":45.333,"row":[0,0,0,0,0]},{"id":"troppph2","level":-2.834,"vbur":33.085,"row":[0,0,0,0,0]}]},"ee":{"substrates":["SM1","SM2","SM3","SM4","SM5"],"mean":[0.555,0.556,0.554,0.266,0.229],"corr":[[1.0,0.78,0.912,0.008,0.035],[0.78,1.0,0.676,0.161,0.103],[0.912,0.676,1.0,0.042,-0.031],[0.008,0.161,0.042,1.0,0.395],[0.035,0.103,-0.031,0.395,1.0]],"corr_conversion":[[1.0,0.588,0.769,0.352,0.418],[0.588,1.0,0.65,0.281,0.315],[0.769,0.65,1.0,0.349,0.386],[0.352,0.281,0.349,1.0,0.576],[0.418,0.315,0.386,0.576,1.0]],"loading":[-2.224,-2.216,-1.961,0.815,0.979],"part_sd":[0.755,0.335],"part_corr":-0.142,"ligands":[{"a":1.292,"b":-0.132,"row":[0.995,0.995,0.99,0.21,0.237]},{"a":1.288,"b":-0.103,"row":[0.995,0.995,0.987,0.232,0.245]},{"a":1.281,"b":-0.025,"row":[0.993,0.995,0.995,0.126,0.422]},{"a":1.277,"b":-0.045,"row":[0.979,0.995,0.995,null,0.267]},{"a":1.261,"b":0.486,"row":[0.995,0.995,0.995,0.514,0.562]},{"a":1.247,"b":-0.094,"row":[0.99,0.995,0.945,null,0.234]},{"a":1.225,"b":-0.461,"row":[0.995,null,0.941,0.058,0.05]},{"a":1.218,"b":-0.466,"row":[0.958,0.988,0.932,0.031,null]},{"a":1.209,"b":-0.015,"row":[0.956,0.995,0.945,null,0.287]},{"a":1.204,"b":-0.158,"row":[0.957,0.975,0.952,0.174,0.24]},{"a":1.194,"b":0.295,"row":[0.984,0.995,0.921,null,0.506]},{"a":1.172,"b":-0.137,"row":[0.955,0.951,0.938,0.32,0.121]},{"a":1.165,"b":-0.313,"row":[0.932,0.995,0.903,0.098,0.158]},{"a":1.107,"b":-0.463,"row":[null,0.97,0.906,0.024,null]},{"a":1.09,"b":-0.27,"row":[0.955,0.819,0.982,0.178,0.112]},{"a":1.078,"b":0.127,"row":[0.948,0.957,0.844,0.521,0.193]},{"a":1.076,"b":-0.233,"row":[null,0.932,0.931,0.3,0.036]},{"a":1.072,"b":0.249,"row":[0.885,0.995,0.885,null,0.467]},{"a":1.06,"b":0.122,"row":[0.896,0.952,0.897,0.31,0.382]},{"a":1.057,"b":-0.11,"row":[null,0.974,0.88,0.358,0.106]},{"a":1.041,"b":-0.461,"row":[null,0.971,0.853,0.023,null]},{"a":1.029,"b":0.62,"row":[0.967,0.865,0.899,0.776,0.435]},{"a":1.014,"b":-0.285,"row":[0.877,0.871,0.931,0.024,0.24]},{"a":1.013,"b":-0.104,"row":[null,0.967,0.873,0.013,0.436]},{"a":1.007,"b":0.583,"row":[0.907,0.858,0.947,0.701,0.463]},{"a":1.002,"b":-0.13,"row":[null,0.952,0.86,0.332,0.108]},{"a":0.993,"b":0.176,"row":[0.853,0.995,0.806,0.653,0.112]},{"a":0.975,"b":0.351,"row":[0.91,0.995,0.734,0.753,0.196]},{"a":0.969,"b":-0.055,"row":[0.903,0.987,0.718,0.522,0.011]},{"a":0.936,"b":-0.295,"row":[0.867,0.886,0.83,0.113,0.147]},{"a":0.922,"b":0.678,"row":[0.964,0.783,0.873,0.798,0.465]},{"a":0.92,"b":0.652,"row":[0.828,0.995,0.793,0.67,0.566]},{"a":0.914,"b":-0.351,"row":[0.941,0.747,0.874,0.046,0.149]},{"a":0.912,"b":0.185,"row":[0.837,0.855,0.912,0.141,0.591]},{"a":0.897,"b":0.298,"row":[0.859,0.827,0.915,0.076,0.764]},{"a":0.882,"b":-0.285,"row":[0.842,0.8,0.885,null,0.075]},{"a":0.878,"b":0.137,"row":[0.866,0.775,0.914,null,0.37]},{"a":0.875,"b":-0.346,"row":[0.877,0.868,0.764,0.104,0.105]},{"a":0.85,"b":-0.234,"row":[0.851,0.848,0.794,0.14,0.178]},{"a":0.826,"b":-0.194,"row":[null,0.838,0.837,0.351,0.012]},{"a":0.814,"b":-0.117,"row":[0.736,0.858,0.873,null,0.189]},{"a":0.813,"b":-0.375,"row":[0.81,0.829,0.811,0.012,0.154]},{"a":0.783,"b":0.338,"row":[0.69,0.995,0.765,0.52,0.385]},{"a":0.773,"b":-0.235,"row":[0.834,0.933,0.637,0.046,0.272]},{"a":0.772,"b":0.114,"row":[0.941,0.884,0.58,0.495,0.199]},{"a":0.769,"b":-0.041,"row":[0.755,0.988,0.667,0.224,0.294]},{"a":0.767,"b":-0.217,"row":[0.674,0.995,0.731,0.196,0.139]},{"a":0.734,"b":0.247,"row":[0.768,0.995,0.609,0.644,0.184]},{"a":0.704,"b":-0.386,"row":[0.79,0.813,0.72,0.083,0.073]},{"a":0.701,"b":0.07,"row":[0.889,0.552,0.919,0.379,0.232]},{"a":0.666,"b":-0.2,"row":[0.826,0.791,0.672,0.199,0.149]},{"a":0.661,"b":0.146,"row":[0.866,0.53,0.927,0.409,0.275]},{"a":0.615,"b":0.821,"row":[null,null,0.859,0.793,0.586]},{"a":0.609,"b":0.6,"row":[0.538,0.995,0.738,0.841,0.328]},{"a":0.596,"b":-0.475,"row":[0.694,null,0.77,0.048,0.004]},{"a":0.56,"b":0.179,"row":[0.742,0.568,0.904,0.493,0.221]},{"a":0.496,"b":-0.14,"row":[null,0.757,null,0.28,0.117]},{"a":0.47,"b":0.186,"row":[0.764,0.499,0.858,0.382,0.329]},{"a":0.448,"b":-0.072,"row":[null,0.934,0.453,0.231,0.245]},{"a":0.434,"b":-0.151,"row":[null,0.731,0.655,0.231,0.149]},{"a":0.39,"b":-0.345,"row":[null,0.703,null,0.081,0.094]},{"a":0.318,"b":0.586,"row":[0.73,0.33,0.922,0.744,0.367]},{"a":0.295,"b":-0.487,"row":[0.395,0.876,null,0.012,0.012]},{"a":0.273,"b":-0.345,"row":[null,0.894,0.34,0.06,0.128]},{"a":0.268,"b":0.013,"row":[0.592,0.651,0.627,0.486,0.058]},{"a":0.246,"b":0.723,"row":[0.324,0.995,0.569,0.784,0.486]},{"a":0.23,"b":-0.449,"row":[null,null,null,0.06,0.0]},{"a":0.225,"b":-0.388,"row":[0.571,0.644,0.596,0.023,0.095]},{"a":0.223,"b":-0.434,"row":[null,null,null,0.069,0.006]},{"a":0.216,"b":-0.421,"row":[null,null,null,0.074,0.014]},{"a":0.21,"b":-0.394,"row":[null,null,null,0.105,0.011]},{"a":0.2,"b":-0.345,"row":[null,null,null,null,0.002]},{"a":0.192,"b":-0.332,"row":[null,null,null,null,0.011]},{"a":0.19,"b":-0.327,"row":[null,null,null,null,0.014]},{"a":0.188,"b":-0.389,"row":[null,null,null,0.062,0.056]},{"a":0.184,"b":-0.451,"row":[null,0.638,0.538,0.035,0.022]},{"a":0.182,"b":0.07,"row":[0.584,0.63,0.575,0.304,0.284]},{"a":0.177,"b":-0.328,"row":[null,null,null,0.139,0.043]},{"a":0.171,"b":-0.295,"row":[null,null,null,null,0.036]},{"a":0.169,"b":-0.341,"row":[null,null,null,0.098,0.068]},{"a":0.165,"b":-0.284,"row":[null,null,null,null,0.043]},{"a":0.159,"b":-0.229,"row":[null,null,null,0.265,0.021]},{"a":0.153,"b":-0.223,"row":[0.699,0.395,0.651,0.186,0.095]},{"a":0.143,"b":-0.247,"row":[null,null,null,null,0.068]},{"a":0.142,"b":-0.358,"row":[null,null,null,0.002,0.14]},{"a":0.123,"b":-0.268,"row":[null,null,null,0.112,0.125]},{"a":0.112,"b":-0.281,"row":[0.474,0.698,0.524,0.023,0.198]},{"a":0.103,"b":-0.182,"row":[null,null,null,0.209,0.117]},{"a":0.094,"b":-0.076,"row":[null,null,null,0.368,0.071]},{"a":0.089,"b":-0.23,"row":[null,0.542,0.584,0.153,0.119]},{"a":0.089,"b":-0.18,"row":[null,null,null,0.18,0.146]},{"a":0.088,"b":-0.207,"row":[null,null,null,0.131,null]},{"a":0.088,"b":-0.152,"row":[null,null,null,null,0.132]},{"a":0.081,"b":-0.017,"row":[0.39,0.711,0.566,0.446,0.054]},{"a":0.075,"b":0.276,"row":[0.608,0.413,0.687,0.207,0.564]},{"a":0.067,"b":-0.156,"row":[null,null,null,0.165,null]},{"a":0.065,"b":-0.065,"row":[null,null,null,0.316,0.13]},{"a":0.051,"b":0.048,"row":[null,0.771,0.326,null,0.288]},{"a":0.044,"b":-0.015,"row":[null,null,null,0.351,0.145]},{"a":0.043,"b":-0.099,"row":[0.506,0.62,0.5,0.231,0.178]},{"a":0.028,"b":-0.049,"row":[null,null,null,null,0.201]},{"a":0.023,"b":0.181,"row":[0.503,null,0.584,0.186,0.492]},{"a":0.018,"b":0.16,"row":[null,null,null,0.586,0.095]},{"a":0.01,"b":-0.023,"row":[null,null,null,0.255,null]},{"a":0.007,"b":-0.043,"row":[null,null,null,0.215,0.244]},{"a":0.007,"b":0.115,"row":[0.649,0.167,0.805,0.407,0.198]},{"a":-0.021,"b":-0.341,"row":[0.529,0.519,0.497,0.067,0.087]},{"a":-0.021,"b":-0.226,"row":[0.444,0.634,0.47,0.16,0.115]},{"a":-0.029,"b":-0.292,"row":[0.639,0.3,0.608,0.117,0.079]},{"a":-0.044,"b":-0.116,"row":[null,0.782,0.229,0.161,0.242]},{"a":-0.05,"b":-0.204,"row":[null,0.312,0.729,0.104,null]},{"a":-0.11,"b":-0.324,"row":[0.659,0.483,0.294,0.065,0.114]},{"a":-0.126,"b":0.078,"row":[null,0.916,0.031,null,0.318]},{"a":-0.161,"b":-0.411,"row":[0.555,0.325,0.513,0.064,0.006]},{"a":-0.167,"b":-0.319,"row":[0.578,0.629,0.158,0.075,0.115]},{"a":-0.184,"b":0.312,"row":[null,null,null,0.357,0.451]},{"a":-0.192,"b":0.105,"row":[null,0.305,0.64,0.406,0.184]},{"a":-0.197,"b":0.461,"row":[null,null,null,0.579,0.388]},{"a":-0.201,"b":0.185,"row":[null,null,null,0.1,0.567]},{"a":-0.229,"b":-0.371,"row":[null,0.573,0.29,0.047,0.074]},{"a":-0.23,"b":0.435,"row":[null,null,null,0.457,0.476]},{"a":-0.268,"b":0.046,"row":[null,0.427,null,null,null]},{"a":-0.279,"b":0.507,"row":[null,null,null,0.461,0.541]},{"a":-0.289,"b":-0.329,"row":[null,0.31,0.532,0.06,0.079]},{"a":-0.297,"b":-0.037,"row":[0.461,0.448,0.353,0.201,0.25]},{"a":-0.336,"b":0.387,"row":[null,0.142,0.709,0.821,0.054]},{"a":-0.345,"b":0.427,"row":[0.201,0.745,0.281,0.579,0.356]},{"a":-0.36,"b":-0.006,"row":[0.34,0.143,0.734,0.437,0.021]},{"a":-0.382,"b":0.076,"row":[0.56,0.273,0.336,0.414,0.155]},{"a":-0.403,"b":-0.114,"row":[0.385,0.541,0.213,0.069,0.3]},{"a":-0.404,"b":-0.221,"row":[0.404,0.08,0.683,0.049,0.175]},{"a":-0.449,"b":0.195,"row":[0.328,0.391,0.403,0.272,0.397]},{"a":-0.477,"b":-0.191,"row":[0.257,0.322,0.498,0.076,0.187]},{"a":-0.499,"b":0.067,"row":[0.443,0.314,0.294,0.235,0.309]},{"a":-0.512,"b":0.434,"row":[null,0.478,0.225,0.551,null]},{"a":-0.556,"b":0.418,"row":[0.165,0.622,0.215,0.501,0.408]},{"a":-0.584,"b":-0.107,"row":[0.247,0.326,0.374,0.352,0.01]},{"a":-0.605,"b":0.169,"row":[null,0.163,0.479,null,0.308]},{"a":-0.62,"b":0.621,"row":[null,0.38,0.276,0.362,0.732]},{"a":-0.636,"b":1.316,"row":[0.305,0.38,0.294,0.915,0.899]},{"a":-0.643,"b":-0.14,"row":[null,null,0.233,0.26,0.07]},{"a":-0.65,"b":0.647,"row":[0.174,0.507,0.238,0.611,0.522]},{"a":-0.706,"b":0.587,"row":[0.017,0.683,0.146,0.627,0.449]},{"a":-0.729,"b":-0.213,"row":[0.094,0.185,0.532,0.111,0.107]},{"a":-0.759,"b":0.121,"row":[null,0.475,0.016,0.274,0.325]},{"a":-0.776,"b":0.051,"row":[0.15,0.535,0.052,0.273,0.251]},{"a":-0.778,"b":0.453,"row":[0.347,0.025,0.426,0.289,0.608]},{"a":-0.786,"b":0.476,"row":[0.211,0.386,0.168,0.411,0.535]},{"a":-0.811,"b":-0.195,"row":[0.192,0.243,0.263,0.218,0.038]},{"a":-0.831,"b":0.376,"row":[0.187,0.052,0.492,0.479,0.341]},{"a":-0.835,"b":-0.001,"row":[null,0.174,null,0.153,0.29]},{"a":-0.836,"b":-0.177,"row":[0.241,0.251,0.181,0.106,0.167]},{"a":-0.843,"b":-0.346,"row":[0.29,0.101,null,0.072,0.023]},{"a":-0.86,"b":0.006,"row":[0.261,0.239,0.167,0.006,0.443]},{"a":-0.864,"b":-0.211,"row":[null,0.327,0.073,0.025,0.216]},{"a":-0.866,"b":-0.215,"row":[0.198,0.191,0.254,0.12,0.107]},{"a":-0.872,"b":-0.047,"row":[0.0,0.589,0.038,0.26,0.158]},{"a":-0.88,"b":-0.055,"row":[0.121,null,0.262,0.17,0.217]},{"a":-0.891,"b":0.256,"row":[0.107,0.083,0.469,0.424,0.269]},{"a":-0.899,"b":-0.396,"row":[0.075,0.272,null,0.019,0.019]},{"a":-0.938,"b":-0.063,"row":[null,0.089,0.287,0.065,0.302]},{"a":-0.996,"b":-0.188,"row":[0.002,0.377,0.113,0.227,0.032]},{"a":-0.996,"b":0.101,"row":[0.147,null,0.14,0.48,0.079]},{"a":-0.998,"b":-0.075,"row":[0.189,0.126,0.192,0.199,0.165]},{"a":-1.004,"b":0.086,"row":[null,0.08,0.247,null,0.236]},{"a":-1.007,"b":-0.233,"row":[0.181,0.08,0.226,0.174,0.027]},{"a":-1.008,"b":-0.059,"row":[0.227,0.184,0.079,0.173,0.214]},{"a":-1.019,"b":0.227,"row":[0.178,0.037,0.306,0.177,0.477]},{"a":-1.036,"b":-0.36,"row":[null,0.061,null,0.04,0.026]},{"a":-1.072,"b":0.418,"row":[null,0.05,0.273,0.071,0.766]},{"a":-1.086,"b":-0.348,"row":[null,0.038,null,0.064,0.012]},{"a":-1.092,"b":0.799,"row":[0.072,0.278,0.101,0.666,0.594]},{"a":-1.101,"b":-0.347,"row":[null,0.031,null,0.071,0.006]},{"a":-1.108,"b":-0.293,"row":[null,0.031,null,0.091,0.04]},{"a":-1.111,"b":-0.355,"row":[null,0.027,null,0.05,0.017]},{"a":-1.112,"b":-0.375,"row":[0.167,0.025,0.175,0.036,0.011]},{"a":-1.125,"b":-0.262,"row":[0.04,0.051,0.281,0.037,0.113]},{"a":-1.164,"b":0.171,"row":[0.083,0.127,0.139,0.179,0.419]},{"a":-1.167,"b":0.846,"row":[0.138,0.05,0.192,0.739,0.558]},{"a":-1.194,"b":-0.27,"row":[null,0.042,0.116,0.029,0.12]},{"a":-1.229,"b":0.706,"row":[null,0.065,0.136,0.538,0.608]},{"a":-1.266,"b":-0.115,"row":[null,0.009,0.108,0.084,0.217]},{"a":-1.27,"b":-0.092,"row":[0.024,0.115,0.068,0.225,0.109]},{"a":-1.29,"b":0.773,"row":[0.143,0.012,0.075,0.83,0.397]},{"a":-1.325,"b":0.388,"row":[0.004,0.125,0.064,0.176,0.631]},{"a":-1.346,"b":0.259,"row":[0.03,0.009,0.128,0.12,0.548]}]},"ladder":[{"table":"phosphines, active","molecule":"ligand","n":90,"without":0.062,"ranks":[[0.527,0.447,0.607],[0.527,0.447,0.606],[0.527,0.447,0.606],[0.527,0.447,0.606]],"level_adds":[0.465,0.36,0.569],"rank_adds":[[-0.0,-0.001,0.001],[-0.0,-0.001,0.001],[-0.0,-0.002,0.002]],"best":[0.465,0.36,0.569],"best_at":"as a level","ceiling_additive":[0.464,0.347,0.58],"ceiling_any":[0.305,0.148,0.462]},{"table":"hydrogenation, active","molecule":"ligand","n":192,"without":0.028,"ranks":[[0.249,0.181,0.317],[0.266,0.198,0.335],[0.272,0.205,0.338],[0.27,0.208,0.333]],"level_adds":[0.221,0.15,0.292],"rank_adds":[[0.017,-0.014,0.049],[0.023,-0.016,0.061],[0.021,-0.012,0.055]],"best":[0.244,0.174,0.313],"best_at":"at rank 2","ceiling_additive":[0.176,0.125,0.227],"ceiling_any":[0.181,0.117,0.244]},{"table":"hydrogenation, |ee|","molecule":"ligand","n":186,"without":0.225,"ranks":[[0.385,0.3,0.469],[0.587,0.515,0.659],[0.513,0.435,0.592],[0.546,0.478,0.614]],"level_adds":[0.159,0.106,0.213],"rank_adds":[[0.202,0.129,0.275],[0.129,0.054,0.203],[0.161,0.094,0.229]],"best":[0.362,0.291,0.432],"best_at":"at rank 1","ceiling_additive":[0.125,0.082,0.168],"ceiling_any":[0.112,0.039,0.184]},{"table":"deoxyfluorination, yield","molecule":"alcohol","n":37,"without":0.066,"ranks":[[0.693,0.586,0.801],[0.806,0.738,0.874],[0.888,0.836,0.939],[0.898,0.852,0.944]],"level_adds":[0.627,0.488,0.766],"rank_adds":[[0.113,0.044,0.182],[0.194,0.096,0.292],[0.204,0.108,0.3]],"best":[0.832,0.767,0.897],"best_at":"at rank 3","ceiling_additive":[0.621,0.479,0.764],"ceiling_any":[0.882,0.821,0.942]},{"table":"deoxyfluorination, yield","molecule":"sulfonyl fluoride","n":5,"without":0.644,"ranks":[[0.692,0.47,0.913],[0.82,0.769,0.87],[0.893,0.859,0.927],[0.899,0.865,0.934]],"level_adds":[0.048,-0.023,0.119],"rank_adds":[[0.128,-0.051,0.307],[0.202,-0.006,0.409],[0.208,0.012,0.404]],"best":[0.211,-0.109,0.532],"best_at":"at rank 3"},{"table":"deoxyfluorination, yield","molecule":"base","n":4,"without":0.65,"ranks":[[0.691,0.575,0.807],[0.812,0.698,0.926],[0.893,0.87,0.916],[0.904,0.879,0.928]],"level_adds":[0.041,-0.046,0.128],"rank_adds":[[0.121,0.095,0.147],[0.202,0.108,0.297],[0.213,0.12,0.305]],"best":[0.144,-0.081,0.37],"best_at":"at rank 3"},{"table":"direct arylation, yield","molecule":"ligand","n":12,"without":0.116,"ranks":[[0.594,0.402,0.786],[0.734,0.642,0.827],[0.782,0.688,0.875],[0.794,0.705,0.884]],"level_adds":[0.478,0.258,0.699],"rank_adds":[[0.14,-0.003,0.283],[0.188,0.03,0.346],[0.2,0.042,0.359]],"best":[0.675,0.517,0.833],"best_at":"at rank 3","ceiling_additive":[0.478,0.257,0.7],"ceiling_any":[0.905,0.739,1.07]},{"table":"direct arylation, yield","molecule":"base","n":4,"without":0.581,"ranks":[[0.593,0.489,0.697],[0.732,0.657,0.807],[0.781,0.718,0.844],[0.794,0.74,0.847]],"level_adds":[0.012,0.003,0.021],"rank_adds":[[0.139,0.067,0.211],[0.188,0.114,0.263],[0.201,0.118,0.283]],"best":[0.043,-0.007,0.092],"best_at":"at rank 3"},{"table":"direct arylation, yield","molecule":"solvent","n":4,"without":0.511,"ranks":[[0.593,0.434,0.753],[0.733,0.652,0.814],[0.782,0.727,0.837],[0.794,0.723,0.866]],"level_adds":[0.082,-0.02,0.185],"rank_adds":[[0.14,-0.099,0.378],[0.188,0.015,0.362],[0.201,0.009,0.393]],"best":[0.247,-0.034,0.529],"best_at":"at rank 3"},{"table":"Buchwald-Hartwig, yield","molecule":"additive","n":22,"without":0.556,"ranks":[[0.698,0.66,0.736],[0.797,0.76,0.834],[0.839,0.807,0.872],[0.847,0.817,0.876]],"level_adds":[0.142,0.057,0.228],"rank_adds":[[0.099,0.078,0.12],[0.141,0.111,0.172],[0.149,0.119,0.178]],"best":[0.219,0.111,0.327],"best_at":"at rank 3","ceiling_additive":[0.144,0.058,0.23],"ceiling_any":[0.317,0.197,0.437]},{"table":"Buchwald-Hartwig, yield","molecule":"aryl halide","n":15,"without":0.267,"ranks":[[0.698,0.647,0.748],[0.796,0.737,0.856],[0.838,0.799,0.877],[0.845,0.81,0.881]],"level_adds":[0.43,0.245,0.615],"rank_adds":[[0.099,0.064,0.134],[0.141,0.118,0.163],[0.148,0.124,0.171]],"best":[0.548,0.338,0.757],"best_at":"at rank 3"},{"table":"Buchwald-Hartwig, yield","molecule":"base","n":3,"without":0.646,"ranks":[[0.697,0.375,1.0],[0.796,0.472,1.0],[0.838,0.616,1.0],[0.845,0.637,1.0]],"level_adds":[0.051,-0.032,0.134],"rank_adds":[[0.099,0.082,0.116],[0.141,0.027,0.255],[0.148,0.016,0.279]],"best":[0.114,-0.068,0.295],"best_at":"at rank 3"},{"table":"Buchwald-Hartwig, yield","molecule":"ligand","n":4,"without":0.608,"ranks":[[0.697,0.564,0.829],[0.797,0.733,0.86],[0.838,0.778,0.897],[0.845,0.789,0.901]],"level_adds":[0.088,-0.093,0.269],"rank_adds":[[0.1,0.025,0.175],[0.141,0.062,0.22],[0.148,0.065,0.23]],"best":[0.144,-0.162,0.449],"best_at":"at rank 3"}],"level_r2":{"phosphines, active":0.579,"hydrogenation, active":0.409,"hydrogenation, |ee|":0.119,"deoxyfluorination, yield":0.031,"direct arylation, yield":-0.85,"Buchwald-Hartwig, yield":0.295},"scale":{"phosphines, active":{"patterns":10,"in_order":80,"n":90},"hydrogenation, active":{"patterns":24,"in_order":121,"n":192}},"entropy":{"phosphines, active":{"one_by_one":4.058,"row":2.596},"hydrogenation, active":{"one_by_one":4.53,"row":3.679}},"reveal":[{"table":"phosphines, active","molecule":"ligand","scored":358,"each":5,"n":90,"models":{"description (random forest)":{"0":[0.41,0.31,0.51],"1":[0.385,0.263,0.507],"2":[0.34,0.186,0.494],"3":[0.287,0.104,0.469]},"description + a level for the molecule":{"0":[0.408,0.315,0.5],"1":[0.439,0.351,0.527],"2":[0.444,0.336,0.552],"3":[0.429,0.303,0.556]},"identity, levels":{"0":[0.006,-0.086,0.098],"1":[0.274,0.211,0.337],"2":[0.407,0.312,0.501],"3":[0.468,0.352,0.584]},"identity, rank 1":{"0":[0.001,-0.096,0.097],"1":[0.245,0.174,0.316],"2":[0.371,0.258,0.484],"3":[0.426,0.298,0.554]},"identity, rank 2":{"0":[0.013,-0.077,0.103],"1":[0.225,0.143,0.306],"2":[0.383,0.285,0.481],"3":[0.386,0.257,0.516]}}},{"table":"hydrogenation, active","molecule":"ligand","scored":741,"each":5,"n":192,"models":{"description (random forest)":{"0":[0.255,0.198,0.313],"1":[0.186,0.1,0.272],"2":[0.162,0.054,0.269],"3":[0.132,0.013,0.252]},"description + a level for the molecule":{"0":[0.248,0.185,0.311],"1":[0.287,0.228,0.346],"2":[0.314,0.254,0.374],"3":[0.32,0.257,0.383]},"identity, levels":{"0":[0.03,0.006,0.054],"1":[0.132,0.078,0.186],"2":[0.208,0.146,0.271],"3":[0.224,0.154,0.295]},"identity, rank 1":{"0":[-0.016,-0.056,0.025],"1":[0.124,0.076,0.173],"2":[0.21,0.149,0.271],"3":[0.17,0.068,0.271]},"identity, rank 2":{"0":[0.024,-0.003,0.051],"1":[0.129,0.076,0.182],"2":[0.187,0.125,0.249],"3":[0.209,0.123,0.296]}}},{"table":"hydrogenation, |ee|","molecule":"ligand","scored":623,"each":4,"n":186,"models":{"description (random forest)":{"0":[0.343,0.25,0.436],"1":[0.479,0.4,0.559],"2":[0.556,0.483,0.63]},"description + a level for the molecule":{"0":[0.343,0.251,0.436],"1":[0.407,0.321,0.492],"2":[0.436,0.346,0.527]},"identity, levels":{"0":[0.196,0.127,0.265],"1":[0.269,0.181,0.358],"2":[0.304,0.206,0.401]},"identity, rank 1":{"0":[0.197,0.129,0.264],"1":[0.356,0.279,0.434],"2":[0.463,0.379,0.548]},"identity, rank 2":{"0":[0.196,0.127,0.265],"1":[0.335,0.256,0.413],"2":[0.444,0.36,0.527]}}},{"table":"deoxyfluorination, yield","molecule":"alcohol","scored":687,"each":20,"n":37,"models":{"description (random forest)":{"0":[0.11,-0.173,0.392],"1":[0.514,0.366,0.662],"2":[0.674,0.564,0.783],"4":[0.803,0.734,0.873],"8":[0.886,0.842,0.93]},"description + a level for the molecule":{"0":[0.111,-0.173,0.394],"1":[0.507,0.303,0.712],"2":[0.606,0.456,0.756],"4":[0.659,0.529,0.788],"8":[0.702,0.59,0.815]},"identity, levels":{"0":[0.073,0.036,0.109],"1":[0.443,0.299,0.588],"2":[0.521,0.375,0.667],"4":[0.632,0.504,0.761],"8":[0.682,0.564,0.8]},"identity, rank 1":{"0":[0.054,-0.003,0.112],"1":[0.458,0.314,0.602],"2":[0.527,0.394,0.66],"4":[0.642,0.536,0.748],"8":[0.723,0.583,0.862]},"identity, rank 2":{"0":[0.056,-0.007,0.12],"1":[0.47,0.33,0.611],"2":[0.609,0.503,0.716],"4":[0.732,0.64,0.823],"8":[0.747,0.505,0.989]}}},{"table":"deoxyfluorination, yield","molecule":"sulfonyl fluoride","scored":737,"each":148,"n":5,"models":{"description (random forest)":{"0":[0.586,0.124,1.0],"1":[0.581,0.112,1.0],"2":[0.588,0.119,1.0],"4":[0.635,0.201,1.0],"8":[0.67,0.242,1.0],"16":[0.758,0.453,1.0]},"description + a level for the molecule":{"0":[0.561,0.066,1.0],"1":[0.518,-0.074,1.0],"2":[0.589,0.132,1.0],"4":[0.612,0.166,1.0],"8":[0.621,0.164,1.0],"16":[0.677,0.315,1.0]},"identity, levels":{"0":[0.545,0.16,0.929],"1":[0.508,0.176,0.84],"2":[0.561,0.258,0.865],"4":[0.58,0.319,0.842],"8":[0.568,0.287,0.849],"16":[0.619,0.348,0.89]},"identity, rank 1":{"0":[0.547,0.165,0.93],"1":[0.417,-0.089,0.923],"2":[0.012,-1.806,1.0],"4":[0.61,0.277,0.942],"8":[0.542,0.198,0.886],"16":[0.668,0.369,0.967]},"identity, rank 2":{"0":[0.591,0.169,1.0],"1":[0.368,-0.178,0.914],"2":[0.512,0.083,0.941],"4":[0.562,0.1,1.0],"8":[0.246,-1.14,1.0],"16":[0.704,0.373,1.0]}}},{"table":"direct arylation, yield","molecule":"ligand","scored":1700,"each":144,"n":12,"models":{"description (random forest)":{"0":[-1.046,-1.941,-0.151],"1":[-0.328,-1.027,0.371],"2":[-0.142,-0.781,0.496],"4":[0.132,-0.405,0.669],"8":[0.43,0.101,0.76],"16":[0.639,0.472,0.806]},"description + a level for the molecule":{"0":[-1.245,-2.129,-0.361],"1":[-0.022,-0.543,0.5],"2":[0.096,-0.411,0.604],"4":[0.231,-0.214,0.677],"8":[0.191,-0.128,0.511],"16":[0.225,-0.094,0.543]},"identity, levels":{"0":[0.084,-0.02,0.188],"1":[0.26,0.031,0.488],"2":[0.461,0.178,0.744],"4":[0.484,0.219,0.75],"8":[0.555,0.322,0.789],"16":[0.588,0.375,0.801]},"identity, rank 1":{"0":[0.109,-0.045,0.262],"1":[0.265,-0.202,0.732],"2":[0.386,-0.026,0.798],"4":[0.551,0.333,0.768],"8":[0.508,0.172,0.843],"16":[0.691,0.564,0.818]},"identity, rank 2":{"0":[0.029,-0.122,0.18],"1":[0.317,0.034,0.6],"2":[0.135,-0.783,1.0],"4":[0.438,0.01,0.865],"8":[0.605,0.326,0.884],"16":[0.725,0.609,0.841]}}},{"table":"Buchwald-Hartwig, yield","molecule":"additive","scored":3921,"each":180,"n":22,"models":{"description (random forest)":{"0":[0.686,0.579,0.794],"1":[0.694,0.589,0.799],"2":[0.694,0.59,0.797],"4":[0.711,0.62,0.803],"8":[0.747,0.668,0.825],"16":[0.782,0.714,0.851]},"description + a level for the molecule":{"0":[0.683,0.575,0.79],"1":[0.624,0.458,0.79],"2":[0.703,0.618,0.789],"4":[0.72,0.639,0.801],"8":[0.749,0.681,0.817],"16":[0.765,0.697,0.833]},"identity, levels":{"0":[0.528,0.426,0.63],"1":[0.522,0.433,0.612],"2":[0.572,0.49,0.653],"4":[0.623,0.565,0.682],"8":[0.635,0.584,0.687],"16":[0.675,0.633,0.717]},"identity, rank 1":{"0":[0.569,0.457,0.681],"1":[0.575,0.468,0.682],"2":[0.516,0.279,0.753],"4":[0.663,0.599,0.727],"8":[0.704,0.647,0.761],"16":[0.76,0.718,0.803]},"identity, rank 2":{"0":[0.577,0.474,0.68],"1":[0.622,0.536,0.708],"2":[0.504,0.25,0.759],"4":[0.549,0.254,0.845],"8":[0.745,0.693,0.796],"16":[0.801,0.76,0.841]}}},{"table":"Buchwald-Hartwig, yield","molecule":"aryl halide","scored":3943,"each":264,"n":15,"models":{"description (random forest)":{"0":[-0.003,-0.398,0.392],"1":[0.229,-0.086,0.545],"2":[0.341,0.064,0.618],"4":[0.435,0.171,0.7],"8":[0.601,0.429,0.774],"16":[0.751,0.663,0.839]},"description + a level for the molecule":{"0":[0.013,-0.372,0.397],"1":[0.382,0.098,0.667],"2":[0.499,0.288,0.71],"4":[0.553,0.354,0.753],"8":[0.622,0.482,0.761],"16":[0.657,0.526,0.788]},"identity, levels":{"0":[0.22,0.059,0.381],"1":[0.478,0.345,0.611],"2":[0.558,0.439,0.677],"4":[0.58,0.48,0.679],"8":[0.662,0.6,0.724],"16":[0.69,0.633,0.748]},"identity, rank 1":{"0":[0.181,0.032,0.33],"1":[0.44,0.313,0.567],"2":[0.489,0.217,0.762],"4":[0.597,0.455,0.739],"8":[0.732,0.653,0.811],"16":[0.785,0.718,0.852]},"identity, rank 2":{"0":[0.233,0.083,0.382],"1":[0.377,0.209,0.546],"2":[0.502,0.223,0.782],"4":[0.656,0.563,0.749],"8":[0.747,0.672,0.821],"16":[0.795,0.725,0.865]}}}],"one_known":{"phosphines, active":[{"known":"4-CF3-C6H4Cl + 4-MeO-phenylB(OH)2","mean":0.567,"identity":"0.195 [0.063, 0.327]","hybrid":"0.422 [0.313, 0.530]","forest":"0.399 [0.285, 0.513]"},{"known":"4-MeO-C6H4Cl + 4-CF3-phenylB(OH)2","mean":0.333,"identity":"0.382 [0.269, 0.496]","hybrid":"0.437 [0.337, 0.536]","forest":"0.412 [0.312, 0.512]"},{"known":"4-MeO-C6H4Cl + 4-CO2Et-phenylB(OH)2","mean":0.133,"identity":"0.220 [0.118, 0.322]","hybrid":"0.432 [0.340, 0.524]","forest":"0.408 [0.310, 0.506]"},{"known":"4-MeO-C6H4Cl + mesitylB(OH)2","mean":0.244,"identity":"0.324 [0.232, 0.417]","hybrid":"0.437 [0.348, 0.526]","forest":"0.396 [0.302, 0.491]"},{"known":"4-MeO-C6H4Cl + phenylB(OH)2","mean":0.233,"identity":"0.365 [0.277, 0.453]","hybrid":"0.448 [0.358, 0.538]","forest":"0.403 [0.312, 0.494]"}],"hydrogenation, active":[{"known":"SM1","mean":0.448,"identity":"0.131 [0.073, 0.189]","hybrid":"0.263 [0.201, 0.324]","forest":"0.232 [0.171, 0.294]"},{"known":"SM2","mean":0.698,"identity":"0.172 [0.113, 0.231]","hybrid":"0.298 [0.241, 0.355]","forest":"0.253 [0.198, 0.307]"},{"known":"SM3","mean":0.62,"identity":"0.154 [0.105, 0.203]","hybrid":"0.275 [0.220, 0.329]","forest":"0.234 [0.178, 0.290]"},{"known":"SM4","mean":0.682,"identity":"0.063 [0.013, 0.113]","hybrid":"0.297 [0.234, 0.361]","forest":"0.277 [0.215, 0.339]"},{"known":"SM5","mean":0.76,"identity":"0.107 [0.052, 0.162]","hybrid":"0.288 [0.230, 0.346]","forest":"0.261 [0.203, 0.318]"}],"hydrogenation, |ee|":[{"known":"SM1","mean":0.555,"identity":"0.385 [0.280, 0.490]","hybrid":"0.498 [0.409, 0.588]","forest":"0.364 [0.266, 0.463]"},{"known":"SM2","mean":0.556,"identity":"0.366 [0.276, 0.456]","hybrid":"0.496 [0.422, 0.570]","forest":"0.377 [0.294, 0.461]"},{"known":"SM3","mean":0.554,"identity":"0.339 [0.250, 0.429]","hybrid":"0.472 [0.395, 0.548]","forest":"0.356 [0.266, 0.447]"},{"known":"SM4","mean":0.266,"identity":"0.168 [0.074, 0.261]","hybrid":"0.300 [0.183, 0.417]","forest":"0.318 [0.211, 0.425]"},{"known":"SM5","mean":0.229,"identity":"0.164 [0.085, 0.244]","hybrid":"0.312 [0.206, 0.418]","forest":"0.317 [0.215, 0.419]"}]},"family":{"SM1 to SM3":{"pairs":398,"ligands":153,"identity":[0.604,0.509,0.7],"new_ligand":{"equation":[-0.026,-0.075,0.023],"curves":[0.122,0.025,0.22],"random forest":[0.137,0.014,0.261]},"seen":{"equation":0.053,"curves":0.273,"random forest":0.563},"verdict":"does not transfer"},"SM4 and SM5":{"pairs":342,"ligands":185,"identity":[0.137,0.061,0.212],"new_ligand":{"equation":[0.034,-0.043,0.111],"curves":[0.08,0.009,0.151],"random forest":[0.174,0.073,0.276]},"seen":{"equation":0.033,"curves":0.131,"random forest":0.23},"verdict":"not established"}},"plate":{"left_over_sd":{"baseline (training mean)":2.624,"one window":1.866,"equation":1.387,"curves":1.375,"random forest":1.161},"n_sim":2000,"power":[{"sd":0.0,"if":"the equation is right","candidates":17,"equation better":1.0,"rival better":0.0,"not told apart":0.0,"under a third active in 3 to 5":1.0,"half or more active in 1":0.978},{"sd":0.0,"if":"the equation is right","candidates":12,"equation better":1.0,"rival better":0.0,"not told apart":0.0,"under a third active in 3 to 5":1.0,"half or more active in 1":0.967},{"sd":0.0,"if":"the equation is right","candidates":8,"equation better":0.967,"rival better":0.0,"not told apart":0.033,"under a third active in 3 to 5":1.0,"half or more active in 1":0.954},{"sd":0.0,"if":"there is no lower edge","candidates":17,"equation better":0.0,"rival better":1.0,"not told apart":0.0,"under a third active in 3 to 5":0.0,"half or more active in 1":1.0},{"sd":0.0,"if":"there is no lower edge","candidates":12,"equation better":0.0,"rival better":1.0,"not told apart":0.0,"under a third active in 3 to 5":0.0,"half or more active in 1":1.0},{"sd":0.0,"if":"there is no lower edge","candidates":8,"equation better":0.0,"rival better":0.999,"not told apart":0.002,"under a third active in 3 to 5":0.0,"half or more active in 1":1.0},{"sd":1.39,"if":"the equation is right","candidates":17,"equation better":1.0,"rival better":0.0,"not told apart":0.001,"under a third active in 3 to 5":1.0,"half or more active in 1":0.971},{"sd":1.39,"if":"the equation is right","candidates":12,"equation better":0.994,"rival better":0.0,"not told apart":0.006,"under a third active in 3 to 5":1.0,"half or more active in 1":0.971},{"sd":1.39,"if":"the equation is right","candidates":8,"equation better":0.882,"rival better":0.0,"not told apart":0.118,"under a third active in 3 to 5":1.0,"half or more active in 1":0.954},{"sd":1.39,"if":"there is no lower edge","candidates":17,"equation better":0.0,"rival better":1.0,"not told apart":0.0,"under a third active in 3 to 5":0.0,"half or more active in 1":1.0},{"sd":1.39,"if":"there is no lower edge","candidates":12,"equation better":0.0,"rival better":1.0,"not told apart":0.001,"under a third active in 3 to 5":0.0,"half or more active in 1":1.0},{"sd":1.39,"if":"there is no lower edge","candidates":8,"equation better":0.0,"rival better":0.98,"not told apart":0.021,"under a third active in 3 to 5":0.0,"half or more active in 1":1.0},{"sd":2.77,"if":"the equation is right","candidates":17,"equation better":0.996,"rival better":0.0,"not told apart":0.004,"under a third active in 3 to 5":1.0,"half or more active in 1":0.973},{"sd":2.77,"if":"the equation is right","candidates":12,"equation better":0.961,"rival better":0.0,"not told apart":0.039,"under a third active in 3 to 5":1.0,"half or more active in 1":0.967},{"sd":2.77,"if":"the equation is right","candidates":8,"equation better":0.796,"rival better":0.0,"not told apart":0.203,"under a third active in 3 to 5":1.0,"half or more active in 1":0.948},{"sd":2.77,"if":"there is no lower edge","candidates":17,"equation better":0.0,"rival better":1.0,"not told apart":0.0,"under a third active in 3 to 5":0.0,"half or more active in 1":1.0},{"sd":2.77,"if":"there is no lower edge","candidates":12,"equation better":0.0,"rival better":0.996,"not told apart":0.004,"under a third active in 3 to 5":0.0,"half or more active in 1":1.0},{"sd":2.77,"if":"there is no lower edge","candidates":8,"equation better":0.0,"rival better":0.948,"not told apart":0.052,"under a third active in 3 to 5":0.001,"half or more active in 1":1.0}]},"bits":[{"table":"phosphines, active","known":"new ligand: one rule","skill":0.125,"bits":0.112,"of":0.893},{"table":"phosphines, active","known":"new ligand: equation","skill":0.286,"bits":0.256,"of":0.893},{"table":"phosphines, active","known":"new ligand: curves","skill":0.418,"bits":0.373,"of":0.893},{"table":"phosphines, active","known":"new ligand: random forest","skill":0.414,"bits":0.369,"of":0.89},{"table":"phosphines, active","known":"its description and 0 of its reactions","skill":0.408,"bits":0.365,"of":0.895},{"table":"phosphines, active","known":"no description and 1 of its reactions","skill":0.274,"bits":0.245,"of":0.895},{"table":"phosphines, active","known":"no description and 2 of its reactions","skill":0.407,"bits":0.364,"of":0.895},{"table":"phosphines, active","known":"its description and 1 of its reactions","skill":0.439,"bits":0.393,"of":0.895},{"table":"phosphines, active","known":"its description and 2 of its reactions","skill":0.444,"bits":0.398,"of":0.895},{"table":"hydrogenation, active","known":"new ligand: one rule","skill":0.102,"bits":0.096,"of":0.944},{"table":"hydrogenation, active","known":"new ligand: equation","skill":0.142,"bits":0.134,"of":0.944},{"table":"hydrogenation, active","known":"new ligand: curves","skill":0.185,"bits":0.174,"of":0.944},{"table":"hydrogenation, active","known":"new ligand: random forest","skill":0.247,"bits":0.233,"of":0.942},{"table":"hydrogenation, active","known":"its description and 0 of its reactions","skill":0.248,"bits":0.234,"of":0.946},{"table":"hydrogenation, active","known":"no description and 1 of its reactions","skill":0.132,"bits":0.125,"of":0.946},{"table":"hydrogenation, active","known":"no description and 2 of its reactions","skill":0.208,"bits":0.197,"of":0.946},{"table":"hydrogenation, active","known":"its description and 1 of its reactions","skill":0.287,"bits":0.271,"of":0.946},{"table":"hydrogenation, active","known":"its description and 2 of its reactions","skill":0.314,"bits":0.297,"of":0.946},{"table":"hydrogenation, |ee|","known":"new ligand: one rule","skill":0.101,"bits":0.076,"of":null},{"table":"hydrogenation, |ee|","known":"new ligand: equation","skill":0.203,"bits":0.163,"of":null},{"table":"hydrogenation, |ee|","known":"new ligand: curves","skill":0.255,"bits":0.212,"of":null},{"table":"hydrogenation, |ee|","known":"new ligand: random forest","skill":0.363,"bits":0.325,"of":null},{"table":"hydrogenation, |ee|","known":"its description and 0 of its reactions","skill":0.343,"bits":0.303,"of":null},{"table":"hydrogenation, |ee|","known":"no description and 1 of its reactions","skill":0.269,"bits":0.226,"of":null},{"table":"hydrogenation, |ee|","known":"no description and 2 of its reactions","skill":0.304,"bits":0.261,"of":null},{"table":"hydrogenation, |ee|","known":"its description and 1 of its reactions","skill":0.407,"bits":0.377,"of":null},{"table":"hydrogenation, |ee|","known":"its description and 2 of its reactions","skill":0.436,"bits":0.414,"of":null},{"table":"deoxyfluorination, yield","known":"new alcohol: one rule","skill":0.004,"bits":0.003,"of":null},{"table":"deoxyfluorination, yield","known":"new alcohol: equation","skill":-0.005,"bits":-0.003,"of":null},{"table":"deoxyfluorination, yield","known":"new alcohol: curves","skill":0.141,"bits":0.11,"of":null},{"table":"deoxyfluorination, yield","known":"new alcohol: random forest","skill":-0.117,"bits":-0.08,"of":null},{"table":"deoxyfluorination, yield","known":"its description and 0 of its reactions","skill":0.111,"bits":0.085,"of":null},{"table":"deoxyfluorination, yield","known":"no description and 1 of its reactions","skill":0.443,"bits":0.422,"of":null},{"table":"deoxyfluorination, yield","known":"no description and 2 of its reactions","skill":0.521,"bits":0.531,"of":null},{"table":"deoxyfluorination, yield","known":"its description and 1 of its reactions","skill":0.507,"bits":0.51,"of":null},{"table":"deoxyfluorination, yield","known":"its description and 2 of its reactions","skill":0.606,"bits":0.672,"of":null},{"table":"direct arylation, yield","known":"new ligand: one rule","skill":-0.014,"bits":-0.01,"of":null},{"table":"direct arylation, yield","known":"new ligand: equation","skill":0.009,"bits":0.007,"of":null},{"table":"direct arylation, yield","known":"new ligand: curves","skill":-0.365,"bits":-0.224,"of":null},{"table":"direct arylation, yield","known":"new ligand: random forest","skill":-1.183,"bits":-0.563,"of":null},{"table":"direct arylation, yield","known":"its description and 0 of its reactions","skill":-1.245,"bits":-0.583,"of":null},{"table":"direct arylation, yield","known":"no description and 1 of its reactions","skill":0.26,"bits":0.217,"of":null},{"table":"direct arylation, yield","known":"no description and 2 of its reactions","skill":0.461,"bits":0.446,"of":null},{"table":"direct arylation, yield","known":"its description and 1 of its reactions","skill":-0.022,"bits":-0.015,"of":null},{"table":"direct arylation, yield","known":"its description and 2 of its reactions","skill":0.096,"bits":0.073,"of":null},{"table":"Buchwald-Hartwig, yield","known":"new additive: one rule","skill":0.128,"bits":0.099,"of":null},{"table":"Buchwald-Hartwig, yield","known":"new additive: equation","skill":0.543,"bits":0.565,"of":null},{"table":"Buchwald-Hartwig, yield","known":"new additive: curves","skill":0.618,"bits":0.695,"of":null},{"table":"Buchwald-Hartwig, yield","known":"new additive: random forest","skill":0.657,"bits":0.771,"of":null},{"table":"Buchwald-Hartwig, yield","known":"its description and 0 of its reactions","skill":0.683,"bits":0.828,"of":null},{"table":"Buchwald-Hartwig, yield","known":"no description and 1 of its reactions","skill":0.522,"bits":0.533,"of":null},{"table":"Buchwald-Hartwig, yield","known":"no description and 2 of its reactions","skill":0.572,"bits":0.611,"of":null},{"table":"Buchwald-Hartwig, yield","known":"its description and 1 of its reactions","skill":0.624,"bits":0.705,"of":null},{"table":"Buchwald-Hartwig, yield","known":"its description and 2 of its reactions","skill":0.703,"bits":0.877,"of":null}]};
+"use strict";
+// Figures of the page "Reaction table factors". Every number comes from D (data/table_factors.json).
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+function S(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function T(parent, x, y, str, attrs) { const e = S("text", Object.assign({ x, y }, attrs || {}), parent); e.textContent = str; return e; }
+function H(tag, cls, text, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+const minus = (s) => String(s).replace(/-/g, "−");
+const zero = (v, d) => (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v);
+const f2 = (v) => minus(zero(v, 2).toFixed(2)), f3 = (v) => minus(zero(v, 3).toFixed(3)), f1 = (v) => minus(zero(v, 1).toFixed(1));
+const ci = (t) => `${f2(t[0])} [${f2(t[1])}, ${f2(t[2])}]`;
+const pct = (v) => Math.round(v * 100) + " %";
+
+// ---- tooltip
+const tip = $("#tip");
+function showTip(ev, text) {
+  tip.textContent = text; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY - r.height - 12;
+  if (x + r.width > window.innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y < 8) y = ev.clientY + 16;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+function tipOn(node, text, enter, leave) {
+  const t = typeof text === "function" ? text : () => text;
+  const on = (ev) => { showTip(ev, t()); if (enter) enter(); };
+  node.addEventListener("pointermove", on); node.addEventListener("pointerdown", on);
+  node.addEventListener("pointerleave", () => { hideTip(); if (leave) leave(); });
+}
+window.addEventListener("scroll", hideTip, { passive: true });
+
+function pills(host, labels, current, onPick) {
+  host.textContent = ""; host.style.display = "contents";
+  labels.forEach((label, i) => {
+    const b = H("button", "pill", label, host);
+    b.type = "button"; b.setAttribute("aria-pressed", String(i === current));
+    b.addEventListener("click", () => { $$("button", host).forEach((o, j) => o.setAttribute("aria-pressed", String(j === i))); onPick(i); });
+  });
+}
+function canvas(el, h) { el.textContent = ""; const w = Math.max(240, el.clientWidth); return [S("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}` }, el), w]; }
+const DRAW = [];
+const figure = (fn) => { DRAW.push(fn); fn(); };
+
+// ---- lookups
+const ladder = (table, molecule) => D.ladder.find((r) => r.table === table && (!molecule || r.molecule === molecule));
+const power = (sd, truth, n) => D.plate.power.filter((r) => r.if === truth && r.candidates === n).sort((a, b) => a.sd - b.sd)[sd];
+const PHOS = "phosphines, active", HACT = "hydrogenation, active", HEE = "hydrogenation, |ee|";
+const RIGHT = "the equation is right";
+
+// ---- numbers in the text
+const NUM = {
+  phosLevels: f2(ladder(PHOS).ranks[0][0]), phosRank: f3(ladder(PHOS).rank_adds[0][0]),
+  phosScale: `${D.scale[PHOS].in_order} of ${D.scale[PHOS].n}`, phosPatterns: String(D.scale[PHOS].patterns),
+  eeRank1: ci(ladder(HEE).rank_adds[0]),
+  famApairs: String(D.family["SM1 to SM3"].pairs), famBpairs: String(D.family["SM4 and SM5"].pairs), famAid: ci(D.family["SM1 to SM3"].identity),
+  sdEq: f2(D.plate.left_over_sd.equation), nSim: String(D.plate.n_sim),
+  pl17: pct(power(1, RIGHT, 17)["equation better"]), pl12: pct(power(1, RIGHT, 12)["equation better"]),
+  pl8: pct(power(1, RIGHT, 8)["equation better"]), pl8ind: pct(power(0, RIGHT, 8)["equation better"]),
+  version: D.versions.transferledger,
+};
+for (const e of $$("[data-n]")) { const v = NUM[e.dataset.n]; if (v == null) throw new Error("no number for " + e.dataset.n); e.textContent = v; }
+
+// ---- a row of marks with intervals, on one axis
+function rowsChart(el, rows, opt) {
+  opt = opt || {};
+  const stacked = el.clientWidth < 520, vw = 124, lw = stacked ? 0 : (opt.label || 190);
+  const hs = rows.map((r) => (stacked ? 18 : 0) + 20 * r.marks.length + 10);
+  const [svg, W] = canvas(el, hs.reduce((a, b) => a + b, 0) + 26);
+  const all = rows.flatMap((r) => r.marks.flatMap((m) => m.v.filter((x) => x != null)));
+  const lo = opt.min != null ? opt.min : Math.min(0, ...all), hi = opt.max != null ? opt.max : Math.max(...all);
+  const pad = (hi - lo) * 0.04, x0 = lw + 6, x1 = W - vw - 8;
+  const sx = (v) => x0 + ((Math.max(lo - pad, Math.min(hi + pad, v)) - (lo - pad)) / (hi - lo + 2 * pad)) * (x1 - x0);
+  const bottom = hs.reduce((a, b) => a + b, 0);
+  const step = (hi - lo) > 1.2 ? 0.5 : (hi - lo) > 0.5 ? 0.2 : 0.1;
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
+    S("line", { class: Math.abs(v) < 1e-9 ? "zero" : "grid", x1: sx(v), x2: sx(v), y1: 0, y2: bottom }, svg);
+    T(svg, sx(v), bottom + 16, f1(v), { class: "m", "text-anchor": "middle" });
+  }
+  let y = 0;
+  rows.forEach((r, i) => {
+    if (stacked) T(svg, 0, y + 13, r.label, { class: "s halo" }); else T(svg, lw - 6, y + 19, r.label, { "text-anchor": "end", class: r.strong ? "s" : "" });
+    r.marks.forEach((m, j) => {
+      const cy = y + (stacked ? 18 : 0) + 15 + 20 * j, c = m.cls || "";
+      if (m.v[1] != null) S("line", { class: "wh " + c, x1: sx(m.v[1]), x2: sx(m.v[2]), y1: cy, y2: cy }, svg);
+      S("circle", { class: "d " + c, cx: sx(m.v[0]), cy, r: 5 }, svg);
+      T(svg, W, cy + 4, m.v[1] != null ? ci(m.v) : f2(m.v[0]), { class: "m", "text-anchor": "end" });
+      if (m.tip) tipOn(S("rect", { class: "hit", x: x0, y: cy - 10, width: x1 - x0, height: 20 }, svg), m.tip);
+    });
+    y += hs[i];
+  });
+}
+function barsChart(el, rows, max, unit) {
+  const stacked = el.clientWidth < 520, lw = stacked ? 0 : 210, vw = 96, rh = stacked ? 40 : 26;
+  const [svg, W] = canvas(el, rows.length * rh + 4);
+  const x0 = lw + 6, x1 = W - vw - 8, sx = (v) => ((Math.max(0, v)) / max) * (x1 - x0);
+  rows.forEach((r, i) => {
+    const y = i * rh + (stacked ? 16 : 0);
+    if (stacked) T(svg, 0, y - 3, r.label, { class: "s" }); else T(svg, lw - 6, y + 15, r.label, { "text-anchor": "end" });
+    S("rect", { class: "track", x: x0, y: y + 4, width: sx(r.track != null ? r.track : max), height: 14, rx: 3 }, svg);
+    if (r.v > 0) S("rect", { class: "bar " + (r.cls || ""), x: x0, y: y + 4, width: Math.max(2, sx(r.v)), height: 14, rx: 3 }, svg);
+    T(svg, W, y + 15, f2(r.v) + (unit || ""), { class: "m", "text-anchor": "end" });
+    if (r.tip) tipOn(S("rect", { class: "hit", x: x0, y, width: x1 - x0, height: rh }, svg), r.tip);
+  });
+}
+function worth(row, word) {
+  return [
+    { label: "unit_ceiling, additive curves", marks: [{ v: row.ceiling_additive, cls: "f" }] },
+    { label: "unit_ceiling, gradient boosting", marks: [{ v: row.ceiling_any, cls: "f" }] },
+    { label: "identity model, level only", marks: [{ v: row.level_adds }] },
+    { label: "identity model, " + (row.best_at === "as a level" ? "best rank: level only" : "best: " + row.best_at.replace("at rank", "rank")), strong: true, marks: [{ v: row.best, cls: "r" }] },
+  ].map((r) => { r.marks[0].tip = `What knowing the ${word} adds to the skill on hidden cells: ${ci(r.marks[0].v)}`; return r; });
+}
+
+// ---- fig. 01: the model as blocks
+(function scheme() {
+  const tile = (g, x, y, cls, op) => S("rect", Object.assign({ class: cls, x, y, width: 16, height: 16, rx: 2 }, op != null ? { opacity: op } : {}), g);
+  const lev = [5, 4, 4, 3, 1, 0], ease = [1, 0.8, 0.6, 0.45, 0.25];
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) tile($("#sch-table"), 20 + 19 * c, 34 + 19 * r, c < lev[r] ? "t1" : "t0");
+  for (let r = 0; r < 6; r++) tile($("#sch-col"), 258, 34 + 19 * r, "t1", 0.15 + 0.17 * lev[r]);
+  for (let c = 0; c < 5; c++) tile($("#sch-row"), 330 + 19 * c, 82, "t1", ease[c]);
+  [0.9, 0.2, 0.7, 0.35, 0.95, 0.5].forEach((o, r) => tile($("#sch-u"), 484, 34 + 19 * r, "tr", o));
+  [0.9, 0.85, 0.75, 0.2, 0.3].forEach((o, c) => tile($("#sch-v"), 540 + 19 * c, 82, "tb", o));
+})();
+
+// ---- fig. 02: three ways to hide
+(function hide3() {
+  const cards = [
+    ["the ledger (already in use)", false, "Hide whole molecules", "Nothing of a hidden molecule is known, so only its descriptors can say anything about it.", "Asks: does the description transfer to a new molecule?", (r, c) => (r >= 6 ? 1 : 0)],
+    ["identity model", true, "Hide scattered cells", "Every molecule keeps some reactions in training, so its label is enough. No descriptor is used.", "Asks: how much does a molecule's identity hold, and in how many numbers?", (r, c) => (c === (2 * r + 1) % 5 ? 1 : 0)],
+    ["k known reactions", true, "Hide the molecule, put k reactions back", "The new molecule has run k reactions (here k = 1). Its other reactions are scored.", "Asks: how many experiments is a description worth?", (r, c) => (r >= 6 ? (c === (r === 6 ? 1 : 3) ? 2 : 1) : 0)],
+  ];
+  for (const [small, isNew, head, text, asks, state] of cards) {
+    const card = H("div", "hcard", null, $("#hide3"));
+    const sm = H("small", null, small, card); if (isNew) H("span", "new", "new", sm);
+    H("b", null, head, card);
+    const svg = S("svg", { width: 190, height: 156, viewBox: "0 0 190 156", role: "img", "aria-label": head }, card);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 5; c++) {
+      const k = state(r, c), a = { class: "k" + k, x: 19 * c + (k === 1 ? 0.75 : 0), y: 19 * r + (k === 1 ? 0.75 : 0), width: k === 1 ? 14.5 : 16, height: k === 1 ? 14.5 : 16, rx: 2 };
+      S("rect", a, svg);
+    }
+    T(svg, 104, 12, "molecules"); T(svg, 104, 25, "in the table");
+    if (small !== "identity model") { T(svg, 104, 126, "new"); T(svg, 104, 139, "molecules"); }
+    H("span", null, text, card); H("div", "asks", asks, card);
+  }
+})();
+
+// ---- fig. 03: the phosphine table
+const phos = { order: 0, hot: null };
+const PL = D.phos.ligands;
+const phosOrders = [PL.map((_, i) => i), PL.map((_, i) => i).sort((a, b) => PL[a].vbur - PL[b].vbur), PL.map((_, i) => i).sort((a, b) => PL[a].id.localeCompare(PL[b].id))];
+const ligTip = (l) => `${l.id}: active in ${l.row.reduce((a, b) => a + b, 0)} of 5. Level ${f1(l.level)}, buried volume ${f1(l.vbur)} %.`;
+function setHot(i) { phos.hot = i; $$("#phos-grid .hl, #phos-scatter .d").forEach((e) => { if (e.classList.contains("hl")) e.setAttribute("visibility", +e.dataset.i === i ? "visible" : "hidden"); else e.classList.toggle("hot", +e.dataset.i === i); }); }
+function drawPhosGrid() {
+  const el = $("#phos-grid"), wide = el.clientWidth > 640, g = wide ? 150 : 16, rh = 20;
+  const [svg, W] = canvas(el, 5 * rh + 4), w = (W - g) / PL.length, order = phosOrders[phos.order];
+  D.phos.reactions.forEach((name, r) => {
+    const t = T(svg, g - 8, r * rh + 14, wide ? `coupling ${r + 1} · ${pct(D.phos.share_active[r])} active` : String(r + 1), { "text-anchor": "end", class: "m" });
+    tipOn(t, `${name}: ${pct(D.phos.share_active[r])} of the ligands are active.`);
+  });
+  order.forEach((i, pos) => {
+    const l = PL[i], x = g + pos * w;
+    l.row.forEach((v, r) => S("rect", { class: v ? "c1" : "c0", x, y: r * rh, width: Math.max(1, w - (w > 5 ? 1.5 : 0.5)), height: rh - 2, rx: w > 6 ? 1.5 : 0 }, svg));
+    S("rect", { class: "hl", "data-i": i, x: x - 1, y: -1.5, width: w + 0.5, height: 5 * rh + 1, visibility: "hidden" }, svg);
+    tipOn(S("rect", { class: "hit", x, y: 0, width: w, height: 5 * rh }, svg), () => ligTip(l), () => setHot(i), () => setHot(null));
+  });
+}
+function drawPhosScatter() {
+  const [svg, W] = canvas($("#phos-scatter"), 270), m = { l: 40, r: 8, t: 26, b: 38 };
+  const xs = PL.map((l) => l.vbur), ys = PL.map((l) => l.level);
+  const xa = Math.floor(Math.min(...xs) - 1), xb = Math.ceil(Math.max(...xs) + 1), ya = Math.floor(Math.min(...ys)) - 0.5, yb = Math.ceil(Math.max(...ys)) + 0.5;
+  const sx = (v) => m.l + ((v - xa) / (xb - xa)) * (W - m.l - m.r), sy = (v) => m.t + (1 - (v - ya) / (yb - ya)) * (270 - m.t - m.b);
+  const [w0, w1] = D.phos.window;
+  S("rect", { class: "band", x: sx(w0), y: m.t, width: sx(w1) - sx(w0), height: 270 - m.t - m.b }, svg);
+  for (const v of [w0, w1]) S("line", { class: "bedge", x1: sx(v), x2: sx(v), y1: m.t, y2: 270 - m.b }, svg);
+  for (let v = Math.ceil(ya / 2) * 2; v <= yb; v += 2) { S("line", { class: v === 0 ? "zero" : "grid", x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v) }, svg); T(svg, m.l - 6, sy(v) + 4, minus(v), { class: "m", "text-anchor": "end" }); }
+  for (let v = Math.ceil(xa / 5) * 5; v <= xb; v += 5) T(svg, sx(v), 270 - m.b + 16, String(v), { class: "m", "text-anchor": "middle" });
+  T(svg, (m.l + W - m.r) / 2, 266, "minimum buried volume, %", { "text-anchor": "middle" });
+  T(svg, m.l, 13, "level (log-odds), fitted without descriptors");
+  PL.forEach((l, i) => tipOn(S("circle", { class: "d", "data-i": i, cx: sx(l.vbur), cy: sy(l.level), r: 4.5 }, svg), () => ligTip(l), () => setHot(i), () => setHot(null)));
+}
+pills($("#phos-order"), ["the fitted level", "buried volume", "name"], 0, (i) => { phos.order = i; drawPhosGrid(); });
+figure(drawPhosGrid); figure(drawPhosScatter);
+figure(() => rowsChart($("#phos-worth"), worth(ladder(PHOS), "ligand"), { min: 0, max: 0.6 }));
+
+// ---- fig. 04: the |ee| table
+const ee = { order: 0 };
+const EL = D.ee.ligands;
+const famMean = (l, cols) => { const v = cols.map((c) => l.row[c]).filter((x) => x != null); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : -1; };
+const eeOrders = [[0, 1, 2], [3, 4]].map((cols) => EL.map((_, i) => i).sort((i, j) => famMean(EL[j], cols) - famMean(EL[i], cols)));
+function drawEeGrid() {
+  const el = $("#ee-grid"), wide = el.clientWidth > 640, g = wide ? 150 : 34, rh = 20;
+  const [svg, W] = canvas(el, 5 * rh + 9), w = (W - g) / EL.length, order = eeOrders[ee.order];
+  D.ee.substrates.forEach((s, r) => T(svg, g - 8, r * rh + (r > 2 ? 19 : 14), wide ? `${s} · mean |ee| ${f2(D.ee.mean[r])}` : s, { "text-anchor": "end", class: "m" }));
+  order.forEach((i, pos) => {
+    const l = EL[i], x = g + pos * w;
+    l.row.forEach((v, r) => {
+      if (v == null) return;
+      const a = { x, y: r * rh + (r > 2 ? 5 : 0), width: w + 0.3, height: rh - 2, "shape-rendering": "crispEdges" };
+      S("rect", Object.assign({ class: "c0" }, a), svg); S("rect", Object.assign({ class: "c1", opacity: Math.max(0, Math.min(1, v)).toFixed(2) }, a), svg);
+    });
+    tipOn(S("rect", { class: "hit", x, y: 0, width: w, height: 5 * rh + 5 }, svg), () => "|ee|: " + D.ee.substrates.map((s, r) => `${s} ${l.row[r] == null ? "none" : f2(l.row[r])}`).join(", "));
+  });
+}
+function drawEeCorr() {
+  const el = $("#ee-corr"), n = 5, g = 42, c = Math.min(58, (Math.max(240, el.clientWidth) - g) / n);
+  const [svg] = canvas(el, g + n * c + 6);
+  D.ee.substrates.forEach((s, i) => { T(svg, g + i * c + c / 2, g - 10, s, { class: "m", "text-anchor": "middle" }); T(svg, g - 8, g + i * c + c / 2 + 4, s, { class: "m", "text-anchor": "end" }); });
+  D.ee.corr.forEach((row, i) => row.forEach((v, j) => {
+    const o = Math.max(0, v) * 0.9;
+    S("rect", { class: "c0", x: g + j * c + 1, y: g + i * c + 1, width: c - 2, height: c - 2, rx: 3 }, svg);
+    S("rect", { class: "c1", opacity: o.toFixed(2), x: g + j * c + 1, y: g + i * c + 1, width: c - 2, height: c - 2, rx: 3 }, svg);
+    const t = T(svg, g + j * c + c / 2, g + i * c + c / 2 + 4, f2(v), { class: "m", "text-anchor": "middle" });
+    t.style.fill = o > 0.5 ? "var(--panel)" : "var(--ink)";
+  }));
+  S("rect", { class: "hl", x: g - 1.5, y: g - 1.5, width: 3 * c + 3, height: 3 * c + 3, rx: 5 }, svg);
+  S("rect", { class: "hl", x: g + 3 * c - 1.5, y: g + 3 * c - 1.5, width: 2 * c + 3, height: 2 * c + 3, rx: 5 }, svg);
+}
+pills($("#ee-order"), ["SM1 to SM3", "SM4 and SM5"], 0, (i) => { ee.order = i; drawEeGrid(); });
+figure(drawEeGrid); figure(drawEeCorr);
+figure(() => rowsChart($("#ee-worth"), worth(ladder(HEE), "ligand"), { min: 0, max: 0.45 }));
+
+// ---- fig. 05: one ledger per family of substrates
+function famRows(f) {
+  const rows = [{ label: "the ligand's identity, every ligand seen", strong: true, marks: [{ v: f.identity }] }];
+  for (const k of ["random forest", "curves", "equation"]) rows.push({ label: `${k}, new ligand`, marks: [{ v: f.new_ligand[k], cls: "r", tip: `${k}: ${f2(f.seen[k])} on ligands seen in training, ${ci(f.new_ligand[k])} on a new ligand` }] });
+  return rows;
+}
+figure(() => rowsChart($("#fam-a"), famRows(D.family["SM1 to SM3"]), { min: -0.1, max: 0.7, label: 230 }));
+figure(() => rowsChart($("#fam-b"), famRows(D.family["SM4 and SM5"]), { min: -0.1, max: 0.7, label: 230 }));
+
+// ---- fig. 06: the rank ladder
+const TABLES = Object.keys(D.tables), lad = { pick: 2 };
+const SHORT = { [PHOS]: "phosphines, active", [HACT]: "hydrogenation, active", [HEE]: "hydrogenation, |ee|", "deoxyfluorination, yield": "deoxyfluorination", "direct arylation, yield": "direct arylation", "Buchwald-Hartwig, yield": "Buchwald-Hartwig" };
+const LREAD = {
+  [PHOS]: (r) => `One number per ligand: a trait adds ${f3(r.rank_adds[0][0])}.`,
+  [HACT]: (r) => `Close to one number: a trait adds ${ci(r.rank_adds[0])}, which is not told from zero.`,
+  [HEE]: (r) => `Two numbers: one trait adds ${ci(r.rank_adds[0])}, more than the level itself (${f2(r.level_adds[0])}).`,
+};
+function drawLadder() {
+  const [svg, W] = canvas($("#lad-chart"), 300), m = { l: 36, r: 16, t: 14, b: 30 }, names = ["levels only", "1 trait", "2 traits", "3 traits"];
+  const sx = (i) => m.l + 26 + (i / 3) * (W - m.l - m.r - 52), sy = (v) => m.t + (1 - v) * (300 - m.t - m.b);
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) { S("line", { class: "grid", x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v) }, svg); T(svg, m.l - 6, sy(v) + 4, f2(v), { class: "m", "text-anchor": "end" }); }
+  names.forEach((n, i) => T(svg, sx(i), 300 - 8, n, { "text-anchor": "middle" }));
+  const line = (name, hot) => {
+    const r = ladder(name), pts = r.ranks.map((v, i) => `${sx(i)},${sy(v[0])}`).join(" ");
+    S("polyline", { class: "ln " + (hot ? "r" : "f"), points: pts }, svg);
+    r.ranks.forEach((v, i) => {
+      if (hot) { S("line", { class: "wh r", x1: sx(i), x2: sx(i), y1: sy(v[1]), y2: sy(v[2]) }, svg); T(svg, sx(i) + 8, sy(v[0]) - 8, f2(v[0]), { class: "s halo" }); }
+      tipOn(S("circle", { class: "d " + (hot ? "r" : "f"), cx: sx(i), cy: sy(v[0]), r: hot ? 5 : 4 }, svg), `${SHORT[name]}, ${names[i]}: ${ci(v)}`);
+    });
+  };
+  TABLES.forEach((n, i) => { if (i !== lad.pick) line(n, false); }); line(TABLES[lad.pick], true);
+  const name = TABLES[lad.pick], r = ladder(name), others = D.ladder.filter((o) => o.table === name && o.molecule !== r.molecule);
+  $("#lad-sub").textContent = `What knowing the ${r.molecule} is worth (${r.n} ${r.molecule}s)`;
+  rowsChart($("#lad-worth"), worth(r, r.molecule), { min: 0, max: 1 });
+  const read = LREAD[name] ? LREAD[name](r) : `Interactions matter: two traits add ${ci(r.rank_adds[1])} over levels. Boosting finds more than a low rank does here.`;
+  $("#lad-read").textContent = read + (others.length ? " As a level, the other components add: " + others.map((o) => `${o.molecule} ${f2(o.level_adds[0])} (${o.n})`).join(", ") + "." : "");
+}
+pills($("#lad-pick"), TABLES.map((n) => SHORT[n]), lad.pick, (i) => { lad.pick = i; drawLadder(); });
+figure(drawLadder);
+
+// ---- fig. 07: a new molecule with k reactions known
+const REV = D.reveal, rev = { pick: 7 };
+const RNAME = { [PHOS + "|ligand"]: "phosphine", [HACT + "|ligand"]: "hydrogenation ligand, activity", [HEE + "|ligand"]: "hydrogenation ligand, |ee|", "deoxyfluorination, yield|alcohol": "alcohol",
+  "deoxyfluorination, yield|sulfonyl fluoride": "sulfonyl fluoride", "direct arylation, yield|ligand": "ligand, direct arylation", "Buchwald-Hartwig, yield|additive": "additive", "Buchwald-Hartwig, yield|aryl halide": "aryl halide" };
+const rname = (r) => RNAME[r.table + "|" + r.molecule];
+const FOREST = "description (random forest)", HYBRID = "description + a level for the molecule", IDL = "identity, levels", ID1 = "identity, rank 1";
+function drawReveal() {
+  const r = REV[rev.pick], M = r.models, ks = Object.keys(M[IDL]).map(Number).sort((a, b) => a - b);
+  const [svg, W] = canvas($("#rev-chart"), 320), m = { l: 44, r: 20, t: 12, b: 40 };
+  const series = [[IDL, "b", ""], [ID1, "b", " dash"], [FOREST, "", ""], [HYBRID, "r", ""]];
+  const lowest = Math.min(0, ...series.flatMap(([n]) => ks.map((k) => M[n][k][0]))), ya = Math.floor(lowest * 4 - 0.4) / 4, yb = 1;
+  const sx = (i) => m.l + 20 + (i / (ks.length - 1)) * (W - m.l - m.r - 40), sy = (v) => m.t + (1 - (v - ya) / (yb - ya)) * (320 - m.t - m.b);
+  for (let v = Math.ceil(ya * 4) / 4; v <= yb + 1e-9; v += ya < -0.5 ? 0.5 : 0.25) { S("line", { class: Math.abs(v) < 1e-9 ? "zero" : "grid", x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v) }, svg); T(svg, m.l - 6, sy(v) + 4, f2(v), { class: "m", "text-anchor": "end" }); }
+  ks.forEach((k, i) => T(svg, sx(i), 320 - m.b + 17, String(k), { class: "m", "text-anchor": "middle" }));
+  T(svg, (m.l + W - m.r) / 2, 316, `reactions of the new ${r.molecule} already known (of ${r.each})`, { "text-anchor": "middle" });
+  const d0 = M[FOREST][0];
+  S("rect", { class: "iband", x: m.l, y: sy(Math.min(yb, d0[2])), width: W - m.l - m.r, height: sy(Math.max(ya, d0[1])) - sy(Math.min(yb, d0[2])) }, svg);
+  S("line", { class: "ln dash", x1: m.l, x2: W - m.r, y1: sy(d0[0]), y2: sy(d0[0]), style: "stroke-width:1.5" }, svg);
+  for (const [n, c, dash] of series) {
+    S("polyline", { class: `ln ${c}${dash}`, points: ks.map((k, i) => `${sx(i)},${sy(M[n][k][0])}`).join(" ") }, svg);
+    ks.forEach((k, i) => tipOn(S("circle", { class: "d " + c, cx: sx(i), cy: sy(M[n][k][0]), r: dash ? 3.5 : 4.5 }, svg), `${n}${dash ? " (one trait)" : ""}, ${k} known: ${ci(M[n][k])}`));
+  }
+  const name = rname(r);
+  $("#rev-big").textContent = `${f2(d0[0])} → ${f2(M[IDL][1][0])}`;
+  $("#rev-read").textContent = `Skill on a new ${name}'s other reactions: from its description alone (${ci(d0)}), then from one known reaction and no descriptor (${ci(M[IDL][1])}). `
+    + `Description plus a level from one known reaction: ${f2(M[HYBRID][1][0])}. The table has ${r.n} of them, ${r.each} reactions each.`;
+}
+pills($("#rev-pick"), REV.map(rname), rev.pick, (i) => { rev.pick = i; drawReveal(); });
+figure(drawReveal);
+
+// ---- fig. 08: which reaction to run first
+const FIRST = Object.keys(D.one_known), first = { pick: 0 };
+const FCAP = {
+  [PHOS]: "For a phosphine, a coupling from the middle of the scale says most about the other four. The easiest and the hardest say least.",
+  [HACT]: "For activity in hydrogenation no substrate stands out, and one known reaction adds little to the description.",
+  [HEE]: "For |ee|, one of SM1 to SM3 says a lot about the others. SM4 or SM5 adds nothing to the description.",
+};
+const parse = (s) => s.match(/-?\d+\.\d+/g).map(Number);
+function drawFirst() {
+  const name = FIRST[first.pick], yes = D.tables[name].family === "binomial";
+  rowsChart($("#first-chart"), D.one_known[name].map((r) => ({
+    label: `${r.known} · ${yes ? pct(r.mean) + " active" : "mean " + f2(r.mean)}`,
+    marks: [{ v: parse(r.identity), cls: "b", tip: `No descriptor, this reaction known: ${r.identity}` }, { v: parse(r.hybrid), cls: "r", tip: `Description plus a level from this reaction: ${r.hybrid}. Description alone on the same rows: ${r.forest}` }],
+  })), { min: 0, max: 0.6, label: 300 });
+  $("#first-cap").textContent = FCAP[name] + " Blue: no descriptor, that one reaction known. Red: the description plus a level fitted from it. Skill on the ligand's other reactions.";
+}
+pills($("#first-pick"), FIRST.map((n) => SHORT[n]), 0, (i) => { first.pick = i; drawFirst(); });
+figure(drawFirst);
+
+// ---- fig. 09: the plate
+(function plateScheme() {
+  const a = [[1, 0, 1, 0, 0], [0, 1, 0, 0, 1], [1, 0, 0, 1, 0], [0, 1, 1, 0, 0]], b = [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [1, 1, 1, 0, 0], [0, 0, 0, 0, 0]], sign = ["+", "−", "+", "−"];
+  const grid = (g, x0, rows, lev) => rows.forEach((row, r) => {
+    const y = 44 + r * 44;
+    T(g, x0, y + 17, `ligand ${r + 1}`, { class: "m" });
+    if (lev) { S("circle", { class: "box", cx: x0 + 78, cy: y + 12, r: 11 }, g); T(g, x0 + 78, y + 17, sign[r], { class: "h", "text-anchor": "middle" }); }
+    row.forEach((v, c) => S("rect", { class: v ? "t1" : "t0", x: x0 + (lev ? 100 : 70) + c * 26, y, width: 22, height: 22, rx: 3 }, g));
+  });
+  grid($("#pl-a"), 10, a, false); grid($("#pl-b"), 280, b, true);
+})();
+function drawPlate() {
+  const [svg, W] = canvas($("#pl-chart"), 250), m = { l: 44, r: 18, t: 10, b: 40 }, ns = [8, 12, 17], ya = 0.7;
+  const sx = (n) => m.l + 34 + ((n - 8) / 9) * (W - m.l - m.r - 60), sy = (v) => m.t + (1 - (v - ya) / (1 - ya)) * (250 - m.t - m.b);
+  for (const v of [0.7, 0.8, 0.9, 1]) { S("line", { class: "grid", x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v) }, svg); T(svg, m.l - 6, sy(v) + 4, pct(v), { class: "m", "text-anchor": "end" }); }
+  ns.forEach((n) => T(svg, sx(n), 250 - m.b + 17, String(n), { class: "m", "text-anchor": "middle" }));
+  T(svg, (m.l + W - m.r) / 2, 246, "candidates on the plate", { "text-anchor": "middle" });
+  ["", "r", "b"].forEach((c, s) => {
+    const v = ns.map((n) => power(s, RIGHT, n));
+    S("polyline", { class: "ln " + c, points: v.map((p, i) => `${sx(ns[i])},${sy(p["equation better"])}`).join(" ") }, svg);
+    v.forEach((p, i) => tipOn(S("circle", { class: "d " + c, cx: sx(ns[i]), cy: sy(p["equation better"]), r: 4.5 }, svg), `${ns[i]} candidates, ligand level sd ${f2(p.sd)}: the equation is shown better in ${(100 * p["equation better"]).toFixed(1)} % of plates; not told apart in ${(100 * p["not told apart"]).toFixed(1)} %.`));
+    T(svg, sx(8) - 9, sy(v[0]["equation better"]) + 4, pct(v[0]["equation better"]), { class: "s halo", "text-anchor": "end" });
+  });
+}
+figure(drawPlate);
+
+// ---- fig. 10: bits
+const BT = [PHOS, HACT], bits = { pick: 0 };
+function drawBits() {
+  const name = BT[bits.pick], rows = D.bits.filter((r) => r.table === name && !/ 0 of its/.test(r.known)), of = rows[0].of;
+  barsChart($("#bits-chart"), rows.map((r) => {
+    const rung = r.known.startsWith("new ");
+    return { label: rung ? r.known.replace(/^new \w+: /, "") : r.known.replace("its description and", "description +").replace("no description and", "no description,").replace(" of its reactions", " known"),
+      v: r.bits, track: r.of, cls: rung ? "" : r.known.startsWith("no") ? "b" : "r", tip: `${r.known}: skill ${f2(r.skill)}, ${f2(r.bits)} of ${f2(r.of)} bits per reaction` };
+  }), of, "");
+  $("#bits-cap").textContent = `Of the ${f2(of)} bits per reaction that the baseline leaves open for a new ligand. Black: the ledger's rungs, nothing of the ligand measured. Blue: no descriptor, one or two of its reactions known. Red: descriptors plus one or two known reactions.`;
+}
+pills($("#bits-pick"), BT.map((n) => SHORT[n]), 0, (i) => { bits.pick = i; drawBits(); });
+figure(drawBits);
+figure(() => barsChart($("#ent-chart"), BT.flatMap((n) => [
+  { label: `${SHORT[n].split(",")[0]}: five reactions, one by one`, v: D.entropy[n].one_by_one, cls: "f" },
+  { label: `${SHORT[n].split(",")[0]}: the row of five`, v: D.entropy[n].row },
+]), 5, " bits"));
+
+let timer = null, lastW = window.innerWidth;
+window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(timer); timer = setTimeout(() => DRAW.forEach((f) => f()), 120); });
+
+</script>

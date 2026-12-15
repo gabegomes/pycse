@@ -69,6 +69,31 @@ reports console errors, horizontal overflow, dead links and empty placeholders; 
 screenshots to `built/shots/`. `dump_text.js` writes every text the page can show, including what
 appears after each control is used, for proofreading.
 
+## Companion page: Reaction table factors
+
+A second, shorter page, mostly figures: what the tables hold before any descriptor is used (the
+identity model of `KAN_Table_Factors`), what a few measured reactions of a new molecule are worth
+against its description, the bench plate with a ligand's five outcomes dependent, and skill in
+bits.
+
+```bash
+RANK_RESUME=<folder> FIELD_RESUME=<folder> HYDRO_RESUME=<folder> \
+  python explainer/export/table_factors.py   # writes explainer/data/table_factors.json
+python explainer/build_factors.py            # writes explainer/built/table_factors.html
+node explainer/check_factors.js "$PWD/explainer/built/table_factors.html"
+```
+
+| File | What it is |
+|---|---|
+| `factors.html` | the page: styles, text, fixed diagrams; numbers in the text are placeholders |
+| `factors.js` | every drawn figure and every number in the text, read from the data |
+| `export/table_factors.py` | runs the code cells of `KAN_Table_Factors.ipynb` and writes the data |
+| `data/table_factors.json` | the data |
+| `build_factors.py`, `check_factors.js` | build and browser check |
+
+The export takes about two minutes with the three kept folders and about two and a half hours
+without `RANK_RESUME`. Every number on this page comes from the data file.
+
 ## Conventions
 
 - US English.

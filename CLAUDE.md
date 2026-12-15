@@ -319,6 +319,11 @@ running the code cells of `KAN_Field_Baselines` and `KAN_Hydrogenation_Ligands` 
 with `FIELD_RESUME` / `HYDRO_RESUME`, hours without). After a change to those notebooks, export,
 build, run `node explainer/check.js`, and commit the built page with its sources. The page and
 the notebooks are written in US English. Not linted or tested in CI.
+A companion page, "Reaction table factors" (mostly figures), shows what `KAN_Table_Factors` found:
+`explainer/export/table_factors.py` writes `data/table_factors.json` (two minutes with
+`RANK_RESUME`, `FIELD_RESUME` and `HYDRO_RESUME`), `python explainer/build_factors.py` writes
+`explainer/built/table_factors.html` from `factors.html` and `factors.js`, and
+`node explainer/check_factors.js` checks it in a browser.
 
 ### Utilities
 - `hashcache.py` - Disk caching for expensive computations
