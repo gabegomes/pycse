@@ -308,3 +308,40 @@ interval above zero (0.181 [0.029, 0.332]); for \|ee\| no rung is told apart fro
 mean.
 
 Part 2 has no outcome: the plate has not been run.
+
+## Note on part 2 (added 2026-12-15, before any plate was run; the predictions and rules above are unchanged)
+
+The simulation under "What one plate can tell" drew each of a ligand's five reactions on its
+own from the forecast. The reactions of one ligand are not independent: in the 2021 table,
+after the equation's forecast, the ligands still differ by a standard deviation of 1.39 on the
+log-odds (`KAN_Table_Factors.ipynb`, section 4; this was looked at after the predictions were
+written, so it is post hoc). The plates were simulated again with one level per ligand of that
+standard deviation, and of twice it, added to the log-odds of its five reactions. Each cell's
+chance of being active is kept at the forecast, so only the dependence changes. With no level
+the plates are those of the table above. Shares of 2000 simulated plates, scored by the same
+rules:
+
+| level sd | if | candidates run | equation better | rival better | not told apart | under a third active in 3 to 5 | half or more active in 1 |
+|---|---|---|---|---|---|---|---|
+| 1.39 | the equation is right | 17 | 1.000 | 0.000 | 0.001 | 1.000 | 0.971 |
+| 1.39 | the equation is right | 12 | 0.994 | 0.000 | 0.006 | 1.000 | 0.971 |
+| 1.39 | the equation is right | 8 | 0.882 | 0.000 | 0.118 | 1.000 | 0.954 |
+| 1.39 | there is no lower edge | 17 | 0.000 | 1.000 | 0.000 | 0.000 | 1.000 |
+| 1.39 | there is no lower edge | 12 | 0.000 | 1.000 | 0.001 | 0.000 | 1.000 |
+| 1.39 | there is no lower edge | 8 | 0.000 | 0.980 | 0.021 | 0.000 | 1.000 |
+| 2.77 | the equation is right | 17 | 0.996 | 0.000 | 0.004 | 1.000 | 0.973 |
+| 2.77 | the equation is right | 12 | 0.961 | 0.000 | 0.039 | 1.000 | 0.967 |
+| 2.77 | the equation is right | 8 | 0.796 | 0.000 | 0.203 | 1.000 | 0.948 |
+| 2.77 | there is no lower edge | 17 | 0.000 | 1.000 | 0.000 | 0.000 | 1.000 |
+| 2.77 | there is no lower edge | 12 | 0.000 | 0.996 | 0.004 | 0.000 | 1.000 |
+| 2.77 | there is no lower edge | 8 | 0.000 | 0.948 | 0.052 | 0.001 | 1.000 |
+
+(Shares are rounded to three places, so a row can sum to 1.001.)
+
+What this changes: the power stated for the smallest plate the rules allow. With 8 candidates
+H16 is decided in the equation's favor in 88 % of plates if the equation is right, not 97 %,
+and in 80 % if the dependence is twice what the 2021 table shows. With 12 candidates it is
+96 % or more in every case tried, and with all 17 it is 99.6 % or more. So 12 or more
+candidates are advised. What it does not change: H16 to H18, the definitions, the controls,
+the rule that at least 8 candidates are run, and how each hypothesis is scored. A plate of 8
+to 11 still counts; it is more likely to end as "undecided".

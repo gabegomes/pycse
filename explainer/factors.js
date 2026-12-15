@@ -322,7 +322,7 @@ figure(drawFirst);
 })();
 function drawPlate() {
   const [svg, W] = canvas($("#pl-chart"), 250), m = { l: 44, r: 18, t: 10, b: 40 }, ns = [8, 12, 17], ya = 0.7;
-  const sx = (n) => m.l + 34 + ((n - 8) / 9) * (W - m.l - m.r - 60), sy = (v) => m.t + (1 - (v - ya) / (1 - ya)) * (250 - m.t - m.b);
+  const sx = (n) => m.l + 62 + ((n - 8) / 9) * (W - m.l - m.r - 88), sy = (v) => m.t + (1 - (v - ya) / (1 - ya)) * (250 - m.t - m.b);
   for (const v of [0.7, 0.8, 0.9, 1]) { S("line", { class: "grid", x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v) }, svg); T(svg, m.l - 6, sy(v) + 4, pct(v), { class: "m", "text-anchor": "end" }); }
   ns.forEach((n) => T(svg, sx(n), 250 - m.b + 17, String(n), { class: "m", "text-anchor": "middle" }));
   T(svg, (m.l + W - m.r) / 2, 246, "candidates on the plate", { "text-anchor": "middle" });

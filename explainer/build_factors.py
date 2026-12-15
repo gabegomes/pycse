@@ -3,7 +3,8 @@
 Sources: factors.html (markup, styles, text), factors.js (figures) and data/table_factors.json
 (numbers, written by export/table_factors.py from KAN_Table_Factors.ipynb). Every number in the
 text is filled in from the data by factors.js; a name it cannot find stops the page with an error,
-which check_factors.js reports.
+which check_factors.js reports. The same figures are sections 12, 14 and 15 of the main page
+(build.py takes them from factors.html through factors_parts.py).
 
 usage: python build_factors.py
 """
@@ -11,9 +12,14 @@ usage: python build_factors.py
 import json
 import pathlib
 import re
+import sys
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE))
+import factors_parts  # noqa: E402
+
 html = (HERE / "factors.html").read_text()
+html = factors_parts.numbered(html, {n: f"{i:02d}" for i, n in enumerate(factors_parts.NAMES, 1)})
 js = (HERE / "factors.js").read_text()
 data = json.loads((HERE / "data" / "table_factors.json").read_text())
 packed = json.dumps(data, separators=(",", ":"), ensure_ascii=False)

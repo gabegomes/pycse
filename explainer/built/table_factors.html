@@ -73,6 +73,7 @@ h1 { font: 800 clamp(34px, 5.6vw, 60px)/1.05 var(--sans); letter-spacing: -.035e
 .fh .run { margin-left: auto; font: 400 12px var(--mono); color: var(--muted); background: var(--tile); padding: 3px 9px; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 figcaption, .cap { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 12px; max-width: 78ch; }
 figure { margin-inline: 0; }
+/*tf*/
 .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
 .ctl .lab { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
 .pill { font: 500 13px/1.2 var(--sans); padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--tile2); background: transparent; color: var(--ink2); cursor: pointer; transition: background-color .15s, color .15s; }
@@ -107,8 +108,9 @@ figure { margin-inline: 0; }
 .chart .hl { fill: none; stroke: var(--red); stroke-width: 1.5; pointer-events: none; }
 .chart .hit { fill: transparent; }
 .chart .track { fill: var(--tile); } .chart .bar { fill: var(--ink); } .chart .bar.r { fill: var(--red); } .chart .bar.b { fill: var(--blue); } .chart .bar.f { fill: var(--faint); }
+/*/tf*/
 #tip { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--panel); font: 400 13px/1.4 var(--sans); padding: 7px 10px; border-radius: 8px; max-width: 280px; }
-
+/*tf*/
 /* schemes */
 .scheme { overflow-x: auto; } .scheme svg { display: block; min-width: 660px; width: 100%; height: auto; color: var(--ink); }
 .scheme text { font-family: var(--sans); font-size: 12.5px; fill: var(--ink2); } .scheme text.m { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
@@ -124,6 +126,7 @@ figure { margin-inline: 0; }
 .hcard .k0 { fill: var(--tile2); } .hcard .k1 { fill: none; stroke: var(--red); stroke-width: 1.5; } .hcard .k2 { fill: var(--blue); }
 .hcard text { font: 400 10.5px var(--mono); fill: var(--muted); }
 .new { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--panel); background: var(--teal); padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+/*/tf*/
 
 table.t { border-collapse: collapse; width: 100%; font-size: 15px; } .tw { overflow-x: auto; margin-top: 16px; }
 table.t th { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); }
@@ -165,7 +168,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <h2>the model</h2>
   <p class="claim">Give every molecule a level and a few hidden numbers. Use no chemistry at all.</p>
 </section>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-scheme">
   <div class="fh"><span class="fn">Fig. 01</span><span class="ft">A table written as the sum of simple parts</span></div>
   <div class="scheme">
     <svg viewBox="0 0 760 244" role="img" aria-label="A reaction table equals a mean, plus a level for each ligand, plus a level for each reaction, plus the product of a ligand trait and a reaction loading.">
@@ -193,7 +196,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <figcaption>A <b>level</b> is what a molecule adds whatever its partners are. A <b>trait</b> lets it do well with some partners and badly with others; the <b>rank</b> is how many traits each molecule gets. Everything is fitted from the outcomes alone, so the model has nothing to say about a molecule with no row in the table. It is not a rung of the ledger.</figcaption>
 </figure>
 
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-hide">
   <div class="fh"><span class="fn">Fig. 02</span><span class="ft">Three ways to hide part of a table, three different questions</span></div>
   <div class="hide3" id="hide3"></div>
   <div class="legend"><span class="key"><i class="sw t"></i>used for fitting</span><span class="key"><i class="sw o"></i>hidden, then scored</span><span class="key"><i class="sw b"></i>put back: a reaction of the new molecule that was run</span></div>
@@ -205,7 +208,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <p class="claim">In its table, a phosphine is one number.</p>
   <div class="txt"><p>Levels alone reach a skill of <span class="n" data-n="phosLevels"></span> on hidden cells. Adding traits adds <span class="n" data-n="phosRank"></span>. Sort the table by the fitted level and the reason is visible.</p></div>
 </section>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-phos">
   <div class="fh"><span class="fn">Fig. 03</span><span class="ft">The 90 phosphines in five couplings, tile by tile</span><span class="run">real table · 450 reactions</span></div>
   <div class="ctl"><span class="lab">Ligands in order of</span><span id="phos-order"></span></div>
   <div class="chart" id="phos-grid"></div>
@@ -226,7 +229,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <p class="claim">A hydrogenation ligand's selectivity is two unrelated properties.</p>
   <div class="txt"><p>For |ee|, one trait adds <span class="n" data-n="eeRank1"></span> over levels. Sorted by the measured |ee| on SM1 to SM3, the first three rows fade together and the last two do not follow.</p></div>
 </section>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-ee">
   <div class="fh"><span class="fn">Fig. 04</span><span class="ft">186 chiral ligands, five substrates: |ee| tile by tile</span><span class="run">real table · 740 pairs</span></div>
   <div class="ctl"><span class="lab">Ligands in order of their measured mean |ee| on</span><span id="ee-order"></span></div>
   <div class="chart" id="ee-grid"></div>
@@ -237,7 +240,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
       <p class="cap"><code>unit_ceiling</code> cannot say "good for one family of substrates and not for the other" from the three or four pairs a ligand has in training. One trait can, and finds about three times as much.</p></div>
   </div>
 </figure>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-fam">
   <div class="fh"><span class="fn">Fig. 05</span><span class="ft">Does one equation per family rescue the descriptors? No.</span><span class="run">post hoc</span></div>
   <div class="two eq">
     <div><p class="sub">Within SM1 to SM3 (<span data-n="famApairs"></span> pairs)</p><div class="chart" id="fam-a"></div></div>
@@ -251,7 +254,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <h2 class="c2">all six tables</h2>
   <p class="claim">Yes/no tables are scales. Yield tables need interactions.</p>
 </section>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-ladder">
   <div class="fh"><span class="fn">Fig. 06</span><span class="ft">Skill on hidden cells from identities alone, as traits are added</span></div>
   <div class="ctl"><span class="lab">Table</span><span id="lad-pick"></span></div>
   <div class="two">
@@ -267,7 +270,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <p class="claim">Where a description fails, the molecule's first measured reaction replaces it.</p>
   <div class="txt"><p>The ledger hides a whole molecule and asks its descriptors to do everything. Here k of its reactions are put back and the rest are scored, so a description can be priced in experiments.</p></div>
 </section>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-reveal">
   <div class="fh"><span class="fn">Fig. 07</span><span class="ft">A new molecule: skill on its other reactions as its own reactions become known</span></div>
   <div class="ctl"><span class="lab">New molecule</span><span id="rev-pick"></span></div>
   <div class="chart" id="rev-chart"></div>
@@ -275,7 +278,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <div class="read"><span class="big" id="rev-big"></span><span class="lbl" id="rev-read"></span></div>
   <figcaption>The known reactions are drawn at random. The models were not compared as pairs on the same rows, so where intervals overlap none is called better. A forest refitted with one to three yes/no outcomes gets worse: it repeats them with certainty.</figcaption>
 </figure>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-first">
   <div class="fh"><span class="fn">Fig. 08</span><span class="ft">Which reaction to run first</span></div>
   <div class="ctl"><span class="lab">Table</span><span id="first-pick"></span></div>
   <div class="chart" id="first-chart"></div>
@@ -288,7 +291,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <p class="claim">A ligand's five outcomes move together, so a small plate decides less than we said.</p>
   <div class="txt"><p>After the equation's forecast, the 90 phosphines still differ by a standard deviation of <span class="n" data-n="sdEq"></span> on the log-odds. The earlier simulation drew each ligand's five reactions independently.</p></div>
 </section>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-plate">
   <div class="fh"><span class="fn">Fig. 09</span><span class="ft">The plate of small phosphines, simulated with and without that dependence</span><span class="run">post hoc · <span data-n="nSim"></span> plates each</span></div>
   <div class="two">
     <div class="scheme">
@@ -303,7 +306,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
     <div><p class="sub">Share of plates in which the equation is shown to be better, if it is right</p><div class="chart" id="pl-chart"></div>
       <div class="legend"><span class="key"><i class="sw i"></i>independent, as first simulated</span><span class="key"><i class="sw r"></i>dependence as measured</span><span class="key"><i class="sw b"></i>twice that</span></div></div>
   </div>
-  <figcaption>With the measured dependence, <span data-n="pl17"></span> of plates with 17 candidates and <span data-n="pl12"></span> with 12 still tell the two forecasts apart. With 8, the fewest the registered rules allow, it is <span data-n="pl8"></span>, not <span data-n="pl8ind"></span>. Nothing in <code>PROSPECTIVE_TEST_2.md</code> has been changed.</figcaption>
+  <figcaption>With the measured dependence, <span data-n="pl17"></span> of plates with 17 candidates and <span data-n="pl12"></span> with 12 still tell the two forecasts apart. With 8, the fewest the registered rules allow, it is <span data-n="pl8"></span>, not <span data-n="pl8ind"></span>. The registered predictions are unchanged; a note dated December 15 in <code>PROSPECTIVE_TEST_2.md</code> records this, and advises 12 or more candidates.</figcaption>
 </figure>
 
 <section class="sec l-body" id="bits">
@@ -311,7 +314,7 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <h2 class="c3">bits</h2>
   <p class="claim">Skill in bits is the same ledger in another unit.</p>
 </section>
-<figure class="fig l-page">
+<figure class="fig l-page tf" id="tf-bits">
   <div class="fh"><span class="fn">Fig. 10</span><span class="ft">How many bits about one reaction of a new ligand each source supplies</span></div>
   <div class="ctl"><span class="lab">Table</span><span id="bits-pick"></span></div>
   <div class="two">
@@ -327,15 +330,11 @@ table.t td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); vert
   <div class="tw"><table class="t">
     <tr><th>Piece</th><th>It can</th><th>It cannot</th></tr>
     <tr><td>Identity model</td><td>Say what kind of thing a molecule is in its table (one number, two, more) and how much its identity holds.</td><td>Forecast a molecule that has no measured reaction. It is not a rung of the ledger.</td></tr>
-    <tr><td>k known reactions</td><td>Price a description in experiments, and say which reaction to run first.</td><td>Choose the reactions by design: here they are drawn at random. No pairwise comparison of the models was made.</td></tr>
+    <tr><td>k known reactions</td><td>Price a description in experiments, and say which reaction to run first.</td><td>Choose the reactions by design: here they are drawn at random. The notebook did not compare the models as pairs on the same rows; <code>known_rows</code> does.</td></tr>
     <tr><td>Dependent plate</td><td>Give the plate's power under the dependence the table shows.</td><td>Change the registered predictions. It is post hoc, like fig. 05.</td></tr>
     <tr><td>Bits</td><td>Put skill and a table's redundancy in one unit.</td><td>Change any ranking.</td></tr>
   </table></div>
-  <div class="txt"><p>Open, and yours to decide:</p>
-  <ul>
-    <li>Add a low-rank kind to <code>unit_ceiling</code>, and a "k known reactions" tool, to <code>transferledger</code>.</li>
-    <li>Correct the main page's sentence on a plate of 8 candidates, and append a dated note to <code>PROSPECTIVE_TEST_2.md</code>.</li>
-  </ul></div>
+  <div class="txt"><p>Since this page was first written, both tools went into <code>transferledger</code> 0.4.0: <code>unit_ceiling(..., partners=...)</code> scores the low-rank kind and reports how many numbers a molecule is, and <code>known_rows</code> prices a description in measured reactions, with intervals on every comparison. The sentence on a plate of 8 candidates was corrected on the main page.</p></div>
   <p class="foot">Numbers: <code>KAN_Table_Factors.ipynb</code>, exported by <code>explainer/export/table_factors.py</code> (transferledger <span data-n="version"></span>). Skill is the share of the baseline's loss removed on held-out rows; intervals are 95 %, from a delete-one-molecule jackknife. Tables: Newman-Stonebraker et al. 2021 (phosphines), Kalikadien et al. 2024 (hydrogenation), and the three yield tables of the main page.</p>
 </section>
 
@@ -665,7 +664,7 @@ figure(drawFirst);
 })();
 function drawPlate() {
   const [svg, W] = canvas($("#pl-chart"), 250), m = { l: 44, r: 18, t: 10, b: 40 }, ns = [8, 12, 17], ya = 0.7;
-  const sx = (n) => m.l + 34 + ((n - 8) / 9) * (W - m.l - m.r - 60), sy = (v) => m.t + (1 - (v - ya) / (1 - ya)) * (250 - m.t - m.b);
+  const sx = (n) => m.l + 62 + ((n - 8) / 9) * (W - m.l - m.r - 88), sy = (v) => m.t + (1 - (v - ya) / (1 - ya)) * (250 - m.t - m.b);
   for (const v of [0.7, 0.8, 0.9, 1]) { S("line", { class: "grid", x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v) }, svg); T(svg, m.l - 6, sy(v) + 4, pct(v), { class: "m", "text-anchor": "end" }); }
   ns.forEach((n) => T(svg, sx(n), 250 - m.b + 17, String(n), { class: "m", "text-anchor": "middle" }));
   T(svg, (m.l + W - m.r) / 2, 246, "candidates on the plate", { "text-anchor": "middle" });

@@ -205,6 +205,22 @@ versions, so keep the lower bounds in its `pyproject.toml` true.
   unit's description reaches. `state()` is "units differ" or "nothing to explain"; the second
   means no description of the unit can be tested on the table (the Ni C-N couplings of the
   outside test: +0.001). Run it before reading a "does not transfer"
+  `partners="auto"` (or labels, shifts, column names; 0.4.0) adds a third reading, "low rank":
+  an `IdentityModel` (`identity.py`: a level and a hidden vector per unit and per partner, no
+  descriptor; gaussian, binomial, poisson) fitted to the labels alone. `Ceiling.rank()` is the
+  number of traits a unit needs beyond a level: 0 for the phosphines, 1 for a ligand's |ee|
+  (+0.359 where the two other readings give +0.125 and +0.112). A higher rank is taken only
+  when its held-out gain exceeds two standard errors; a plain minimum chose rank 1 or 2 on
+  tables that are levels only, so do not relax it. `transfer_ledger(ceiling="low rank")` passes
+  the other `NewGroups` shifts as partners. Without partners nothing of 0.3.0 changes. The
+  identity model cannot score an unmeasured unit and is not a rung of the ledger
+- `known_rows(X, y, NewGroups(...), k=(1, 2))` (`known.py`, 0.4.0) - whole units held out, k
+  rows of each put back, the rest scored: the description alone (a forest), the identity model
+  alone, and the description plus a level fitted from the known rows. `compare((model, k),
+  (model, k))` uses the ledger's interval on the same rows; `worth()` is the fewest known rows
+  at which identity alone reaches the description's point skill (a break-even of point
+  values: say "better" only from `compare`). On the aryl halides one measured reaction (0.594)
+  replaces a description that does not transfer (0.159 [-0.243, 0.560])
 - The iterated fit (binomial, poisson) in `curves.py` and `model.fit_weights` shortens a step
   that would raise the penalized deviance. Full steps alternated between two bad fits on
   nearly separated yes/no targets (found on the outside test); do not remove the step control.
@@ -234,7 +250,8 @@ versions, so keep the lower bounds in its `pyproject.toml` true.
   a yes/no target it let a V stand in for a window (the curve's noise says nothing about
   whether a shape predicts); held-out rows decide instead
 - `cli.py`: `transferledger run|preflight|fit|ledger|plan|predict|truth` on CSV/TSV/Parquet
-  files. `transferledger run table.csv --target yield --group ligand` does the whole analysis
+  files. `plan --partner COL` (or `auto`) gives the low-rank ceiling and `plan --known 1 2`
+  runs `known_rows`. `transferledger run table.csv --target yield --group ligand` does the whole analysis
   of a new table (pre-check, ledger with rule, ceiling and the field's baselines, then
   `report.html`, `ledger.json`, `equation.json` and `equation.py` in `--out`)
 - `truth.py`: eight known-answer problems; `scorecard(seeds)` gives the share of runs in which
@@ -290,7 +307,9 @@ to new ligands (equation 0.142 [0.086, 0.198], random forest 0.247), not to new 
 for the equation; H12 to H14 held, H15 failed (the |ee| equation's skill comes from the
 substrates). `PROSPECTIVE_TEST_2.md` (same folder) holds H12 to H15, written before that table
 was fitted (outcome appended), and H16 to H18 for a bench plate of small phosphines that has
-not been run; do not edit its predictions, append outcomes.
+not been run; do not edit its predictions, append outcomes. A note dated 2026-12-15 at its end
+records that a ligand's five outcomes are dependent and advises 12 or more candidates; the
+predictions and the "at least 8" rule above it are unchanged.
 `KAN_Table_Factors` tries two outside ideas on the six tables of the two notebooks above (it
 runs their code cells, so both and `KAN_Transfer_Ledger.ipynb` must be beside it; about two and
 a half hours on four cores with `FIELD_RESUME` and `HYDRO_RESUME`; `RANK_RESUME=<folder>`,
@@ -305,15 +324,18 @@ and a description that transfers is worth two or more reactions. Its sections 3 
 hoc: an |ee| ledger per family of substrates does not rescue the equation, and with a ligand's
 five outcomes dependent (sd 1.39 on the log-odds after the equation) a plate of 8 candidates
 tells the two forecasts apart in 88 % of simulated plates, not 97 %; 12 or more keep 96 %.
-Skill in bits per reaction is a change of units only.
+Skill in bits per reaction is a change of units only. The identity model and the k-reactions
+test are in transferledger since 0.4.0 (`unit_ceiling(partners=...)`, `known_rows`); the
+notebook keeps its own definitions and was not rerun, and the package's numbers agree with it
+within the intervals (other seeds).
 All of them download their data at run time and are not executed in CI.
 `phosphine_plate.csv` (same folder) is the bench list for H16 to H18: the 17 candidates and 4
 controls with both forecasts, written by `explainer/export/plate_csv.py`.
 
 ### Explainer page (`explainer/`)
 The page "Reading KANs as a Chemist" (see `explainer/README.md`). `python explainer/build.py`
-writes `explainer/built/kan_explainer.html` from `article.html`, three script files, `prose.py`
-and three data files; the build stops when a sentence of `prose.py` no longer agrees with the
+writes `explainer/built/kan_explainer.html` from `article.html`, three script files, `prose.py`,
+four data files and the figures of `factors.html` and `factors.js` (below); the build stops when a sentence of `prose.py` no longer agrees with the
 data. `explainer/export/field_baselines.py` and `hydrogenation.py` write two of the data files by
 running the code cells of `KAN_Field_Baselines` and `KAN_Hydrogenation_Ligands` (a minute each
 with `FIELD_RESUME` / `HYDRO_RESUME`, hours without). After a change to those notebooks, export,
@@ -323,7 +345,12 @@ A companion page, "Reaction table factors" (mostly figures), shows what `KAN_Tab
 `explainer/export/table_factors.py` writes `data/table_factors.json` (two minutes with
 `RANK_RESUME`, `FIELD_RESUME` and `HYDRO_RESUME`), `python explainer/build_factors.py` writes
 `explainer/built/table_factors.html` from `factors.html` and `factors.js`, and
-`node explainer/check_factors.js` checks it in a browser.
+`node explainer/check_factors.js` checks it in a browser. Its ten figures are also fig. 16b and
+figs. 18 to 26 of the main page (sections 12, 14 and 15): `factors_parts.py` takes each
+`<figure id="tf-NAME">` and the styles between `/*tf*/` markers out of `factors.html`, and
+`build.py` puts them at `<!--tf:NAME-->` in `article.html` with the main page's figure
+numbers (`TF_NUMBERS`). Change such a figure in `factors.html` or `factors.js`, then build
+both pages; `node explainer/check.js <page> wide,phone tf` checks the shared figures.
 
 ### Utilities
 - `hashcache.py` - Disk caching for expensive computations

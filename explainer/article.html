@@ -328,12 +328,15 @@ details.ref { border-top: 1px solid var(--rule); padding: 12px 0; font-size: 15.
 details.ref summary { cursor: pointer; font: 500 15px var(--mono); color: var(--ink); }
 details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color: var(--ink); margin-top: 10px; } details.ref dd { margin: 2px 0 0; } details.ref ul { padding-left: 18px; } details.ref li { margin: 6px 0; }
 .foot { font: 400 12.5px var(--mono); color: var(--faint); margin-top: 40px; }
+/* the figures of sections 12, 14 and 15 come from factors.html with their styles (factors_parts.py) */
+.n { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; white-space: nowrap; }
+/*__TF_CSS__*/
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
 <div class="l-page">
 <div class="bar"><a class="wm" href="#top">gpggrp@cmu</a>
-  <nav aria-label="Sections"><a href="#s1">01<span>the problem</span></a><a href="#s2">02<span>the models</span></a><a href="#s3">03<span>a curve, taken apart</span></a><a href="#s4">04<span>the tool</span></a><a href="#s5">05<span>a model, taken apart</span></a><a href="#s6">06<span>an equation, taken apart</span></a><a href="#s7">07<span>the ledger</span></a><a href="#s8">08<span>one rule that held</span></a><a href="#s9">09<span>sample size</span></a><a href="#s10">10<span>predictions</span></a><a href="#s11">11<span>the field's models</span></a><a href="#s12">12<span>the lower edge</span></a><a href="#s13" id="nav13">13<span>a second table</span></a><a href="#s14">14<span>what exists</span></a></nav></div>
+  <nav aria-label="Sections"><a href="#s1">01<span>the problem</span></a><a href="#s2">02<span>the models</span></a><a href="#s3">03<span>a curve, taken apart</span></a><a href="#s4">04<span>the tool</span></a><a href="#s5">05<span>a model, taken apart</span></a><a href="#s6">06<span>an equation, taken apart</span></a><a href="#s7">07<span>the ledger</span></a><a href="#s8">08<span>one rule that held</span></a><a href="#s9">09<span>sample size</span></a><a href="#s10">10<span>predictions</span></a><a href="#s11">11<span>the field's models</span></a><a href="#s12">12<span>the lower edge</span></a><a href="#s13" id="nav13">13<span>a second table</span></a><a href="#s14">14<span>the table itself</span></a><a href="#s15">15<span>describe or run</span></a><a href="#s16">16<span>what exists</span></a></nav></div>
 
 <header class="hero" id="top">
   <svg id="amb" aria-hidden="true"></svg>
@@ -594,6 +597,7 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <figcaption id="fq-cap"></figcaption>
 </figure>
 <div class="txt l-body" id="s12-after"></div>
+<!--tf:plate-->
 
 <section class="sec l-body" id="s13"><span class="no">13</span><h2>a second table</h2>
   <p class="claim" id="s13-claim"></p>
@@ -611,12 +615,37 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 <div class="txt l-body" id="s13-after"></div>
 
-<section class="sec l-body" id="s14"><span class="no">14</span><h2 class="c2">what exists</h2>
-  <p class="claim">One package, thirteen notebooks, eleven published tables.</p>
+<section class="sec l-body" id="s14"><span class="no">14</span><h2 class="c2">the table itself</h2>
+  <p class="claim">Before any descriptor is used, a table already says what kind of thing a molecule is.</p>
+  <div class="txt"><p>Every section so far asks what a description of a molecule carries to a molecule the model has not seen. This one uses no description at all. Each molecule gets a level and a few hidden numbers, fitted from the outcomes alone, and scattered cells of the table are hidden and scored. It is matrix factorization, the method of recommender systems, on a reaction table.</p></div>
+</section>
+<!--tf:scheme-->
+<!--tf:hide-->
+<div class="txt l-body"><p class="claim">In its table, a phosphine is one number.</p>
+  <p>Levels alone reach a skill of <span class="n" data-n="phosLevels"></span> on hidden cells. Hidden numbers on top add <span class="n" data-n="phosRank"></span>. Sort the table by the fitted level and the reason is visible.</p></div>
+<!--tf:phos-->
+<div class="txt l-body"><p class="claim">A hydrogenation ligand's selectivity is two unrelated properties.</p>
+  <p>For |ee|, one hidden number adds <span class="n" data-n="eeRank1"></span> over levels. Sorted by the measured |ee| on SM1 to SM3, the first three rows fade together and the last two do not follow. This is why the |ee| equation of section 13 found nothing in the ligand: no single curve of a descriptor can be good for one family of substrates and silent for the other.</p></div>
+<!--tf:ee-->
+<!--tf:fam-->
+<div class="txt l-body"><p class="claim">Yes/no tables are scales. Yield tables need interactions.</p></div>
+<!--tf:ladder-->
+
+<section class="sec l-body" id="s15"><span class="no">15</span><h2 class="c3">describe it, or run it</h2>
+  <p class="claim">Where a description fails, the molecule's first measured reaction replaces it.</p>
+  <div class="txt"><p>The strict test hides a whole molecule and asks its descriptors to do everything. Here k of its reactions are put back and the rest are scored, so a description can be priced in experiments. Both tests are in the package from version 0.4.0: <code>known_rows</code>, and <code>unit_ceiling</code> with <code>partners</code>.</p></div>
+</section>
+<!--tf:reveal-->
+<!--tf:first-->
+<div class="txt l-body"><p>The same account can be kept in bits. Nothing changes rank; the one new number is how much of a ligand's row of five outcomes is redundant, which is what fig. 16b puts into the plate.</p></div>
+<!--tf:bits-->
+
+<section class="sec l-body" id="s16"><span class="no">16</span><h2>what exists</h2>
+  <p class="claim">One package, fourteen notebooks, eleven published tables.</p>
   <div class="txt"><p>All of it, the sources of this page included, is on one branch of the group's repository. It is not merged, has no pull request, and is not on PyPI.</p></div>
 </section>
 <figure class="fig l-page" id="f-map">
-  <div class="fh"><span class="fn">fig. 18</span><span class="ft">Every table, and what was done with it</span><code class="run">src/pycse/examples/KAN_*.ipynb</code></div>
+  <div class="fh"><span class="fn">fig. 27</span><span class="ft">Every table, and what was done with it</span><code class="run">src/pycse/examples/KAN_*.ipynb</code></div>
   <div class="mapwrap"><table class="map"><thead><tr><th>table</th><th><span class="lg">read with a KAN</span><span class="sh">KAN</span><small>Dec 2025 to Oct 2026</small></th><th><span class="lg">strict test</span><span class="sh">test</span><small>Oct 28 to Nov 14</small></th><th><span class="lg">field's models</span><span class="sh">field</span><small>Dec 5</small></th><th><span class="lg">sample size</span><span class="sh">size</span><small>Nov 21</small></th><th><span class="lg">predictions</span><span class="sh">predicted</span><small>Nov 21 to Dec 5</small></th></tr></thead><tbody id="fmap-body"></tbody></table></div>
   <div class="legend"><span class="key"><i class="sw i"></i>holds, or recovered</span><span class="key"><i class="sw o"></i>fails, or does not transfer</span><span class="key"><i class="sw" style="background:none;box-shadow:inset 0 0 0 1.5px var(--faint)"></i>measured or registered, no verdict yet</span></div>
   <figcaption>Hover or tap a tile for the notebook and its result.</figcaption>
@@ -626,11 +655,12 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
       <li id="cannot-forest"></li>
       <li>Vouch for a rule under changed bench conditions. The 2024 runs broke the equation and spared the window.</li>
       <li>Decide anything about a component with three to five molecules.</li>
-      <li>Find a cause that no descriptor in the table encodes.</li></ul></div>
+      <li>Find a cause that no descriptor in the table encodes.</li>
+      <li>Forecast a molecule from its identity. The model of section 14 needs at least one measured reaction of it.</li></ul></div>
     <div><h3>next</h3><ul>
-      <li>Run the plate of fig. 16: the small phosphines, four controls, five couplings. The predictions are written.</li>
+      <li>Run the plate of fig. 16 with 12 or more of the small phosphines, four controls, five couplings. The predictions are written.</li>
       <li>Run it on a table from the group, a few dozen distinct molecules of the component in question: <code>transferledger run table.csv --target yield --group ligand</code>.</li>
-      <li>Merge the branch. Version 0.3.0 of the package builds as a wheel and passes its tests in a clean environment.</li>
+      <li>Merge the branch. Version 0.4.0 of the package builds as a wheel and passes its tests in a clean environment.</li>
       <li>Write it up.</li></ul></div>
   </div>
 </figure>

@@ -235,6 +235,21 @@ def write(D, strict=True):
         pw[("there is no lower edge", 8)]["rival better"],
     )
     ck(n_c == 17 and n_aryl == 9, "17 candidates, 9 with an aryl group")
+    # the same plates with a ligand's five outcomes dependent (KAN_Table_Factors, section 4)
+    F = D["factors"]["plate"]
+    sd = F["left_over_sd"]["equation"]
+    dep = {(p["if"], p["candidates"]): p for p in F["power"] if abs(p["sd"] - sd) < 0.01}
+    ind = {(p["if"], p["candidates"]): p for p in F["power"] if p["sd"] == 0}
+
+    def told(table, n):
+        return min(
+            table[("the equation is right", n)]["equation better"],
+            table[("there is no lower edge", n)]["rival better"],
+        )
+
+    ck(abs(told(ind, 8) - worst8) < 0.002, "the independent plates are those of KAN_Field_Baselines")
+    dep8, dep12 = told(dep, 8), min(told(dep, 12), told(dep, n_c))
+    ck(dep8 < worst8 - 0.05 and dep12 > 0.95, "dependence weakens a plate of 8, not one of 12")
     out["s12-after"] = (
         f"<p>The first block of fig. 16 shows what the edge rests on. Seven ligands of 2021 lie below {lo_eq} %. Three of them differ from an ordinary phosphine in more than size "
         f"(a cage, a triol and an allyl phosphine) and are inactive in every coupling. So are the four unusual ligands just above the edge. The other four are tri-n-alkylphosphines. "
@@ -242,8 +257,10 @@ def write(D, strict=True):
         f"{WORD[near].capitalize()} of those twelve fall short of the line by 3 yield points or less, so part of the edge depends on where active is drawn.</p>"
         f"<p>So the lower edge is a statement about the harder couplings, and it comes from four ligands of one family. {WORD[n_c].capitalize()} plain phosphines under {lo_eq} % are in the kraken library and in none of the tables used here, "
         f"{WORD[n_aryl]} of them with an aryl group on phosphorus. For their {3 * n_c} pairs in the harder couplings the equation expects {round(B['expect']['eq'][1])} active, and the same equation without a lower edge {round(B['expect']['rival'][1])}. "
-        f"In {B['n_sim']} simulated plates the {n_c} candidates told the two forecasts apart every time, and 8 candidates did in {100 * worst8:.1f} % of them at worst. "
-        f"The three predictions are registered as H16 to H18. The plate is the group's to run.</p>"
+        f"In {B['n_sim']} simulated plates that draw each reaction on its own, the {n_c} candidates told the two forecasts apart every time, and 8 candidates did in {100 * worst8:.1f} % of them at worst. "
+        f"That was too high for 8. A ligand's five outcomes move together: after the equation's forecast the 90 ligands still differ by a standard deviation of {num(sd)} on the log-odds. "
+        f"Simulated with that dependence (fig. 16b), 8 candidates tell the forecasts apart in {100 * dep8:.1f} % of plates at worst, and 12 or more in {100 * dep12:.1f} % or above. "
+        f"The three predictions are registered as H16 to H18 and are unchanged; a note dated December 15 records the lower figure. The plate is the group's to run.</p>"
     )
     out["fq-cap"] = (
         "Plain means three P-C bonds, only carbon, hydrogen and phosphorus, no C=C outside an aromatic ring, no ring of fewer than five atoms, and phosphorus in at most one ring. "
@@ -282,7 +299,7 @@ def write(D, strict=True):
         f"<span><b>{n}</b>{what}</span>"
         for n, what in (
             (11, "published tables"),
-            (13, "notebooks"),
+            (14, "notebooks"),
             (len(names) + 1, "kinds of model, one test"),
             (18, "predictions written first: " + scored),
         )
