@@ -96,59 +96,6 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
   redraws.push(draw); draw();
 })();
 
-// ================= fig 01: one reaction table
-(function () {
-  const P = DATA.phos, host = $("#ft-grid"), W = P.window, rows = [...P.reactions].sort((a, b) => b.active - a.active);
-  const n = rows[0].pts.length, lig = DATA.ledger.ligand.shifts[0].models.curves, btns = $$("#f-table .ctl .pill");
-  let mode = "all", first = true;
-  const r = rng(11), cellT = new Set(), colT = new Set();
-  while (cellT.size < 90) cellT.add(Math.floor(r() * n * rows.length));
-  while (colT.size < 18) colT.add(Math.floor(r() * n));
-  const vs = rows[0].pts.map((p) => p[0]);
-  function draw() {
-    host.textContent = "";
-    const w = host.clientWidth, wide = w > 720, gut = wide ? 200 : 0, top = 30, cw = (w - gut) / n, ch = wide ? 24 : 18, gap = cw > 6 ? 1.6 : 0.7;
-    const h = top + rows.length * ch + 42;
-    const s = S("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "The phosphine table as a grid of 450 tiles, one per reaction, shaded by yield" }, host);
-    let k = 0;
-    const i0 = vs.findIndex((x) => x >= W[0]), i1 = vs.length - 1 - [...vs].reverse().findIndex((x) => x <= W[1]);
-    const bx0 = gut + i0 * cw, bx1 = gut + (i1 + 1) * cw - gap;
-    S("path", { class: "br", d: `M${bx0},${top - 5} v-7 H${bx1} v7` }, s);
-    S("text", { class: "s", x: (bx0 + bx1) / 2, y: top - 17, "text-anchor": "middle" }, s).textContent = wide ? "buried volume 25.1 to 31.4 %" : "25.1 to 31.4 %";
-    rows.forEach((R, ri) => {
-      if (wide) S("text", { class: "m", x: gut - 10, y: top + ri * ch + ch / 2 + 4, "text-anchor": "end" }, s).textContent = R.chip;
-      R.pts.forEach((p, c) => {
-        const x = gut + c * cw, y = top + ri * ch, id = ri * n + c;
-        const rect = S("rect", { class: "c", x, y, width: cw - gap, height: ch - gap, rx: 1.5, "fill-opacity": (0.06 + 0.94 * Math.pow(p[1] / 100, 0.8)).toFixed(3) }, s);
-        if (first) rect.setAttribute("style", `animation:pop .45s both;animation-delay:${c * 6}ms`);
-        tipOn(rect, `Buried volume ${p[0]} %, yield ${p[1]} %. ${cap(R.full)}.`);
-        if (mode === "shuf" && cellT.has(id)) S("rect", { class: "t", x: x - 0.4, y: y - 0.4, width: cw - gap + 0.8, height: ch - gap + 0.8, rx: 1.5, "pointer-events": "none", style: `animation-delay:${(k++ * 5)}ms` }, s);
-      });
-    });
-    if (mode === "hide") for (const c of [...colT].sort((a, b) => a - b)) S("rect", { class: "t", x: gut + c * cw - 0.6, y: top - 1, width: cw - gap + 1.2, height: rows.length * ch - gap + 2, rx: 2, "pointer-events": "none", style: `animation-delay:${(k++ * 25)}ms` }, s);
-    const yb = top + rows.length * ch + 4;
-    for (const mark of wide ? [22, 24, 26, 28, 30, 32, 35, 40, 50] : [22, 26, 30, 35, 50]) {
-      const i = vs.findIndex((x) => x >= mark); if (i < 0) continue;
-      S("line", { class: "axis", x1: gut + i * cw, x2: gut + i * cw, y1: yb, y2: yb + 4 }, s);
-      S("text", { x: gut + i * cw, y: yb + 16, "text-anchor": "middle" }, s).textContent = mark;
-    }
-    S("text", { x: w, y: yb + 36, "text-anchor": "end" }, s).textContent = wide ? "90 ligands in order of minimum buried volume (%)" : "90 ligands by buried volume (%)";
-    S("text", { x: 0, y: yb + 36 }, s).textContent = "yield 0";
-    [0, 25, 50, 75, 100].forEach((y, i) => S("rect", { class: "c", x: 44 + i * 11, y: yb + 27, width: 9, height: 9, rx: 1.5, "fill-opacity": (0.06 + 0.94 * Math.pow(y / 100, 0.8)).toFixed(2) }, s));
-    S("text", { x: 44 + 5 * 11 + 3, y: yb + 36 }, s).textContent = "100 %";
-    const act = rows.reduce((a, R) => a + R.pts.filter((p) => p[2]).length, 0);
-    const txt = {
-      all: [String(n * rows.length), `reactions, ${act} of them active. A model's job is to say which.`],
-      shuf: [f2(lig.ref[0]), "skill on reactions held back at random, a fifth at a time. One such draw is outlined. Every ligand is still in the training rows."],
-      hide: [f2(lig.new[0]), "skill on the reactions of hidden ligands, a fifth of the ligands at a time. One such draw is outlined. The model never saw them, and here it still works."],
-    }[mode];
-    $("#ft-big").textContent = txt[0]; $("#ft-lbl").textContent = txt[1]; first = false;
-    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-  }
-  btns.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; draw(); }));
-  redraws.push(draw); draw();
-})();
-
 // ================= fig 02: the same model, tested two ways
 (function () {
   const host = $("#fs-chart"), models = ["gradient boosting", "curves", "equation"], rows = [];
@@ -302,7 +249,7 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
     R.appendChild(document.createTextNode("five refits call it"));
     for (const sh of f.folds) H("span", "c" + (sh === best ? "" : " x"), nice(sh), R);
     $("#fm-cap").textContent = `${cap(f.comp)} descriptor with ${f.n} distinct values among the ${T.n} ${T.units}. The line is the model's curve, the band the spread of five refits.` +
-      (f.sup && f.n <= 40 ? " Each tick and dot is one distinct value: between them nothing holds the curve." : f.sup ? " The ticks are the 90 ligands. The equation of fig. 09, fitted with splines, puts the same window at 25.1 to 31.4 %." : "");
+      (f.sup && f.n <= 40 ? " Each tick and dot is one distinct value: between them nothing holds the curve." : f.sup ? " The ticks are the 90 ligands. The equation of fig. [[fig:f-eq]], fitted with splines, puts the same window at 25.1 to 31.4 %." : "");
     const fm = $("#fm-formula"); fm.textContent = "";
     H("b", "", "curve for ", fm); H("i", "", f.name.split(" (")[0], fm); fm.appendChild(document.createTextNode(" = the average change in the prediction as it moves"));
     H("small", "", `The other ${T.nfeat - 1} descriptors stay as they are in each reaction. Of the ${T.nfeat} descriptors, the ${T.features.length} with the largest effect are shown. Select one.`, fm);
@@ -537,7 +484,7 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
   });
 })();
 (function () {
-  const links = $$(".bar nav a"), secs = links.map((l) => $(l.getAttribute("href"))); let cur = -2;
+  const links = $$(".bar nav a:not(.x)"), secs = links.map((l) => $(l.getAttribute("href"))); let cur = -2;
   function upd() { let k = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 160) k = i; }); if (k !== cur) { cur = k; links.forEach((l, i) => l.classList.toggle("on", i === k)); } }
   window.addEventListener("scroll", upd, { passive: true }); upd();
 })();
@@ -616,7 +563,7 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
     [...board.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === cur)));
     const s = SC[cur]; card.textContent = "";
     H("h4", "", `${s.id}: ${s.short}. ${cap(s.verdict)}.`, card);
-    const dl = H("dl", "", null, card), add = (k, v) => { if (!v) return; H("dt", "", k, dl); H("dd", "", v.replace("the third step of the phosphine figure above", "the third step of fig. 11"), dl); };
+    const dl = H("dl", "", null, card), add = (k, v) => { if (!v) return; H("dt", "", k, dl); H("dd", "", v.replace("the third step of the phosphine figure above", "the third step of fig. [[fig:f-window]]"), dl); };
     add("Predicted", s.predicted); add("Found", s.found); add("Afterward", s.after);
     if (s.id === "H11") {
       const c = H("div", "ctl", null, card); H("span", "lab", "palladium reaction", c);

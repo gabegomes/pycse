@@ -112,6 +112,7 @@ figcaption, .cap { font-size: 14px; line-height: 1.5; color: var(--muted); margi
 .node:last-child { margin-right: 0; }
 a.node:hover { background: var(--tile); }
 .node b { font: 500 16px var(--mono); letter-spacing: -.01em; color: var(--ink); } .node span { font-size: 13.5px; line-height: 1.4; }
+.node b .k { font-style: normal; color: var(--faint); margin-right: .55em; }
 .node code { margin-top: auto; align-self: flex-start; font-size: 11.5px; }
 .node .th { height: 54px; margin-bottom: 4px; } .node .th svg { display: block; width: 100%; height: 100%; }
 .node:not(:last-child)::after { content: ""; position: absolute; right: -22px; top: 50%; width: 16px; height: 1.5px; background: var(--ink); }
@@ -328,7 +329,99 @@ details.ref { border-top: 1px solid var(--rule); padding: 12px 0; font-size: 15.
 details.ref summary { cursor: pointer; font: 500 15px var(--mono); color: var(--ink); }
 details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color: var(--ink); margin-top: 10px; } details.ref dd { margin: 2px 0 0; } details.ref ul { padding-left: 18px; } details.ref li { margin: 6px 0; }
 .foot { font: 400 12.5px var(--mono); color: var(--faint); margin-top: 40px; }
-/* the figures of sections 12, 14 and 15 come from factors.html with their styles (factors_parts.py) */
+/* the guide: six lines, the tour of fig. 01, the map of the page, parts, the frame of a section, the words */
+.brief { margin: 44px auto 0; }
+.brief dl { margin: 0; border-top: 1px solid var(--rule); }
+.brief dl > div { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 2px 20px; padding: 14px 0 15px; border-bottom: 1px solid var(--rule); }
+.brief dt { font: 500 12px/2.1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--crimson); }
+.brief dl > div:nth-child(3n+2) dt { color: var(--teal); } .brief dl > div:nth-child(3n) dt { color: var(--navy); }
+.brief dd { margin: 0; font-size: 16.5px; line-height: 1.55; min-width: 0; }
+.brief dd > b:first-child { display: block; font: 600 19px/1.3 var(--sans); letter-spacing: -.012em; color: var(--ink); margin-bottom: 3px; text-wrap: balance; }
+.brief .sum-n { margin: 2px 0 6px; }
+@media (max-width: 640px) { .brief dl > div { grid-template-columns: minmax(0, 1fr); } }
+.sum-g { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .sum-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .sum-g { grid-template-columns: minmax(0, 1fr); } }
+.sum-c:nth-child(3n+1) small { color: var(--crimson); } .sum-c:nth-child(3n+2) small { color: var(--teal); } .sum-c:nth-child(3n) small { color: var(--navy); }
+
+.steps.s7 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 2px 0 14px; }
+.steps.s7 button { padding: 8px 10px 9px; }
+.steps.s7 button b { font-size: 14px; line-height: 1.25; }
+.steps.s7 button.done { border-color: var(--faint); } .steps.s7 button.done small { color: var(--ink2); }
+@media (max-width: 900px) { .steps.s7 { gap: 4px; } .steps.s7 button { text-align: center; padding: 8px 0; } .steps.s7 button b { display: none; } .steps.s7 button small { font-size: 10px; letter-spacing: 0; } }
+#ft-grid .nw { fill: var(--ink); stroke: var(--red); stroke-width: 1.6; animation: pop .35s both; }
+#ft-grid .gh { fill: none; stroke: var(--red); stroke-width: 1.4; stroke-dasharray: 3 2.5; animation: pop .35s both; }
+.tnote { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 30px; align-items: start; margin-top: 16px; min-height: 196px; }
+@media (max-width: 860px) { .tnote { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 0; } }
+.tn-k { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 0 0 4px; }
+.tnote h3 { font: 600 21px/1.25 var(--sans); letter-spacing: -.015em; color: var(--ink); margin: 0 0 6px; text-wrap: balance; }
+.tnote .tn-t > p:not(.tn-k) { font-size: 15px; line-height: 1.5; margin: 0; color: var(--ink2); max-width: 60ch; }
+.tnav { display: flex; gap: 8px; margin-top: 14px; }
+.tn-x { display: flex; flex-wrap: wrap; gap: 12px 26px; align-content: start; min-width: 0; }
+.tstat { flex: 1 1 150px; } .tstat b { display: block; font: 800 36px/1 var(--sans); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tstat span { font-size: 13.5px; line-height: 1.4; color: var(--ink2); display: block; margin-top: 5px; max-width: 24ch; }
+.tcase { flex: 1 1 180px; background: var(--tile); border-radius: 10px; padding: 11px 13px; font-size: 14px; line-height: 1.4; color: var(--ink2); } .tcase b { display: block; color: var(--ink); font-weight: 600; }
+.tver { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; font-size: 14px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.tver b { color: var(--ink); font-weight: 600; } .tver > span:nth-child(2) { font: 400 12.5px var(--mono); color: var(--muted); white-space: nowrap; }
+@media (max-width: 480px) { .tver { grid-template-columns: minmax(0, 1fr) auto; } .tver > span:nth-child(2) { grid-row: 2; } }
+.sb { flex: 1 1 100%; display: grid; gap: 7px; font-size: 13.5px; }
+.sb-r { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+.sb-h { font: 500 11px/1.3 var(--mono); letter-spacing: .03em; color: var(--faint); padding-bottom: 2px; }
+.sb-n { color: var(--ink); line-height: 1.3; }
+.sb-c { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.sb-c .trk { flex: 1; height: 10px; background: var(--tile); border-radius: 3px; overflow: hidden; min-width: 0; }
+.sb-c .trk i { display: block; height: 100%; background: var(--ink); border-radius: 0 3px 3px 0; animation: grow .5s both; transform-origin: left; }
+.sb-c.h .trk i { background: var(--red); }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.sb-c b { font: 500 12.5px var(--mono); color: var(--ink); } .sb-c em { font: 400 12.5px var(--mono); font-style: normal; color: var(--faint); }
+
+.chap { margin-top: 132px; padding-top: 22px; border-top: 1.5px solid var(--ink); scroll-margin-top: 70px; }
+.chap .pk { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.chap h3 { font: 800 clamp(30px, 5vw, 46px)/1.05 var(--sans); letter-spacing: -.03em; color: var(--ink); margin: 0; }
+.chap p:last-child { font: 300 clamp(17px, 2vw, 20px)/1.5 var(--sans); color: var(--ink2); max-width: 54ch; margin: 14px 0 0; }
+.chap + .sec { margin-top: 60px; }
+.sec .q, .sec .did { font-size: 15px; line-height: 1.5; margin: 18px 0 0; max-width: 62ch; }
+.sec .q small, .sec .did small, .sec .q + .claim::before { display: block; font: 500 11px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.sec .q { font-size: 17px; color: var(--ink2); }
+.sec .q + .claim { margin-top: 14px; } .sec .q + .claim::before { content: "the short answer"; }
+.sec .did { color: var(--muted); margin-top: 14px; }
+.sec .did + .txt { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--rule); }
+
+.term { border-bottom: 1.5px dotted var(--faint); cursor: help; border-radius: 2px 2px 0 0; }
+.term:hover, .term:focus-visible { background: var(--tile); }
+#def { position: fixed; z-index: 41; pointer-events: none; background: var(--panel); color: var(--ink2); border: 1px solid var(--tile2); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 13px 11px; font: 400 13.5px/1.45 var(--sans); }
+#def b { display: block; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--crimson); margin-bottom: 3px; }
+.terms dl { margin: 2px 0 0; columns: 3 250px; column-gap: 30px; }
+.terms dl > div { break-inside: avoid; padding: 9px 0 10px; border-top: 1px solid var(--rule); }
+.terms dt { font: 500 13px var(--mono); color: var(--ink); } .terms dd { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink2); }
+.bar nav i { font: 500 10.5px var(--mono); font-style: normal; letter-spacing: .06em; color: var(--faint); padding: 6px 3px 4px 12px; white-space: nowrap; } .bar nav i:first-child { padding-left: 0; }
+.bar nav a.x { margin-left: 10px; box-shadow: inset 0 0 0 1px var(--tile2); }
+
+/* what a skill is made of; from a score to a verdict */
+.sb-d { flex: 1 1 100%; font-size: 13px; line-height: 1.45; color: var(--muted); margin: 0 0 2px; max-width: 52ch; }
+.tver.tv-h { font: 500 11px/1.3 var(--mono); letter-spacing: .03em; color: var(--faint); padding: 0 0 5px; } .tver.tv-h span:nth-child(2) { font: inherit; color: inherit; }
+#sk-chart .d.f { fill: var(--faint); opacity: .5; }
+.mgrid.sk { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 30px; }
+@media (max-width: 860px) { .mgrid.sk { grid-template-columns: minmax(0, 1fr); } .mgrid.sk > div:last-child { order: 0; } }
+#sk-chart .gl { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+#sk-chart .ms { stroke-width: 2.5; stroke-linecap: round; } #sk-chart .ms.g { stroke: var(--muted); opacity: .6; } #sk-chart .ms.r { stroke: var(--red); }
+.er { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; margin-bottom: 13px; font-size: 14px; }
+.er > span:first-child { color: var(--ink); grid-column: 1 / -1; font-weight: 500; }
+.er .eb { height: 12px; background: var(--tile); border-radius: 3px; overflow: hidden; } .er .eb i { display: block; height: 100%; transition: width .3s; } .er .eb i.g { background: var(--muted); } .er .eb i.r { background: var(--red); }
+.er b { font: 600 15px var(--mono); color: var(--ink); min-width: 4ch; text-align: right; } .er small { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.sk-eq { font: 500 16px/1.5 var(--mono); color: var(--ink); margin: 16px 0 4px; } .sk-eq i { font-style: normal; padding: 0 1px; } .sk-eq i.r { box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--red) 60%, transparent); } .sk-eq i.g { box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--muted) 60%, transparent); }
+.sk-eq b { font: 800 28px/1 var(--sans); letter-spacing: -.02em; }
+.sk-say { font-size: 14.5px; line-height: 1.5; margin: 0 0 14px; color: var(--ink2); }
+#sk-round { margin: 4px 0 12px; }
+.sk-real { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule); } .sk-real .lab { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+#sk-real { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; margin-top: 6px; } #sk-real div { font-size: 13.5px; line-height: 1.4; color: var(--ink2); }
+#sk-real b { display: block; font: 700 22px/1.2 var(--sans); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { #sk-real { grid-template-columns: minmax(0, 1fr); } }
+#vd-chart .grab { fill: transparent; cursor: ew-resize; touch-action: none; }
+.vd-out { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--ink2); } .vd-out > span:last-child { max-width: 66ch; }
+.pillv.big { font-size: 15px; padding: 5px 14px; }
+@media (max-width: 560px) { .vd-out { grid-template-columns: minmax(0, 1fr); gap: 8px; } .vd-out .pillv { justify-self: start; } }
+/* the figures of sections 13, 15 and 16 come from factors.html with their styles (factors_parts.py) */
 .n { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; white-space: nowrap; }
 .tf .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
 .tf .ctl .lab { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
@@ -386,68 +479,155 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 
 <div class="l-page">
 <div class="bar"><a class="wm" href="#top">gpggrp@cmu</a>
-  <nav aria-label="Sections"><a href="#s1">01<span>the problem</span></a><a href="#s2">02<span>the models</span></a><a href="#s3">03<span>a curve, taken apart</span></a><a href="#s4">04<span>the tool</span></a><a href="#s5">05<span>a model, taken apart</span></a><a href="#s6">06<span>an equation, taken apart</span></a><a href="#s7">07<span>the ledger</span></a><a href="#s8">08<span>one rule that held</span></a><a href="#s9">09<span>sample size</span></a><a href="#s10">10<span>predictions</span></a><a href="#s11">11<span>the field's models</span></a><a href="#s12">12<span>the lower edge</span></a><a href="#s13" id="nav13">13<span>a second table</span></a><a href="#s14">14<span>the table itself</span></a><a href="#s15">15<span>describe or run</span></a><a href="#s16">16<span>what exists</span></a></nav></div>
+  <nav aria-label="Sections"><i title="Part I">I</i><a href="#s-score">01<span>the score</span></a><a href="#s1">02<span>the problem</span></a><i title="Part II">II</i><a href="#s4">03<span>five steps</span></a><a href="#s2">04<span>the models</span></a><a href="#s3">05<span>a curve, taken apart</span></a><a href="#s5">06<span>a model, taken apart</span></a><a href="#s6">07<span>an equation, taken apart</span></a><i title="Part III">III</i><a href="#s7">08<span>the ledger</span></a><a href="#s8">09<span>one rule that held</span></a><a href="#s9">10<span>sample size</span></a><a href="#s10">11<span>predictions</span></a><i title="Part IV">IV</i><a href="#s11">12<span>the field's models</span></a><a href="#s12">13<span>the lower edge</span></a><a href="#s13" id="nav13">14<span>a second table</span></a><i title="Part V">V</i><a href="#s14">15<span>the table itself</span></a><a href="#s15">16<span>describe or run</span></a><i title="Part VI">VI</i><a href="#s16">17<span>what exists</span></a><a class="x" href="#terms">terms</a></nav></div>
 
 <header class="hero" id="top">
   <svg id="amb" aria-hidden="true"></svg>
   <p class="kick">working paper / reaction models</p>
   <h1>Which lessons from a reaction screen survive a new molecule?</h1>
-  <p class="dek">A model can ace a reaction table by recognizing its molecules. We built a test for that, took models and equations apart to see what they had learned, and checked the one rule that survived on ligands published three years later.</p>
+  <p class="dek">A reaction screen is run to learn something that outlasts it: which property of a ligand or a substrate makes the reaction work. This page is about telling the lessons that will hold for the next molecule from the ones that only describe the molecules already run.</p>
   <p class="by"><span><b>Gomes Group</b>, Carnegie Mellon University</span><span>draft, December 2026</span><span>code: gabegomes/pycse @ claude/kan-more-datasets</span></p>
 </header>
 
-<section class="sum" id="sum" aria-label="The page in one screen">
-  <p class="sum-k">the page in one screen</p>
-  <div class="sum-g">
-    <a class="sum-c" href="#s1"><small>the question</small><b>Does a model of a reaction screen still work for a molecule it has not seen?</b><div class="th" id="su-1"></div><span id="su-1t"></span><em>sections 01, 07</em></a>
-    <a class="sum-c" href="#s4"><small>the test</small><b>Hide each molecule in turn, refit, and score what is left.</b><div class="th" id="su-2"></div><span>One command runs it on any table: <code>transferledger run</code>. Thirteen kinds of model went through it.</span><em>sections 04, 11</em></a>
-    <a class="sum-c" href="#s8"><small>what held</small><b>One rule: a phosphine works for nickel between 25.1 and 31.4 % buried volume.</b><div class="th" id="su-3"></div><span id="su-3t"></span><em>sections 06, 08, 13</em></a>
-    <a class="sum-c" href="#s12"><small>what is open</small><b>The rule's lower edge rests on seven of the 90 ligands.</b><div class="th" id="su-4"></div><span id="su-4t"></span><em>section 12</em></a>
-  </div>
-  <p class="sum-n" id="su-n"><span><b>11</b>published tables</span><span><b>14</b>notebooks</span><span><b>13</b>kinds of model, one test</span><span><b>18</b>predictions written first: 10 held, 5 failed, 3 wait for a plate</span></p>
+<section class="brief l-body" id="brief" aria-label="This page in six lines">
+  <p class="sum-k">this page in six lines</p>
+  <dl>
+    <div><dt>the goal</dt><dd><b>Know which lessons from a screen to trust for a molecule that is not in it.</b> A model fitted to a screen states lessons, such as "a ligand works when its buried volume is between 25.1 and 31.4 %". We want to know which of them will hold for the next ligand, before it is run.</dd></div>
+    <div><dt>the obstacle</dt><dd><b>The usual check cannot tell.</b> It holds back reactions at random, so every molecule is still among the reactions the model learns from. A model can pass by remembering which molecule is which, without learning why one works.</dd></div>
+    <div><dt>the method</dt><dd><b>Three moves.</b> Hold back every reaction of a molecule, and score the model on those. Shrink the model to a short equation, so that each term is one lesson and can be scored on its own. Write predictions down before new data are opened.</dd></div>
+    <div><dt>what was done</dt><dd><p class="sum-n" id="su-n"><span><b>11</b>published tables</span><span><b>14</b>notebooks</span><span><b>13</b>kinds of model, one test</span><span><b>18</b>predictions written first: 10 held, 5 failed, 3 wait for a plate</span></p>All of it is code: one package, <code>transferledger</code>, and the notebooks that ran it.</dd></div>
+    <div><dt>what was found</dt><dd><b>One lesson about a molecule survived.</b> Fourteen times, the descriptors of a component were scored with that component's molecules hidden. Once they still helped, four times they did not, and nine times the table could not say. The one is a window of ligand size for nickel, and it held again on 23 ligands published three years later. Freer models, such as a random forest, predicted hidden molecules at least as well as the short equation and often better: the equation is the part that can be checked, not the best forecaster.</dd></div>
+    <div><dt>what it is for</dt><dd><b>Your own table.</b> <code>transferledger run table.csv --target yield --group ligand</code> writes a report with the verdict for each group of descriptors, the equation, and a check of whether the molecules differ enough to say anything.</dd></div>
+  </dl>
 </section>
 
 <figure class="fig" id="f-table">
-  <div class="fh"><span class="fn">fig. 01</span><span class="ft">One reaction table: 450 reactions, 90 phosphines</span></div>
-  <div class="ctl" role="group" aria-label="Which reactions are held back for the test">
-    <button class="pill" type="button" data-mode="all" aria-pressed="true">The whole table</button>
-    <button class="pill" type="button" data-mode="shuf" aria-pressed="false">Test on shuffled reactions</button>
-    <button class="pill" type="button" data-mode="hide" aria-pressed="false">Test on hidden ligands</button>
-  </div>
+  <div class="fh"><span class="fn">fig. 01</span><span class="ft">The whole argument on one table, in seven steps</span><span class="run">Ni Suzuki screen, 2021</span></div>
+  <div class="steps s7" id="ft-steps" role="group" aria-label="The seven steps of the argument"></div>
   <div class="chart" id="ft-grid"></div>
-  <div class="read"><span class="big" id="ft-big"></span><span class="lbl" id="ft-lbl"></span></div>
-  <figcaption>Each tile is one reaction of a nickel Suzuki screen (Newman-Stonebraker et al., 2021): 90 ligands from small to bulky, five substrate pairs, and the more solid a tile the higher its yield. The bracket is the window that section 08 puts to the test. Skill compares a model with always guessing the average: 1 is perfect, 0 is no better, below 0 is worse.</figcaption>
+  <div class="tnote">
+    <div class="tn-t"><p class="tn-k" id="ft-k"></p><h3 id="ft-h"></h3><p id="ft-p"></p>
+      <div class="tnav"><button class="pill sm" type="button" id="ft-prev">Back</button><button class="pill" type="button" id="ft-next">Next step</button></div></div>
+    <div class="tn-x" id="ft-x" aria-live="polite"></div>
+  </div>
+  <figcaption>Each tile is one reaction of a nickel Suzuki screen (Newman-Stonebraker et al., 2021). Steps 4 to 6 score forecasts of whether a reaction is active. Section 01 defines the score, and section 15 describes the model that sees only names. The later ligands of step 7 are from LeSueur et al., 2024, and count as active at a yield of 10 % or more, as the prediction said.</figcaption>
 </figure>
 
-<section class="sec l-body" id="s1"><span class="no">01</span><h2>the problem</h2>
-  <p class="claim">Hide whole molecules, and most models stop working.</p>
-  <div class="txt"><p>In the table above the two tests agree. That is the exception. Below are four published reaction tables and one control, each tested with one component hidden at a time.</p></div>
+<section class="sum" id="sum" aria-label="How this page is laid out">
+  <p class="sum-k">how this page is laid out: six parts, each with its question</p>
+  <div class="sum-g">
+    <a class="sum-c" href="#p1"><small>part I · the question</small><b>Does a good score on a screen mean the model works for a new molecule?</b><div class="th" id="su-1"></div><span id="su-1t"></span><em>sections 01 and 02</em></a>
+    <a class="sum-c" href="#p2"><small>part II · the method</small><b>How does a model become lessons that can be scored one at a time?</b><div class="th" id="su-2"></div><span>Fit curves, swap each for a named shape, add the shapes into a short equation, and score every term with its molecules hidden.</span><em>sections 03 to 07</em></a>
+    <a class="sum-c" href="#p3"><small>part III · the findings</small><b>Which lessons survived the test?</b><div class="th" id="su-3"></div><span id="su-3t"></span><em>sections 08 to 11</em></a>
+    <a class="sum-c" href="#p4"><small>part IV · three objections</small><b>Is the equation the best model? Is the rule a window? Was it one lucky table?</b><div class="th" id="su-4"></div><span>No, not settled, and no. A random forest predicts hidden ligands better, the window's lower edge needs a plate that has not been run, and on a second table of 192 ligands the ligand descriptors transfer again.</span><em>sections 12 to 14</em></a>
+    <a class="sum-c" href="#p5"><small>part V · without a description</small><b>What stands in for a description that does not transfer?</b><div class="th" id="su-5"></div><span>One measured reaction of the new molecule. Where the descriptors fail, it says more than they do.</span><em>sections 15 and 16</em></a>
+    <a class="sum-c" href="#p6"><small>part VI · what exists</small><b>What can be used today, and what is still open?</b><div class="th" id="su-6"></div><span>One command on a table of your own, fourteen notebooks to reread, and a list of what the method cannot do.</span><em>section 17</em></a>
+  </div>
+</section>
+
+<div class="chap l-body" id="p1"><p class="pk">part I</p><h3>The question</h3><p>A good score on a reaction table can mean two things: the model learned why molecules work, or it learned which molecules work. This part defines the score that tells the two apart, and then shows what it says about five tables.</p></div>
+
+<section class="sec l-body" id="s-score"><span class="no">01</span><h2>the score</h2>
+  <p class="q"><small>the question</small>How is "it works for a new molecule" turned into a number, and the number into a verdict?</p>
+  <p class="claim">Skill is the share of a blind guess's error that a model removes.</p>
+  <p class="did"><small>what this section does</small>It defines the three things every later figure reports: a skill, its interval, and a verdict.</p>
+  <div class="txt"><p>Start with the laziest forecast there is. For every reaction held back, say the average of the reactions that were not. Call it the guess. A model is worth something only if it misses by less than the guess does, and skill says by how much: one minus the model's error divided by the guess's error. At 1 the model is perfect. At 0 it is no better than the guess. Below 0 it is worse, which happens when a model is confident about the wrong thing.</p></div>
+</section>
+
+<figure class="fig l-page" id="f-skill">
+  <div class="fh"><span class="fn">fig. 02</span><span class="ft">What a skill is made of</span><span class="run">one coupling, 90 ligands, a fifth hidden</span></div>
+  <div class="ctl" role="group" aria-label="Who forecasts the hidden ligands"><span class="lab">forecast by</span><span id="sk-kinds" style="display:contents"></span></div>
+  <div class="mgrid sk">
+    <div><div class="chart" id="sk-chart"></div>
+      <div class="legend"><span class="key"><i class="sw i" style="border-radius:50%"></i>hidden ligand, measured</span><span class="key"><i class="sw" style="border-radius:50%;opacity:.5"></i>ligand the forecast was fitted on</span><span class="key"><i class="sw ln" style="background:var(--muted)"></i>miss of the guess</span><span class="key"><i class="sw ln r"></i>the model, and its miss</span></div>
+      <p class="cap">The guess is the average yield of the ligands that were not hidden. It uses no chemistry at all.</p></div>
+    <div><div id="sk-math"></div>
+      <div class="chart" id="sk-strip"></div>
+      <p class="cap" id="sk-round" aria-live="polite"></p>
+      <button class="pill" type="button" id="sk-next">Hide the next fifth</button></div>
+  </div>
+  <div class="sk-real"><span class="lab">for scale, three results of the study</span><div id="sk-real"></div></div>
+  <figcaption>Yield against ligand size for 4-chloroanisole with 4-(trifluoromethyl)phenylboronic acid, one of the five couplings of fig. 01. The 90 ligands are split into five groups, and each group is hidden once. The two forecasters are miniatures that run in your browser, and their scores are not results of the study. For a yes/no outcome, such as active or not, the error is the log loss in place of the squared miss, and skill is the same share.</figcaption>
+</figure>
+
+<div class="txt l-body"><p>One draw of hidden ligands gives one number, and the next draw gives another. So no skill on this page stands alone. Each comes with a 95 % interval, found by leaving out one molecule at a time and scoring again. When a table has few molecules, each of them moves the score a great deal and the interval is wide.</p>
+<p>A verdict is read from the interval and never from the number alone. The question it answers is narrow: take one group of descriptors out of the equation, such as everything that describes the ligand's size. How much skill is lost on molecules that were hidden? Drag the handle below, or pick a measured case.</p></div>
+
+<figure class="fig l-page" id="f-verdict">
+  <div class="fh"><span class="fn">fig. 03</span><span class="ft">From a score to a verdict</span><code class="run">ledger.block_verdicts</code></div>
+  <div class="ctl" role="group" aria-label="Measured cases"><span class="lab">measured</span><span id="vd-cases" style="display:contents"></span></div>
+  <div class="chart" id="vd-chart"></div>
+  <div class="vd-out" id="vd-out" aria-live="polite"></div>
+  <p class="cap" id="vd-case"></p>
+  <figcaption>The rule as the package applies it. A group helps when its interval lies above zero and its effect is at least 0.005, and it hurts when the interval lies below zero. The three verdicts are for a group that helps on shuffled reactions. A group that does not help even there is reported as not established. Drag the dot to move the effect, and the two ends to widen or narrow the interval.</figcaption>
+</figure>
+
+<div class="txt l-body"><p>These are the words the rest of the page uses. Where one of them first appears in a section it is underlined with dots, and pointing at it or tapping it shows the same definition.</p></div>
+
+<div class="fig l-page terms" id="terms">
+  <div class="fh"><span class="ft">The words this page uses</span></div>
+  <dl id="terms-list"></dl>
+</div>
+
+<section class="sec l-body" id="s1"><span class="no">02</span><h2 class="c2">the problem</h2>
+  <p class="q"><small>the question</small>What happens to the models of published reaction tables when whole molecules are hidden?</p>
+  <p class="claim">Most of them stop working.</p>
+  <p class="did"><small>what was done</small>Five tables. Every model was scored twice: on reactions held back at random, and with every reaction of some molecules held back.</p>
+  <div class="txt"><p>On the 90 phosphines of fig. 01 the models kept most of their skill when ligands were hidden. That is the exception. Below are four published reaction tables and one control. Each line is one table with one of its components hidden: its ligands, its bases, its substrates.</p></div>
 </section>
 <figure class="fig l-page" id="f-slope">
-  <div class="fh"><span class="fn">fig. 02</span><span class="ft">The same model, tested two ways</span><code class="run">transfer_ledger(X, y, NewGroups(ligand))</code></div>
+  <div class="fh"><span class="fn">fig. 04</span><span class="ft">The same model, tested two ways</span><code class="run">transfer_ledger(X, y, NewGroups(ligand))</code></div>
   <div class="ctl"><span class="lab">model</span><span id="fs-pills" role="group" aria-label="Choose a model" style="display:contents"></span></div>
   <div class="legend"><span class="key"><i class="sw ln r"></i>falls to zero or below</span><span class="key"><i class="sw ln i"></i>keeps its skill</span></div>
   <div class="chart" id="fs-chart"></div>
-  <figcaption>Each line is one table with one component hidden: on the left the skill on shuffled reactions, on the right the skill on molecules the model never saw. An arrow leaves the scale. Select a line to open it in the ledger. The three models are drawn in fig. 03.</figcaption>
+  <figcaption>Each line is one table with one component hidden: on the left the skill on shuffled reactions, on the right the skill on molecules the model never saw. An arrow leaves the scale. Select a line to open it in the ledger. The three models are drawn in fig. 06.</figcaption>
 </figure>
 <div class="txt l-body"><p>The steepest fall is <button class="inl" data-act="slope:arylation|new ligand">the direct arylation table</button>. Gradient boosting removes 89 % of the error on shuffled reactions and does worse than a guess for a new ligand. The table has twelve ligands. Twelve values are enough for a model to tell the ligands apart, and too few to learn what makes one work.</p></div>
 
-<section class="sec l-body" id="s2"><span class="no">02</span><h2 class="c2">the models</h2>
-  <p class="claim">Every model does one job: a row of descriptors goes in, a prediction comes out.</p>
-  <div class="txt"><p>Fitting means the same thing for all of them: adjust the model's numbers until its answers sit close to the measured yields. They differ in how many numbers they have, and so in how much they are free to draw. Here are the five on this page and the guess they are scored against, each wired as it was for the phosphine table.</p></div>
+<div class="chap l-body" id="p2"><p class="pk">part II</p><h3>The method</h3><p>To judge a lesson, the model has to be made of lessons. This part shows the procedure in one picture, then each kind of model, and then how a flexible model is reduced to a short equation whose terms can be scored one at a time.</p></div>
+
+<section class="sec l-body" id="s4"><span class="no">03</span><h2 class="c3">five steps</h2>
+  <p class="q"><small>the question</small>What is the procedure, from a table to a verdict?</p>
+  <p class="claim">Fit curves, name their shapes, add them into a short equation, test it on hidden molecules, and give each group of descriptors a verdict.</p>
+  <p class="did"><small>what was done</small>The procedure was written as one package, transferledger. Before it was trusted, it was run on a table whose answers were planted.</p>
+  <div class="txt"><p>Each box below is one step, with the function that runs it. The next four sections open the boxes in the middle: the models that can draw the curves, one curve, a whole model, and the equation. The strict test and the verdict are the ones section 01 defined, and part III reports what they found.</p></div>
+</section>
+<figure class="fig l-page" id="f-scheme">
+  <div class="fh"><span class="fn">fig. 05</span><span class="ft">From a table to a verdict, in five steps</span><code class="run">pip install -e packages/transferledger</code></div>
+  <div class="flow">
+    <a class="node" href="#f-table"><div class="th" id="th-table"></div><b><i class="k">1</i>table</b><span>One row per reaction: descriptors, conditions, yield.</span><code>preflight</code></a>
+    <a class="node" href="#s3"><div class="th" id="th-curves"></div><b><i class="k">2</i>curves</b><span>One learned curve per descriptor, from a spline or a KAN.</span><code>PieceModel</code></a>
+    <a class="node" href="#s6"><div class="th" id="th-eq"></div><b><i class="k">3</i>equation</b><span>Each curve matched to a named shape with thresholds in real units.</span><code>.equation()</code></a>
+    <a class="node" href="#s7"><div class="th" id="th-test"></div><b><i class="k">4</i>strict test</b><span>Hide each ligand, base or substrate in turn. Refit. Score.</span><code>transfer_ledger</code></a>
+    <a class="node" href="#s7"><div class="th" id="th-verdict"></div><b><i class="k">5</i>verdict</b><span>For each group of descriptors: does it still help?</span><code>ledger.verdicts</code></a>
+  </div>
+  <div class="out3">
+    <a href="#s8"><span class="pillv yes">transfers</span><b>Take the rule to the bench.</b>The descriptors still improve predictions for a molecule that was hidden. Section 09.</a>
+    <a href="#s7"><span class="pillv no">does not transfer</span><b>The model knew the molecules by name.</b>The descriptors helped on shuffled reactions and hurt on hidden molecules. Section 08.</a>
+    <a href="#s9"><span class="pillv">undetermined</span><b>Ask whether the table was big enough.</b>The interval reaches zero. Two more checks say what to do. Section 10.</a>
+  </div>
+  <div class="truth"><p class="cap" style="margin:0 0 6px">Before any of this was trusted, it was run on a synthetic table whose answers were planted.</p><table><thead><tr><th>Planted</th><th>Truth</th><th>Spline</th><th>KAN</th></tr></thead><tbody id="truth-body"></tbody></table></div>
+  <figcaption>Each box is one step, with the function of the package that runs it. Select a box to go to the section that opens it. The three tiles below are the verdicts a group of descriptors can get, and what each one says to do next. The small table is the check on planted answers: what was put into a made-up table, and what the procedure read back from each of its two sources of curves.</figcaption>
+</figure>
+
+<section class="sec l-body" id="s2"><span class="no">04</span><h2>the models</h2>
+  <p class="q"><small>the question</small>Which models went through the test, and how do they differ?</p>
+  <p class="claim">They all turn a row of descriptors into a forecast. They differ in how free they are.</p>
+  <p class="did"><small>what was done</small>Six ways to forecast, from one average to thousands of adjustable numbers, each drawn as it was set up for the phosphine table.</p>
+  <div class="txt"><p>Every model does one job: a row of descriptors goes in, a forecast comes out. Fitting means the same thing for all of them: adjust the model's numbers until its answers sit close to the measured yields. They differ in how many numbers they have, and so in how much they are free to draw. Here are the five on this page and the guess they are scored against, each wired as it was for the phosphine table.</p></div>
 </section>
 <figure class="fig l-page" id="f-ladder">
-  <div class="fh"><span class="fn">fig. 03</span><span class="ft">Fifteen numbers in, one prediction out</span><span class="run toy">wiring for the phosphine table</span></div>
+  <div class="fh"><span class="fn">fig. 06</span><span class="ft">Fifteen numbers in, one prediction out</span><span class="run toy">wiring for the phosphine table</span></div>
   <div class="rungs">
     <div class="rung head"><div class="legend"><span class="key"><i class="sw r" style="border-radius:50%"></i>5 descriptors of ligand size</span><span class="key"><i class="sw b" style="border-radius:50%"></i>6 of ligand electronics</span><span class="key"><i class="sw" style="border-radius:50%"></i>4 flags for the substrate pair</span><span class="key"><i class="sw i" style="border-radius:50%"></i>the prediction</span></div><div class="nb" id="fa-axis"></div></div>
     <div id="fa-rows"></div>
   </div>
-  <figcaption>Each drawing is the model as it was set up for the phosphine table. One reaction is 15 numbers, and the prediction is the chance that the reaction is active. Bars count the numbers a fit may adjust, each step ten times more. A penalty keeps the curves and the KAN from using all of theirs, so the count is a rough measure of freedom. The small curves in the drawings are fitted ones: the rule and the equation as section 06 prints them, the eleven splines of the curves model, and the lines of one fitted KAN.</figcaption>
+  <figcaption>Each drawing is the model as it was set up for the phosphine table. One reaction is 15 numbers, and the prediction is the chance that the reaction is active. Bars count the numbers a fit may adjust, each step ten times more. A penalty keeps the curves and the KAN from using all of theirs, so the count is a rough measure of freedom. The small curves in the drawings are fitted ones: the rule and the equation as section 07 prints them, the eleven splines of the curves model, and the lines of one fitted KAN.</figcaption>
   <details class="ref" style="border:0;padding:8px 0 0"><summary style="font-size:13px;font-weight:400;color:var(--muted)">the 15 numbers</summary><p class="cap" style="margin-top:6px"><b>Size:</b> minimum buried volume, buried volume averaged over conformers, Sterimol B1, B5 and L. <b>Electronics:</b> HOMO and LUMO energies, electrostatic potential minimum, NBO charge and pyramidalization at phosphorus, dipole moment. <b>Flags:</b> one for each of four substrate pairs, 1 if that pair was run and 0 if not. The fifth pair is the one with every flag at 0. Hover or tap a dot in a drawing for its name.</p></details>
 </figure>
 <div class="txt l-body"><p>The table holds 90 different ligands. From the curves down, a model has more numbers than that, and can spend them on telling the ligands apart. Below, three of the models see one reaction of the table. Give them <button class="inl" data-act="sand:12">12 ligands</button>, as in the direct arylation table, then <button class="inl" data-act="sand:40">40</button>.</p></div>
 <figure class="fig l-page" id="f-sand">
-  <div class="fh"><span class="fn">fig. 04</span><span class="ft">Three models, a handful of ligands</span><span class="run toy">toy, fitted in your browser</span></div>
+  <div class="fh"><span class="fn">fig. 07</span><span class="ft">Three models, a handful of ligands</span><span class="run toy">toy, fitted in your browser</span></div>
   <div class="slide"><label for="fx-n">Ligands each model may see</label><input type="range" id="fx-n" min="6" max="60" step="1" value="12"><output id="fx-nout" for="fx-n">12</output></div>
   <div class="ctl"><button class="pill sm" type="button" id="fx-draw">Draw other ligands</button><button class="pill sm" type="button" id="fx-show" aria-pressed="false">Show the other ligands</button><span class="lab" style="margin-left:10px">the free curve has</span><span id="fx-k" role="group" aria-label="Bumps in the free curve" style="display:contents"></span></div>
   <div class="legend"><span class="key"><i class="sw i" style="border-radius:50%"></i>a ligand the model was fitted on</span><span class="key"><i class="sw" style="border-radius:50%;opacity:.7"></i>a ligand it never saw</span><span class="key"><i class="sw ln r"></i>what the model predicts</span></div>
@@ -456,57 +636,40 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 <div class="txt l-body"><p>With 12 ligands the trees fit their own dots almost exactly, and on the other 78 they beat the guess in a quarter of the draws. The rule manages it in fewer than half, the 12-bump curve in none. With 40 ligands all three hold in most draws. Freedom has to be paid for in molecules, and a dozen ligands buy little.</p></div>
 
-<section class="sec l-body" id="s3"><span class="no">03</span><h2 class="c3">a curve, taken apart</h2>
+<section class="sec l-body" id="s3"><span class="no">05</span><h2 class="c2">a curve, taken apart</h2>
+  <p class="q"><small>the question</small>What does a flexible model actually hold about one descriptor?</p>
   <p class="claim">A learned curve is a row of bumps. Fitting sets their heights.</p>
+  <p class="did"><small>what was done</small>One curve of the model was opened, and then replaced by the simplest named shape that follows it.</p>
   <div class="txt"><p>The curves model and the KAN are built from the same part. It has no formula. It is a row of overlapping bumps at fixed places, and the fit chooses how tall each one stands. Drag the top of a bump, or let the fit set them all.</p></div>
 </section>
 <figure class="fig l-page" id="f-curve">
-  <div class="fh"><span class="fn">fig. 05</span><span class="ft">One curve: bumps, heights, and their sum</span><span class="run toy">toy, fitted in your browser</span></div>
+  <div class="fh"><span class="fn">fig. 08</span><span class="ft">One curve: bumps, heights, and their sum</span><span class="run toy">toy, fitted in your browser</span></div>
   <div class="ctl"><span class="lab">curve</span><span id="fc-k" role="group" aria-label="Number of bumps" style="display:contents"></span><span class="lab" style="margin-left:10px">heights</span><button class="pill sm" type="button" id="fc-fit">Fit to the yields</button><button class="pill sm" type="button" id="fc-flat">Flatten</button></div>
   <div class="legend"><span class="key"><i class="sw" style="border-radius:50%;opacity:.7"></i>one ligand</span><span class="key"><i class="sw" style="background:color-mix(in srgb, var(--ink) 10%, transparent);box-shadow:inset 0 0 0 1px var(--faint)"></i>one bump at its height</span><span class="key"><i class="sw ln i"></i>their sum, the curve</span><span class="key"><i class="sw o" style="border-radius:50%"></i>the top of a bump, to drag</span></div>
   <div class="chart" id="fc-chart"></div>
   <div class="read"><span class="big" id="fc-big"></span><span class="lbl" id="fc-lbl"></span></div>
-  <figcaption>The reaction of fig. 04 with all 90 ligands. The curves model gives each descriptor a row of 14 bumps and a penalty against wiggling. A KAN gives each of its lines a row of 6. One descriptor cannot explain every yield, because ligands of the same size differ in other ways.</figcaption>
+  <figcaption>The reaction of fig. 07 with all 90 ligands. The curves model gives each descriptor a row of 14 bumps and a penalty against wiggling. A KAN gives each of its lines a row of 6. One descriptor cannot explain every yield, because ligands of the same size differ in other ways.</figcaption>
 </figure>
 <div class="txt l-body"><p>With <button class="inl" data-act="bumps:24">24 bumps</button> the line starts to chase single ligands. A curve that free says nothing a chemist can check at the bench. So the tool swaps each curve for the simplest named shape that follows it.</p></div>
 <figure class="fig l-page" id="f-shape">
-  <div class="fh"><span class="fn">fig. 06</span><span class="ft">From a free curve to a named shape</span><span class="run toy">toy, fitted in your browser</span></div>
-  <div class="legend"><span class="key"><i class="sw ln" style="height:5px;opacity:.6"></i>the curve of fig. 05, with 8 bumps</span><span class="key"><i class="sw ln r"></i>a named shape at its best fit</span></div>
+  <div class="fh"><span class="fn">fig. 09</span><span class="ft">From a free curve to a named shape</span><span class="run toy">toy, fitted in your browser</span></div>
+  <div class="legend"><span class="key"><i class="sw ln" style="height:5px;opacity:.6"></i>the curve of fig. 08, with 8 bumps</span><span class="key"><i class="sw ln r"></i>a named shape at its best fit</span></div>
   <div class="mgrid">
     <div><div class="tiles" id="fh-tiles"></div></div>
     <div><div class="chart" id="fh-chart"></div><div class="read"><span class="big" id="fh-big"></span><span class="lbl" id="fh-lbl"></span></div><p class="piece" id="fh-piece"></p><p class="cap" id="fh-note" style="margin-top:6px"></p></div>
   </div>
   <figcaption>The tool tries its shapes from the simplest up and takes the first that follows 97 % of the curve, or the best one when none gets there. A shape comes with thresholds in the descriptor's own units, which a curve does not have. This toy sees one reaction and one descriptor, so its window is not the 25.1 to 31.4 % of the page's equation, which was fitted to all five reactions and all 15 columns.</figcaption>
 </figure>
-<div class="txt l-body"><p>A named shape with a weight is one term. The tool admits descriptors one at a time, and only while their terms improve predictions for molecules that were held out. What is left is the equation of section 06. Limit it to one descriptor, with a step or a window, and it is the one rule.</p></div>
+<div class="txt l-body"><p>A named shape with a weight is one term. The tool admits descriptors one at a time, and only while their terms improve predictions for molecules that were held out. What is left is the equation of section 07. Limit it to one descriptor, with a step or a window, and it is the one rule.</p></div>
 
-<section class="sec l-body" id="s4"><span class="no">04</span><h2>the tool</h2>
-  <p class="claim">One package makes the strict test routine and says what survives it.</p>
-  <div class="txt"><p><code>transferledger</code> takes a table with one row per reaction. The sections that follow are its five steps, looked at closely.</p></div>
-</section>
-<figure class="fig l-page" id="f-scheme">
-  <div class="fh"><span class="fn">fig. 07</span><span class="ft">How it connects</span><code class="run">pip install -e packages/transferledger</code></div>
-  <div class="flow">
-    <a class="node" href="#f-table"><div class="th" id="th-table"></div><b>table</b><span>One row per reaction: descriptors, conditions, yield.</span><code>preflight</code></a>
-    <a class="node" href="#s3"><div class="th" id="th-curves"></div><b>curves</b><span>One learned curve per descriptor, from a spline or a KAN.</span><code>PieceModel</code></a>
-    <a class="node" href="#s6"><div class="th" id="th-eq"></div><b>equation</b><span>Each curve matched to a named shape with thresholds in real units.</span><code>.equation()</code></a>
-    <a class="node" href="#s7"><div class="th" id="th-test"></div><b>strict test</b><span>Hide each ligand, base or substrate in turn. Refit. Score.</span><code>transfer_ledger</code></a>
-    <a class="node" href="#s7"><div class="th" id="th-verdict"></div><b>verdict</b><span>For each group of descriptors: does it still help?</span><code>ledger.verdicts</code></a>
-  </div>
-  <div class="out3">
-    <a href="#s8"><span class="pillv yes">transfers</span><b>Take the rule to the bench.</b>The descriptors still improve predictions for a molecule that was hidden. Section 08.</a>
-    <a href="#s7"><span class="pillv no">does not transfer</span><b>The model knew the molecules by name.</b>The descriptors helped on shuffled reactions and hurt on hidden molecules. Section 07.</a>
-    <a href="#s9"><span class="pillv">undetermined</span><b>Ask whether the table was big enough.</b>The interval reaches zero. Two more checks say what to do. Section 09.</a>
-  </div>
-  <div class="truth"><p class="cap" style="margin:0 0 6px">Before any of this was trusted, it was run on a synthetic table whose answers were planted.</p><table><thead><tr><th>Planted</th><th>Truth</th><th>Spline</th><th>KAN</th></tr></thead><tbody id="truth-body"></tbody></table></div>
-</figure>
-
-<section class="sec l-body" id="s5"><span class="no">05</span><h2 class="c2">a model, taken apart</h2>
-  <p class="claim">To read a KAN, move one descriptor at a time and watch the prediction.</p>
-  <div class="txt"><p>Its middle layer mixes the descriptors, so it has no curve per descriptor to print. The curves below were measured from outside: step one descriptor through its range, leave the others as they are in each reaction, and average the change in the prediction. Each was measured on five KANs fitted to different parts of the table. Where the five disagree, the curve is a lookup drawn through a handful of points. Where they agree, it has passed the first of two tests.</p></div>
+<section class="sec l-body" id="s5"><span class="no">06</span><h2 class="c3">a model, taken apart</h2>
+  <p class="q"><small>the question</small>Can a lesson be read out of a network, and is it the same lesson on every refit?</p>
+  <p class="claim">Yes: move one descriptor at a time and watch the forecast. With 90 ligands five refits agree. With 12 they do not.</p>
+  <p class="did"><small>what was done</small>Curves were measured on five KANs fitted to different parts of each of four tables.</p>
+  <div class="txt"><p>A KAN's middle layer mixes the descriptors, so it has no curve per descriptor to print. The curves below were measured from outside: step one descriptor through its range, leave the others as they are in each reaction, and average the change in the prediction. Each was measured on five KANs fitted to different parts of the table. Where the five disagree, the curve is a lookup drawn through a handful of points. Where they agree, it has passed the first of two tests.</p></div>
 </section>
 <figure class="fig l-page" id="f-model">
-  <div class="fh"><span class="fn">fig. 08</span><span class="ft">What each KAN learned, curve by curve</span><code class="run">kan_interpret.accumulated_local_effects_cv</code></div>
+  <div class="fh"><span class="fn">fig. 10</span><span class="ft">What each KAN learned, curve by curve</span><code class="run">kan_interpret.accumulated_local_effects_cv</code></div>
   <div class="ctl"><span class="lab">table</span><span id="fm-pills" role="group" aria-label="Choose a table" style="display:contents"></span></div>
   <p class="formula" id="fm-formula"></p>
   <div class="mgrid">
@@ -516,12 +679,14 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 <div class="txt l-body"><p>With <button class="inl" data-act="model:0">90 ligands</button>, five refits draw the same window. With <button class="inl" data-act="model:1">12</button>, the refits disagree about the shape of most curves, and the model can still name every ligand's average yield. It learned which ligand is which.</p></div>
 
-<section class="sec l-body" id="s6"><span class="no">06</span><h2 class="c3">an equation, taken apart</h2>
-  <p class="claim">The curves become an equation with three parts. Move its inputs.</p>
+<section class="sec l-body" id="s6"><span class="no">07</span><h2>an equation, taken apart</h2>
+  <p class="q"><small>the question</small>What does the short equation for the phosphine table say?</p>
+  <p class="claim">Three things: a level for each coupling, a window of ligand size, and a tent in ligand electronics.</p>
+  <p class="did"><small>what was done</small>The equation the tool chose, split into its three groups of terms, with inputs that can be moved.</p>
   <div class="txt"><p>This is the equation the tool chose for the phosphine table, with its terms gathered into three parts. Each part is one group of descriptors, and each got its own verdict.</p></div>
 </section>
 <figure class="fig l-page" id="f-eq">
-  <div class="fh"><span class="fn">fig. 09</span><span class="ft">Three parts add up to one prediction</span><code class="run">PieceModel(family="binomial").fit(X, y).equation()</code></div>
+  <div class="fh"><span class="fn">fig. 11</span><span class="ft">Three parts add up to one prediction</span><code class="run">PieceModel(family="binomial").fit(X, y).equation()</code></div>
   <div class="ctl"><span class="lab">show</span><button class="pill sm" type="button" id="fe-full" aria-pressed="true">The full equation</button><button class="pill sm" type="button" id="fe-rule" aria-pressed="false">Only its best single rule</button><span class="lab" style="margin-left:10px">try</span><span id="fe-presets" style="display:contents"></span></div>
   <div class="eqline" id="fe-line"></div>
   <div class="parts">
@@ -535,12 +700,16 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 <div class="txt l-body"><p>Only <button class="inl" data-act="eq:full">the size window</button> passed the strict test. Strip the rest away and <button class="inl" data-act="eq:rule">one rule</button> is left, which is the part that held up later.</p></div>
 
-<section class="sec l-body" id="s7"><span class="no">07</span><h2>the ledger</h2>
-  <p class="claim">For every table: which descriptors still help when their own molecule is new?</p>
-  <div class="txt"><p>Read the outlined tiles. They are a component's own descriptors, scored with that component hidden. In red they are name tags. Start with <button class="inl" data-act="ledger:arylation">direct arylation</button>, then compare <button class="inl" data-act="ledger:ligand">the phosphines</button>.</p></div>
+<div class="chap l-body" id="p3"><p class="pk">part III</p><h3>The findings</h3><p>The test was run on five tables. Its one positive result was then checked against data that did not exist when the rule was read, and the method against eleven predictions written beforehand.</p></div>
+
+<section class="sec l-body" id="s7"><span class="no">08</span><h2 class="c2">the ledger</h2>
+  <p class="q"><small>the question</small>Which groups of descriptors still help when their own molecule is new?</p>
+  <p class="claim">In one test of fourteen: the size descriptors of the 90 phosphines.</p>
+  <p class="did"><small>what was done</small>Five tables. Each component was hidden in turn, and each group of descriptors was taken out of the equation to see what it adds.</p>
+  <div class="txt"><p>Each column hides one component, and each tile is what one group of descriptors adds then. Read the outlined tiles first. They are the hidden component's own descriptors, the ones that are supposed to describe the stranger. An outlined tile in red means those descriptors had only been telling the molecules apart. Start with <button class="inl" data-act="ledger:arylation">direct arylation</button>, then compare <button class="inl" data-act="ledger:ligand">the phosphines</button>.</p></div>
 </section>
 <figure class="fig l-page" id="f-ledger">
-  <div class="fh"><span class="fn">fig. 10</span><span class="ft">What each group of descriptors adds, by what is hidden</span><code class="run">ledger.blocks, ledger.verdicts</code></div>
+  <div class="fh"><span class="fn">fig. 12</span><span class="ft">What each group of descriptors adds, by what is hidden</span><code class="run">ledger.blocks, ledger.verdicts</code></div>
   <div class="ctl"><span class="lab">table</span><span id="fl-pills" role="group" aria-label="Choose a table" style="display:contents"></span></div>
   <div class="lgrid">
     <div><div class="mx" id="fl-mx"></div><div class="scale"><span>hurts</span><i></i><span>helps</span><span style="margin-left:8px">skill added by the group</span></div></div>
@@ -549,12 +718,14 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <figcaption>Each tile is the skill one group of descriptors adds when the component in its column is hidden. Outlined tiles are that component's own descriptors. Bracketed numbers are 95 % intervals from deleting one molecule at a time.</figcaption>
 </figure>
 
-<section class="sec l-body" id="s8"><span class="no">08</span><h2 class="c2">one rule that held</h2>
-  <p class="claim">A window of ligand size, read from 90 ligands in 2021 and checked on 23 new ones in 2024.</p>
+<section class="sec l-body" id="s8"><span class="no">09</span><h2 class="c3">one rule that held</h2>
+  <p class="q"><small>the question</small>Does a lesson that passed the strict test hold on ligands published later?</p>
+  <p class="claim">Yes. Of the later ligands' reactions, 74 % were active inside the window and 17 % outside.</p>
+  <p class="did"><small>what was done</small>The window read from the 2021 table was applied, unchanged, to 23 phosphines of a 2024 paper.</p>
   <div class="txt"><p>Size here is the minimum percent buried volume: the share of a sphere around the metal that the ligand fills in its least crowded shape. Step through.</p></div>
 </section>
 <figure class="fig l-page" id="f-window">
-  <div class="fh"><span class="fn">fig. 11</span><span class="ft">Where the active ligands sit</span><code class="run">transfer_ledger(X, y, new_ligand, rule=True)</code></div>
+  <div class="fh"><span class="fn">fig. 13</span><span class="ft">Where the active ligands sit</span><code class="run">transfer_ledger(X, y, new_ligand, rule=True)</code></div>
   <div class="chem"><div><div class="chart" id="fw-rxn"></div><p class="cap">The reaction: an aryl chloride and an aryl boronic acid, coupled by nickel with one of 90 phosphine ligands L.</p></div>
     <div><div class="chart" id="fw-vbur"></div><p class="cap">The measure, as a sketch: the share of a sphere around nickel that one ligand fills. The 2021 paper's explanation is that nickel needs two ligands, so each has to leave room for the other.</p></div></div>
   <div class="steps" role="group" aria-label="Steps">
@@ -570,12 +741,14 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 <div class="txt l-body"><p><button class="inl" data-act="window:3">The window carried.</button> The full equation did not: it scored below a guess of the average on the new ligands (skill −0.20), because one reaction ran better in 2024 than its base rate allowed. The window alone scored +0.26. A rule with one term has less that can go wrong.</p></div>
 
-<section class="sec l-body" id="s9"><span class="no">09</span><h2 class="c3">was the table big enough?</h2>
-  <p class="claim">A no can come from the chemistry, or from the sample.</p>
-  <div class="txt"><p>Two checks tell them apart. The second works by experiment: plant a made-up property of known strength in the real table and count how often the whole analysis finds it.</p></div>
+<section class="sec l-body" id="s9"><span class="no">10</span><h2>was the table big enough?</h2>
+  <p class="q"><small>the question</small>When the test says no, is that the chemistry or too few molecules?</p>
+  <p class="claim">It can be either, and two checks tell them apart.</p>
+  <p class="did"><small>what was done</small>Two checks: whether the molecules differ at all, and how often a planted effect of known strength is found.</p>
+  <div class="txt"><p>The first check asks whether the molecules differ at all once the conditions are known. If knowing which ligand it is adds nothing, no description of the ligand can help. The second works by experiment: plant a made-up property of known strength in the real table, and count how often the whole analysis finds it.</p></div>
 </section>
 <figure class="fig l-page" id="f-size">
-  <div class="fh"><span class="fn">fig. 12</span><span class="ft">Three ways a no can read</span><code class="run">unit_ceiling(X, y, shift); detectable(X, y, shift)</code></div>
+  <div class="fh"><span class="fn">fig. 14</span><span class="ft">Three ways a no can read</span><code class="run">unit_ceiling(X, y, shift); detectable(X, y, shift)</code></div>
   <div class="tree">
     <div class="leaf"><span class="q">the molecules do not differ</span><b>Stop.</b>Once the conditions are known, knowing the ligand adds nothing. No descriptor can help.<span class="ex">outside Ni C-N table: +0.001 [−0.006, +0.008]</span></div>
     <div class="leaf"><span class="q">they differ, but only a huge effect would show</span><b>Add molecules.</b>The table is too small to say anything about weaker effects.<button class="ex" type="button" data-act="size:4">12 arylation ligands: an effect must explain 81 %</button></div>
@@ -591,24 +764,30 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <figcaption>Dots are measured: the share of plantings in which the analysis admitted the planted property. The line is a law fitted to the dots, used to look past the molecules in hand. It is a rough guide. Checked against larger samples it was wrong in both directions.</figcaption>
 </figure>
 
-<section class="sec l-body" id="s10"><span class="no">10</span><h2>eleven predictions</h2>
-  <p class="claim">Written down before the data were opened. Seven held, four failed.</p>
+<section class="sec l-body" id="s10"><span class="no">11</span><h2 class="c2">eleven predictions</h2>
+  <p class="q"><small>the question</small>Does the method hold up on tables it was not built on?</p>
+  <p class="claim">In part. Of eleven predictions written before the data were opened, seven held and four failed.</p>
+  <p class="did"><small>what was done</small>Eleven predictions were committed to the repository, and then scored on tables from outside.</p>
   <div class="txt"><p>Each tile is one prediction, committed to the repository before its table was read. Open any of them.</p></div>
 </section>
 <figure class="fig l-page" id="f-score">
-  <div class="fh"><span class="fn">fig. 13</span><span class="ft">What was predicted, and what was found</span><code class="run">PROSPECTIVE_TEST.md</code></div>
+  <div class="fh"><span class="fn">fig. 15</span><span class="ft">What was predicted, and what was found</span><code class="run">PROSPECTIVE_TEST.md</code></div>
   <div class="board" id="fp-board" role="group" aria-label="Predictions"></div>
   <div class="card" id="fp-card" aria-live="polite"></div>
 </figure>
-<div class="txt l-body"><p>Three of the four failures share a cause that only showed once the yields were read: the nickel C-N table has no activity that depends on the ligand. That became the first check of section 09. The test also exposed a bug in the fit for yes/no outcomes. It was fixed, the four affected predictions were run again, and none changed.</p><p id="s10-more">Seven more predictions were written on December 5. Four are about a second ligand table and are scored in section 13. Three are about a plate that has not been run (section 12).</p></div>
+<div class="txt l-body"><p>Three of the four failures share a cause that only showed once the yields were read: the nickel C-N table has no activity that depends on the ligand. That became the first check of section 10. The test also exposed a bug in the fit for yes/no outcomes. It was fixed, the four affected predictions were run again, and none changed.</p><p id="s10-more">Seven more predictions were written on December 5. Four are about a second ligand table and are scored in section 14. Three are about a plate that has not been run (section 13).</p></div>
 
 
-<section class="sec l-body" id="s11"><span class="no">11</span><h2 class="c2">the field's models</h2>
-  <p class="claim" id="s11-claim">A random forest predicts a hidden ligand better than the equation does.</p>
-  <div class="txt"><p>Chemists already have models for a reaction screen: one threshold in one descriptor, a linear model, a random forest, an explainable boosting machine, a short formula from SISSO. Each went through the test of section 07, on the same hidden molecules as the equation. The test is not new. In 2018 Chuang and Keiser showed that models of the C-N table did nearly as well on random numbers as on descriptors, because shuffled folds score a model on reagents it has already seen.</p></div>
+<div class="chap l-body" id="p4"><p class="pk">part IV</p><h3>Three objections</h3><p>A positive result invites objections. Is the short equation the best model there is? Is the rule really a window? Was it one lucky table? Each was put to the test.</p></div>
+
+<section class="sec l-body" id="s11"><span class="no">12</span><h2 class="c3">the field's models</h2>
+  <p class="q"><small>the question</small>Is the short equation the best forecaster of a hidden molecule?</p>
+  <p class="claim" id="s11-claim">No. A random forest predicts a hidden ligand better than the equation does.</p>
+  <p class="did"><small>what was done</small>Thirteen kinds of model, among them the ones chemists already use, on the same hidden molecules of five tables.</p>
+  <div class="txt"><p>Chemists already have models for a reaction screen: one threshold in one descriptor, a linear model, a random forest, an explainable boosting machine, a short formula from SISSO. Each went through the test of section 08, on the same hidden molecules as the equation. The test is not new. In 2018 Chuang and Keiser showed that models of the C-N table did nearly as well on random numbers as on descriptors, because shuffled folds score a model on reagents it has already seen.</p></div>
 </section>
 <figure class="fig l-page" id="f-field">
-  <div class="fh"><span class="fn">fig. 14</span><span class="ft">Thirteen models, one test</span><code class="run">transfer_ledger(X, y, shifts, models=field_baselines(family))</code></div>
+  <div class="fh"><span class="fn">fig. 16</span><span class="ft">Thirteen models, one test</span><code class="run">transfer_ledger(X, y, shifts, models=field_baselines(family))</code></div>
   <div class="ctl"><span class="lab">table</span><span id="fb-tables" role="group" aria-label="Choose a table" style="display:contents"></span></div>
   <div class="ctl"><span class="lab">hidden</span><span id="fb-shifts" role="group" aria-label="Choose what is hidden" style="display:contents"></span></div>
   <div class="legend"><span class="key"><i class="sw i ring"></i>the equation</span><span class="key"><i class="sw b ring"></i>better than the equation</span><span class="key"><i class="sw ring"></i>not told apart from it</span><span class="key"><i class="sw h ring"></i>worse</span></div>
@@ -616,14 +795,16 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <p class="says" id="fb-says"></p>
   <figcaption>Skill on molecules the model never saw, with 95 % intervals from leaving out one molecule at a time. Rows run from the simplest model to the freest. Each model is compared with the equation on the same held-out reactions, and two models are told apart when the interval of their difference excludes zero. An arrow marks a score left of the scale.</figcaption>
 </figure>
-<div class="txt l-body" id="s11-after"><p><button class="inl" data-act="field:90 phosphines|new ligand">On the 90 phosphines</button>, with a ligand hidden, the random forest scores 0.41 and the curves model 0.42. Each is 0.13 ahead of the equation (0.29), and the interval of that difference excludes zero. The explainable boosting machine, the linear model, SISSO and gradient boosting are not told apart from the equation. One threshold in one descriptor scores 0.05 and the KAN −0.30: the equation beats both.</p><p><button class="inl" data-act="field:90 phosphines|new kind of ligand">Hide a whole kind of ligand</button> and the gap widens. The forest keeps 0.26 and the curves 0.32. The equation chosen for that test has −0.01.</p><p>Across the five tables there are 14 such tests. In 8 of them the best of the field's models beats the equation, in 6 the two are not told apart, and in none does the equation win. The closest it comes is the <button class="inl" data-act="field:Planted control|new substituent">planted control</button>, a table built to follow a short law: the equation scores 0.96, within 0.02 of the best model in both tests.</p><p>A forest is not safe everywhere. <button class="inl" data-act="field:Direct arylation|new ligand">In the direct arylation</button> no model carries to a hidden ligand: there the forest scores −1.18, worse than predicting the average, and the equation 0.01.</p><p>So accuracy is not what the equation offers. It offers size. On the phosphines it has three parts (a base rate for each coupling, a window in ligand size, a tent in ligand electronics), against the forest's 500 trees. Each part can be tested on its own, and section 12 tests one.</p></div>
+<div class="txt l-body" id="s11-after"><p><button class="inl" data-act="field:90 phosphines|new ligand">On the 90 phosphines</button>, with a ligand hidden, the random forest scores 0.41 and the curves model 0.42. Each is 0.13 ahead of the equation (0.29), and the interval of that difference excludes zero. The explainable boosting machine, the linear model, SISSO and gradient boosting are not told apart from the equation. One threshold in one descriptor scores 0.05 and the KAN −0.30: the equation beats both.</p><p><button class="inl" data-act="field:90 phosphines|new kind of ligand">Hide a whole kind of ligand</button> and the gap widens. The forest keeps 0.26 and the curves 0.32. The equation chosen for that test has −0.01.</p><p>Across the five tables there are 14 such tests. In 8 of them the best of the field's models beats the equation, in 6 the two are not told apart, and in none does the equation win. The closest it comes is the <button class="inl" data-act="field:Planted control|new substituent">planted control</button>, a table built to follow a short law: the equation scores 0.96, within 0.02 of the best model in both tests.</p><p>A forest is not safe everywhere. <button class="inl" data-act="field:Direct arylation|new ligand">In the direct arylation</button> no model carries to a hidden ligand: there the forest scores −1.18, worse than predicting the average, and the equation 0.01.</p><p>So accuracy is not what the equation offers. It offers size. On the phosphines it has three parts (a base rate for each coupling, a window in ligand size, a tent in ligand electronics), against the forest's 500 trees. Each part can be tested on its own, and section 13 tests one.</p></div>
 
-<section class="sec l-body" id="s12"><span class="no">12</span><h2 class="c3">the lower edge</h2>
-  <p class="claim">The window has two edges. The lower one rests on seven ligands, and four of them are ordinary phosphines.</p>
-  <div class="txt"><p>The 2021 paper drew one cut near 32 %: a phosphine has to be small enough for two of them to fit on nickel. The equation of section 06 added a second edge at 25.1 %, below which a ligand counts as too small. Does a window predict better than that one cut?</p></div>
+<section class="sec l-body" id="s12"><span class="no">13</span><h2>the lower edge</h2>
+  <p class="q"><small>the question</small>Is the rule really a window, with a lower edge, or a single cut?</p>
+  <p class="claim">Not settled. The lower edge rests on seven ligands, and four of them are ordinary phosphines.</p>
+  <p class="did"><small>what was done</small>One cut was scored against one window on hidden and on later ligands. Then a plate was designed that would settle it.</p>
+  <div class="txt"><p>The 2021 paper drew one cut near 32 %: a phosphine has to be small enough for two of them to fit on nickel. The equation of section 07 added a second edge at 25.1 %, below which a ligand counts as too small. Does a window predict better than that one cut?</p></div>
 </section>
 <figure class="fig l-page" id="f-edge">
-  <div class="fh"><span class="fn">fig. 15</span><span class="ft">One cut, or a window</span><code class="run">ledger.compare("one window", "one cut")</code></div>
+  <div class="fh"><span class="fn">fig. 17</span><span class="ft">One cut, or a window</span><code class="run">ledger.compare("one window", "one cut")</code></div>
   <div class="ctl"><span class="lab">ligands</span><span id="fg-pills" role="group" aria-label="Choose the ligands" style="display:contents"></span></div>
   <div class="legend" id="fg-legend"></div>
   <div class="chart" id="fg-chart"></div>
@@ -632,7 +813,7 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 <div class="txt l-body" id="s12-mid"><p>The two rules disagree most below 25 %. For the seven ligands of 2021 under 25.1 % the cut expects 48 % of the couplings to be active and the window 18 %. The table has 7 active among the 35. Both rules were fitted to those same ligands, so the comparison that counts is on ligands they did not see.</p><p><button class="inl" data-act="edge:0">On hidden ligands of 2021</button> the window is not told apart from the cut: +0.041 [−0.003, +0.086]. <button class="inl" data-act="edge:1">On the 23 later ligands</button> it is better, by 0.08. It stays better by 0.07 when the two small ligands among them are set aside, so that gain comes from the middle of the range and is not evidence for the lower edge.</p><p>The edge is not firmly placed either. It sits at 23.7 % when the rule sees the buried volume alone, anywhere from 21.7 to 24.2 % when one ligand is left out, and at 25.1 % in the full equation. Resampling the 90 ligands gives a window 169 times in 200, a single cut 26 times and no rule 5 times.</p></div>
 <figure class="fig l-page" id="f-plate">
-  <div class="fh"><span class="fn">fig. 16</span><span class="ft">What the lower edge rests on, and the plate that would settle it</span><code class="run">PROSPECTIVE_TEST_2.md: H16, H17, H18</code></div>
+  <div class="fh"><span class="fn">fig. 18</span><span class="ft">What the lower edge rests on, and the plate that would settle it</span><code class="run">PROSPECTIVE_TEST_2.md: H16, H17, H18</code></div>
   <div class="legend"><span class="key"><span class="sq5 obs"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>&nbsp;the five couplings, easiest first: solid where the ligand was active</span><span class="key"><span class="sq5"><i style="background:color-mix(in srgb, var(--ink) 80%, var(--panel))"></i><i style="background:color-mix(in srgb, var(--ink) 25%, var(--panel))"></i></span>&nbsp;the equation's forecast: the stronger the fill, the more likely active</span><span class="key"><span class="sq5"><i style="background:color-mix(in srgb, var(--blue) 90%, var(--panel))"></i><i style="background:color-mix(in srgb, var(--blue) 50%, var(--panel))"></i></span>&nbsp;the forecast with no lower edge</span></div>
   <h4 class="sub4">Measured in 2021: the ligands up to 26.2 %<small id="fq-restn"></small></h4>
   <div class="ligs" id="fq-rest"></div>
@@ -646,9 +827,9 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <div class="preds" id="fq-preds"></div>
   <figcaption id="fq-cap">Plain means three P-C bonds, only carbon, hydrogen and phosphorus, no C=C outside an aromatic ring, no ring of fewer than five atoms, and phosphorus in at most one ring. The equation's forecast uses each candidate's kraken descriptors. The second forecast is the same equation with the buried volume moved to the middle of the window. Candidates are kraken entries not flagged as virtual, with a molar mass of at least 130. Whether each can be bought was not checked, and none has been run.</figcaption>
 </figure>
-<div class="txt l-body" id="s12-after"><p>The first block of fig. 16 shows what the edge rests on. Seven ligands of 2021 lie below 25.1 %. Three of them differ from an ordinary phosphine in more than size (a cage, a triol and an allyl phosphine) and are inactive in every coupling. So are the four unusual ligands just above the edge. The other four are tri-n-alkylphosphines. They are active in 7 of 8 pairs in the two easiest couplings and in none of 12 in the three harder ones, where plain phosphines just inside the window are active in 36 of 51. Three of those twelve fall short of the line by 3 yield points or less, so part of the edge depends on where active is drawn.</p><p>So the lower edge is a statement about the harder couplings, and it comes from four ligands of one family. Seventeen plain phosphines under 25.1 % are in the kraken library and in none of the tables used here, nine of them with an aryl group on phosphorus. For their 51 pairs in the harder couplings the equation expects 2 active, and the same equation without a lower edge 38. In 2000 simulated plates that draw each reaction on its own, the 17 candidates told the two forecasts apart every time, and 8 candidates did in 96.7 % of them at worst. That was too high for 8. A ligand's five outcomes move together: after the equation's forecast the 90 ligands still differ by a standard deviation of 1.39 on the log-odds. Simulated with that dependence (fig. 16b), 8 candidates tell the forecasts apart in 88.2 % of plates at worst, and 12 or more in 99.4 % or above. The three predictions are registered as H16 to H18 and are unchanged; a note dated December 15 records the lower figure. No bench run is planned at this time.</p></div>
+<div class="txt l-body" id="s12-after"><p>The first block of fig. 18 shows what the edge rests on. Seven ligands of 2021 lie below 25.1 %. Three of them differ from an ordinary phosphine in more than size (a cage, a triol and an allyl phosphine) and are inactive in every coupling. So are the four unusual ligands just above the edge. The other four are tri-n-alkylphosphines. They are active in 7 of 8 pairs in the two easiest couplings and in none of 12 in the three harder ones, where plain phosphines just inside the window are active in 36 of 51. Three of those twelve fall short of the line by 3 yield points or less, so part of the edge depends on where active is drawn.</p><p>So the lower edge is a statement about the harder couplings, and it comes from four ligands of one family. Seventeen plain phosphines under 25.1 % are in the kraken library and in none of the tables used here, nine of them with an aryl group on phosphorus. For their 51 pairs in the harder couplings the equation expects 2 active, and the same equation without a lower edge 38. In 2000 simulated plates that draw each reaction on its own, the 17 candidates told the two forecasts apart every time, and 8 candidates did in 96.7 % of them at worst. That was too high for 8. A ligand's five outcomes move together: after the equation's forecast the 90 ligands still differ by a standard deviation of 1.39 on the log-odds. Simulated with that dependence (fig. 18b), 8 candidates tell the forecasts apart in 88.2 % of plates at worst, and 12 or more in 99.4 % or above. The three predictions are registered as H16 to H18 and are unchanged; a note dated December 15 records the lower figure. No bench run is planned at this time.</p></div>
 <figure class="fig l-page tf" id="tf-plate">
-  <div class="fh"><span class="fn">fig. 16b</span><span class="ft">The plate of small phosphines, simulated with and without that dependence</span><span class="run">post hoc · <span data-n="nSim"></span> plates each</span></div>
+  <div class="fh"><span class="fn">fig. 18b</span><span class="ft">The plate of small phosphines, simulated with and without that dependence</span><span class="run">post hoc · <span data-n="nSim"></span> plates each</span></div>
   <div class="two">
     <div class="scheme">
       <svg viewBox="0 0 520 250" style="min-width:420px" role="img" aria-label="Before: each of a ligand's five reactions is drawn on its own from the forecast. Now: one hidden level per ligand shifts all five at once.">
@@ -665,12 +846,14 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <figcaption>With the measured dependence, <span data-n="pl17"></span> of plates with 17 candidates and <span data-n="pl12"></span> with 12 still tell the two forecasts apart. With 8, the fewest the registered rules allow, it is <span data-n="pl8"></span>, not <span data-n="pl8ind"></span>. The registered predictions are unchanged; a note dated December 15 in <code>PROSPECTIVE_TEST_2.md</code> records this, and advises 12 or more candidates.</figcaption>
 </figure>
 
-<section class="sec l-body" id="s13"><span class="no">13</span><h2>a second table</h2>
-  <p class="claim" id="s13-claim">The result repeats on 192 ligands. Three of the four predictions held.</p>
+<section class="sec l-body" id="s13"><span class="no">14</span><h2 class="c2">a second table</h2>
+  <p class="q"><small>the question</small>Was the positive result a property of one table?</p>
+  <p class="claim" id="s13-claim">No. It repeats on 192 ligands, and three of the four predictions held.</p>
+  <p class="did"><small>what was done</small>The same models and the same test on a rhodium hydrogenation screen, with four predictions written first.</p>
   <div class="txt" id="s13-txt"><p>Until now, one table carried the positive result. Kalikadien and co-workers hydrogenated five olefins with 192 chiral ligands on rhodium and computed 36 descriptors for each ligand. That is more ligands than any other table used here, with another metal, another reaction and mostly bidentate ligands. Four predictions were committed to the repository before any model was fitted to it.</p></div>
 </section>
 <figure class="fig l-page" id="f-second">
-  <div class="fh"><span class="fn">fig. 17</span><span class="ft">The same models on 192 hydrogenation ligands</span><code class="run">KAN_Hydrogenation_Ligands.ipynb</code></div>
+  <div class="fh"><span class="fn">fig. 19</span><span class="ft">The same models on 192 hydrogenation ligands</span><code class="run">KAN_Hydrogenation_Ligands.ipynb</code></div>
   <div class="ctl"><span class="lab">outcome</span><span id="fk-target" role="group" aria-label="Choose the outcome" style="display:contents"></span></div>
   <div class="ctl"><span class="lab">hidden</span><span id="fk-shifts" role="group" aria-label="Choose what is hidden" style="display:contents"></span></div>
   <div class="legend"><span class="key"><i class="sw i ring"></i>the equation</span><span class="key"><i class="sw b ring"></i>better than the equation</span><span class="key"><i class="sw ring"></i>not told apart from it</span><span class="key"><i class="sw h ring"></i>worse</span></div>
@@ -681,12 +864,16 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 <div class="txt l-body" id="s13-after"><p>The ligands differ: knowing which ligand it is adds 0.18 of skill on ligands already seen. <button class="inl" data-act="second:act|new ligand">Hide a ligand</button> and the equation scores 0.14 [0.09, 0.20]. The ledger's verdict for the ligand descriptors is <em>transfers</em>. The equation keeps four of them: the charge on rhodium, one octant of the buried volume and two charges on the donor atoms.</p><p>The order of the models repeats too. The random forest scores 0.25, 0.11 ahead of the equation, and the curves 0.18. One threshold scores 0.05 and the KAN −1.03. <button class="inl" data-act="second:act|new kind of ligand">Hide a whole kind of ligand</button> and the equation has nothing left (0.01), while the forest keeps 0.20. That is what the phosphines showed.</p><p>One prediction failed. <button class="inl" data-act="second:ee|new ligand">Selectivity</button> was expected to carry less than activity, and the equation for |ee| scores 0.20 on hidden ligands against 0.14. Its skill comes from the substrates. The substrate terms are worth 0.20 and the ligand terms −0.03, where for activity the ligand terms are worth 0.09. The registered number did not separate the two, so the prediction counts as failed.</p><p>The skills are small. The authors of the table report limited success outside the training domain, and these numbers agree with them. What repeats is the answer of the test: with enough ligands a description of the ligand carries to ligands the model never saw, and the short equation stays behind the forest.</p></div>
 
-<section class="sec l-body" id="s14"><span class="no">14</span><h2 class="c2">the table itself</h2>
-  <p class="claim">Before any descriptor is used, a table already says what kind of thing a molecule is.</p>
+<div class="chap l-body" id="p5"><p class="pk">part V</p><h3>Without a description</h3><p>When no description of a molecule transfers, something else has to stand in for it. This part asks what a table holds before any descriptor is used, and what one measured reaction is worth.</p></div>
+
+<section class="sec l-body" id="s14"><span class="no">15</span><h2 class="c3">the table itself</h2>
+  <p class="q"><small>the question</small>What does a table hold before any descriptor is used?</p>
+  <p class="claim">It already says what kind of thing a molecule is: one number, or two.</p>
+  <p class="did"><small>what was done</small>A model of names only, with a level and a few hidden numbers for each molecule, was fitted to six tables.</p>
   <div class="txt"><p>Every section so far asks what a description of a molecule carries to a molecule the model has not seen. This one uses no description at all. Each molecule gets a level and a few hidden numbers, fitted from the outcomes alone, and scattered cells of the table are hidden and scored. It is matrix factorization, the method of recommender systems, on a reaction table.</p></div>
 </section>
 <figure class="fig l-page tf" id="tf-scheme">
-  <div class="fh"><span class="fn">fig. 18</span><span class="ft">A table written as the sum of simple parts</span></div>
+  <div class="fh"><span class="fn">fig. 20</span><span class="ft">A table written as the sum of simple parts</span></div>
   <div class="scheme">
     <svg viewBox="0 0 760 244" role="img" aria-label="A reaction table equals a mean, plus a level for each ligand, plus a level for each reaction, plus the product of a ligand trait and a reaction loading.">
       <g id="sch-table"></g>
@@ -713,14 +900,14 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <figcaption>A <b>level</b> is what a molecule adds whatever its partners are. A <b>trait</b> lets it do well with some partners and badly with others; the <b>rank</b> is how many traits each molecule gets. Everything is fitted from the outcomes alone, so the model has nothing to say about a molecule with no row in the table. It is not a rung of the ledger.</figcaption>
 </figure>
 <figure class="fig l-page tf" id="tf-hide">
-  <div class="fh"><span class="fn">fig. 19</span><span class="ft">Three ways to hide part of a table, three different questions</span></div>
+  <div class="fh"><span class="fn">fig. 21</span><span class="ft">Three ways to hide part of a table, three different questions</span></div>
   <div class="hide3" id="hide3"></div>
   <div class="legend"><span class="key"><i class="sw t"></i>used for fitting</span><span class="key"><i class="sw o"></i>hidden, then scored</span><span class="key"><i class="sw b"></i>put back: a reaction of the new molecule that was run</span></div>
 </figure>
 <div class="txt l-body"><p class="claim">In its table, a phosphine is one number.</p>
   <p>Levels alone reach a skill of <span class="n" data-n="phosLevels"></span> on hidden cells. Hidden numbers on top add <span class="n" data-n="phosRank"></span>. Sort the table by the fitted level and the reason is visible.</p></div>
 <figure class="fig l-page tf" id="tf-phos">
-  <div class="fh"><span class="fn">fig. 20</span><span class="ft">The 90 phosphines in five couplings, tile by tile</span><span class="run">real table · 450 reactions</span></div>
+  <div class="fh"><span class="fn">fig. 22</span><span class="ft">The 90 phosphines in five couplings, tile by tile</span><span class="run">real table · 450 reactions</span></div>
   <div class="ctl"><span class="lab">Ligands in order of</span><span id="phos-order"></span></div>
   <div class="chart" id="phos-grid"></div>
   <div class="legend"><span class="key"><i class="sw i"></i>active</span><span class="key"><i class="sw t"></i>not active</span><span class="key">rows: the five couplings, from the one most ligands manage to the one fewest do</span></div>
@@ -734,9 +921,9 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <figcaption>The level traces the window in buried volume although no descriptor was used to fit it. Below the window there are few ligands and they are mixed: the lower edge is the weak one, as the main page found. Hover a ligand in either picture.</figcaption>
 </figure>
 <div class="txt l-body"><p class="claim">A hydrogenation ligand's selectivity is two unrelated properties.</p>
-  <p>For |ee|, one hidden number adds <span class="n" data-n="eeRank1"></span> over levels. Sorted by the measured |ee| on SM1 to SM3, the first three rows fade together and the last two do not follow. This is why the |ee| equation of section 13 found nothing in the ligand: no single curve of a descriptor can be good for one family of substrates and silent for the other.</p></div>
+  <p>For |ee|, one hidden number adds <span class="n" data-n="eeRank1"></span> over levels. Sorted by the measured |ee| on SM1 to SM3, the first three rows fade together and the last two do not follow. This is why the |ee| equation of section 14 found nothing in the ligand: no single curve of a descriptor can be good for one family of substrates and silent for the other.</p></div>
 <figure class="fig l-page tf" id="tf-ee">
-  <div class="fh"><span class="fn">fig. 21</span><span class="ft">186 chiral ligands, five substrates: |ee| tile by tile</span><span class="run">real table · 740 pairs</span></div>
+  <div class="fh"><span class="fn">fig. 23</span><span class="ft">186 chiral ligands, five substrates: |ee| tile by tile</span><span class="run">real table · 740 pairs</span></div>
   <div class="ctl"><span class="lab">Ligands in order of their measured mean |ee| on</span><span id="ee-order"></span></div>
   <div class="chart" id="ee-grid"></div>
   <div class="legend"><span class="key"><i class="sw i"></i>|ee| near 1</span><span class="key"><i class="sw t"></i>|ee| near 0</span><span class="key">blank: conversion under 20 %, no |ee|</span></div>
@@ -747,7 +934,7 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   </div>
 </figure>
 <figure class="fig l-page tf" id="tf-fam">
-  <div class="fh"><span class="fn">fig. 22</span><span class="ft">Does one equation per family rescue the descriptors? No.</span><span class="run">post hoc</span></div>
+  <div class="fh"><span class="fn">fig. 24</span><span class="ft">Does one equation per family rescue the descriptors? No.</span><span class="run">post hoc</span></div>
   <div class="two eq">
     <div><p class="sub">Within SM1 to SM3 (<span data-n="famApairs"></span> pairs)</p><div class="chart" id="fam-a"></div></div>
     <div><p class="sub">Within SM4 and SM5 (<span data-n="famBpairs"></span> pairs)</p><div class="chart" id="fam-b"></div></div>
@@ -756,7 +943,7 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 <div class="txt l-body"><p class="claim">Yes/no tables are scales. Yield tables need interactions.</p></div>
 <figure class="fig l-page tf" id="tf-ladder">
-  <div class="fh"><span class="fn">fig. 23</span><span class="ft">Skill on hidden cells from identities alone, as traits are added</span></div>
+  <div class="fh"><span class="fn">fig. 25</span><span class="ft">Skill on hidden cells from identities alone, as traits are added</span></div>
   <div class="ctl"><span class="lab">Table</span><span id="lad-pick"></span></div>
   <div class="two">
     <div><div class="chart" id="lad-chart"></div></div>
@@ -765,12 +952,14 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <figcaption>Every molecule is seen in training; only cells are hidden. Whiskers are 95 % intervals over molecules. For the yields, gradient boosting inside <code>unit_ceiling</code> finds more than a low rank does; for |ee| it finds less. Neither measure contains the other.</figcaption>
 </figure>
 
-<section class="sec l-body" id="s15"><span class="no">15</span><h2 class="c3">describe it, or run it</h2>
+<section class="sec l-body" id="s15"><span class="no">16</span><h2>describe it, or run it</h2>
+  <p class="q"><small>the question</small>When a description does not transfer, what can replace it?</p>
   <p class="claim">Where a description fails, the molecule's first measured reaction replaces it.</p>
+  <p class="did"><small>what was done</small>New molecules were given a few of their own reactions back, and the description was scored against the measurements.</p>
   <div class="txt"><p>The strict test hides a whole molecule and asks its descriptors to do everything. Here k of its reactions are put back and the rest are scored, so a description can be priced in experiments. Both tests are in the package from version 0.4.0: <code>known_rows</code>, and <code>unit_ceiling</code> with <code>partners</code>.</p></div>
 </section>
 <figure class="fig l-page tf" id="tf-reveal">
-  <div class="fh"><span class="fn">fig. 24</span><span class="ft">A new molecule: skill on its other reactions as its own reactions become known</span></div>
+  <div class="fh"><span class="fn">fig. 26</span><span class="ft">A new molecule: skill on its other reactions as its own reactions become known</span></div>
   <div class="ctl"><span class="lab">New molecule</span><span id="rev-pick"></span></div>
   <div class="chart" id="rev-chart"></div>
   <div class="legend"><span class="key"><i class="sw dash"></i>its description alone (the ledger's question), with its 95 % band</span><span class="key"><i class="sw b"></i>no description: identity model (thin dashed: with one trait)</span><span class="key"><i class="sw r"></i>description, plus one level fitted from the known reactions</span><span class="key"><i class="sw i"></i>description, forest refitted with the known reactions</span></div>
@@ -778,28 +967,32 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <figcaption>The known reactions are drawn at random. The models were not compared as pairs on the same rows, so where intervals overlap none is called better. A forest refitted with one to three yes/no outcomes gets worse: it repeats them with certainty.</figcaption>
 </figure>
 <figure class="fig l-page tf" id="tf-first">
-  <div class="fh"><span class="fn">fig. 25</span><span class="ft">Which reaction to run first</span></div>
+  <div class="fh"><span class="fn">fig. 27</span><span class="ft">Which reaction to run first</span></div>
   <div class="ctl"><span class="lab">Table</span><span id="first-pick"></span></div>
   <div class="chart" id="first-chart"></div>
   <figcaption id="first-cap"></figcaption>
 </figure>
-<div class="txt l-body"><p>The same account can be kept in bits. Nothing changes rank; the one new number is how much of a ligand's row of five outcomes is redundant, which is what fig. 16b puts into the plate.</p></div>
+<div class="txt l-body"><p>The same account can be kept in bits. Nothing changes rank; the one new number is how much of a ligand's row of five outcomes is redundant, which is what fig. 18b puts into the plate.</p></div>
 <figure class="fig l-page tf" id="tf-bits">
-  <div class="fh"><span class="fn">fig. 26</span><span class="ft">How many bits about one reaction of a new ligand each source supplies</span></div>
+  <div class="fh"><span class="fn">fig. 28</span><span class="ft">How many bits about one reaction of a new ligand each source supplies</span></div>
   <div class="ctl"><span class="lab">Table</span><span id="bits-pick"></span></div>
   <div class="two">
     <div><div class="chart" id="bits-chart"></div><p class="cap" id="bits-cap"></p></div>
     <div><p class="sub">The one new number: a ligand's row of five outcomes</p><div class="chart" id="ent-chart"></div>
-      <p class="cap">If a ligand's five reactions were unrelated, its row would hold the upper figure. It holds the lower one. The gap is the dependence that fig. 16b puts into the plate.</p></div>
+      <p class="cap">If a ligand's five reactions were unrelated, its row would hold the upper figure. It holds the lower one. The gap is the dependence that fig. 18b puts into the plate.</p></div>
   </div>
 </figure>
 
-<section class="sec l-body" id="s16"><span class="no">16</span><h2>what exists</h2>
+<div class="chap l-body" id="p6"><p class="pk">part VI</p><h3>What exists</h3><p>The inventory, the limits, and the next steps.</p></div>
+
+<section class="sec l-body" id="s16"><span class="no">17</span><h2 class="c2">what exists</h2>
+  <p class="q"><small>the question</small>What is there to use, and what is still open?</p>
   <p class="claim">One package, fourteen notebooks, eleven published tables.</p>
+  <p class="did"><small>what was done</small>An inventory of the tables, what was done with each, what the method cannot do, and what comes next.</p>
   <div class="txt"><p>All of it, the sources of this page included, is on one branch of the group's repository. It is not merged, has no pull request, and is not on PyPI.</p></div>
 </section>
 <figure class="fig l-page" id="f-map">
-  <div class="fh"><span class="fn">fig. 27</span><span class="ft">Every table, and what was done with it</span><code class="run">src/pycse/examples/KAN_*.ipynb</code></div>
+  <div class="fh"><span class="fn">fig. 29</span><span class="ft">Every table, and what was done with it</span><code class="run">src/pycse/examples/KAN_*.ipynb</code></div>
   <div class="mapwrap"><table class="map"><thead><tr><th>table</th><th><span class="lg">read with a KAN</span><span class="sh">KAN</span><small>Dec 2025 to Oct 2026</small></th><th><span class="lg">strict test</span><span class="sh">test</span><small>Oct 28 to Nov 14</small></th><th><span class="lg">field's models</span><span class="sh">field</span><small>Dec 5</small></th><th><span class="lg">sample size</span><span class="sh">size</span><small>Nov 21</small></th><th><span class="lg">predictions</span><span class="sh">predicted</span><small>Nov 21 to Dec 5</small></th></tr></thead><tbody id="fmap-body"></tbody></table></div>
   <div class="legend"><span class="key"><i class="sw i"></i>holds, or recovered</span><span class="key"><i class="sw o"></i>fails, or does not transfer</span><span class="key"><i class="sw" style="background:none;box-shadow:inset 0 0 0 1.5px var(--faint)"></i>measured or registered, no verdict yet</span></div>
   <figcaption>Hover or tap a tile for the notebook and its result.</figcaption>
@@ -810,9 +1003,9 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
       <li>Vouch for a rule under changed bench conditions. The 2024 runs broke the equation and spared the window.</li>
       <li>Decide anything about a component with three to five molecules.</li>
       <li>Find a cause that no descriptor in the table encodes.</li>
-      <li>Forecast a molecule from its identity. The model of section 14 needs at least one measured reaction of it.</li></ul></div>
+      <li>Forecast a molecule from its identity. The model of section 15 needs at least one measured reaction of it.</li></ul></div>
     <div><h3>next</h3><ul>
-      <li>The plate of fig. 16: 12 or more of the small phosphines, four controls, five couplings. The predictions are written. No bench run is planned at this time.</li>
+      <li>The plate of fig. 18: 12 or more of the small phosphines, four controls, five couplings. The predictions are written. No bench run is planned at this time.</li>
       <li>Run it on a reaction table of your own lab that is not among the eleven here, with a few dozen distinct molecules of the component in question: <code>transferledger run table.csv --target yield --group ligand</code>.</li>
       <li>Merge the branch. Version 0.4.0 of the package builds as a wheel and passes its tests in a clean environment.</li>
       <li>Write it up.</li></ul></div>
@@ -820,7 +1013,7 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
 </figure>
 
 <section class="sec l-body" style="margin-top:72px">
-<details class="ref"><summary>words used on this page</summary><dl>
+<details class="ref"><summary>the words of section 01, in technical terms</summary><dl>
   <dt>Skill</dt><dd>The share of the error a model removes on held-out reactions, compared with always predicting the training average. For a yield the error is the squared error. For an active-or-not outcome it is the log loss.</dd>
   <dt>Shuffled test, strict test</dt><dd>Shuffled: reactions go to training or test at random, so every molecule is on both sides. Strict: all reactions of some molecules are held out together.</dd>
   <dt>Verdict</dt><dd>Transfers: the group still improves predictions for a hidden molecule. Does not transfer: it helped on shuffled reactions and hurts on hidden molecules. Undetermined: the interval reaches zero.</dd>
@@ -837,7 +1030,7 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <li>SISSO: Ouyang, Curtarolo, Ahmetcik, Scheffler and Ghiringhelli, <a href="https://doi.org/10.1103/PhysRevMaterials.2.083802" target="_blank" rel="noopener"><em>Phys. Rev. Materials</em> 2018, 2, 083802</a>; TorchSISSO, Muthyala, Sorourifar and Paulson, <a href="https://doi.org/10.1016/j.dche.2024.100198" target="_blank" rel="noopener"><em>Digit. Chem. Eng.</em> 2024, 13, 100198</a>.</li>
 </ul></details>
 <details class="ref"><summary>where the data come from</summary><ul>
-  <li>Phosphines: Newman-Stonebraker et al., <a href="https://doi.org/10.1126/science.abj4213" target="_blank" rel="noopener"><em>Science</em> 2021, 374, 301</a>. Descriptors, and the candidates of fig. 16, from the kraken library: Gensch, Gomes, Friederich et al., <a href="https://doi.org/10.1021/jacs.1c09718" target="_blank" rel="noopener"><em>JACS</em> 2022, 144, 1205</a>.</li>
+  <li>Phosphines: Newman-Stonebraker et al., <a href="https://doi.org/10.1126/science.abj4213" target="_blank" rel="noopener"><em>Science</em> 2021, 374, 301</a>. Descriptors, and the candidates of fig. 18, from the kraken library: Gensch, Gomes, Friederich et al., <a href="https://doi.org/10.1021/jacs.1c09718" target="_blank" rel="noopener"><em>JACS</em> 2022, 144, 1205</a>.</li>
   <li id="src-second">Rhodium hydrogenation: Kalikadien, Valsecchi, van Putten, Maes, Muuronen, Dyubankova, Lefort and Pidko, <a href="https://doi.org/10.1039/D4SC03647F" target="_blank" rel="noopener"><em>Chem. Sci.</em> 2024, 15, 13618</a>; the workbook is at 4TU.ResearchData, <a href="https://doi.org/10.4121/ecbd4b91-c434-4bdf-a0ed-4e9e0fb05e94" target="_blank" rel="noopener">doi 10.4121/ecbd4b91</a>.</li>
   <li>The 2024 phosphines and the palladium reactions: LeSueur, Tao, Doyle and Sigman, <em>Eur. J. Org. Chem.</em> 2024, tables from Zenodo record 15652094.</li>
   <li>C-N coupling: Ahneman, Estrada, Lin, Dreher and Doyle, <em>Science</em> 2018, 360, 186.</li>
@@ -847,7 +1040,7 @@ details.ref dl { margin: 10px 0 4px; } details.ref dt { font-weight: 600; color:
   <li>Outside tables: the Cernak C-N couplings in the Open Reaction Database, a 24-ligand C-H arylation, 8 more alcohols and a nickel borylation.</li>
   <li>House prices: the California housing table that ships with scikit-learn.</li>
 </ul></details>
-<p class="foot">Every number on this page is read from the executed notebooks, except in figs. 04 to 06, which fit miniature models in your browser to one reaction of the table. Fig. 09 evaluates the printed equation at the inputs you choose.</p>
+<p class="foot">Every number on this page is read from the executed notebooks, except in figs. 07 to 09, which fit miniature models in your browser to one reaction of the table. Fig. 11 evaluates the printed equation at the inputs you choose.</p>
 </section>
 </div>
 <div id="tip" hidden></div>
@@ -949,59 +1142,6 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
       if (o && (x > w * 0.66 || y < 60)) S("rect", { x, y, width: sz, height: sz, rx: 2, "fill-opacity": o }, s);
     }
   }
-  redraws.push(draw); draw();
-})();
-
-// ================= fig 01: one reaction table
-(function () {
-  const P = DATA.phos, host = $("#ft-grid"), W = P.window, rows = [...P.reactions].sort((a, b) => b.active - a.active);
-  const n = rows[0].pts.length, lig = DATA.ledger.ligand.shifts[0].models.curves, btns = $$("#f-table .ctl .pill");
-  let mode = "all", first = true;
-  const r = rng(11), cellT = new Set(), colT = new Set();
-  while (cellT.size < 90) cellT.add(Math.floor(r() * n * rows.length));
-  while (colT.size < 18) colT.add(Math.floor(r() * n));
-  const vs = rows[0].pts.map((p) => p[0]);
-  function draw() {
-    host.textContent = "";
-    const w = host.clientWidth, wide = w > 720, gut = wide ? 200 : 0, top = 30, cw = (w - gut) / n, ch = wide ? 24 : 18, gap = cw > 6 ? 1.6 : 0.7;
-    const h = top + rows.length * ch + 42;
-    const s = S("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "The phosphine table as a grid of 450 tiles, one per reaction, shaded by yield" }, host);
-    let k = 0;
-    const i0 = vs.findIndex((x) => x >= W[0]), i1 = vs.length - 1 - [...vs].reverse().findIndex((x) => x <= W[1]);
-    const bx0 = gut + i0 * cw, bx1 = gut + (i1 + 1) * cw - gap;
-    S("path", { class: "br", d: `M${bx0},${top - 5} v-7 H${bx1} v7` }, s);
-    S("text", { class: "s", x: (bx0 + bx1) / 2, y: top - 17, "text-anchor": "middle" }, s).textContent = wide ? "buried volume 25.1 to 31.4 %" : "25.1 to 31.4 %";
-    rows.forEach((R, ri) => {
-      if (wide) S("text", { class: "m", x: gut - 10, y: top + ri * ch + ch / 2 + 4, "text-anchor": "end" }, s).textContent = R.chip;
-      R.pts.forEach((p, c) => {
-        const x = gut + c * cw, y = top + ri * ch, id = ri * n + c;
-        const rect = S("rect", { class: "c", x, y, width: cw - gap, height: ch - gap, rx: 1.5, "fill-opacity": (0.06 + 0.94 * Math.pow(p[1] / 100, 0.8)).toFixed(3) }, s);
-        if (first) rect.setAttribute("style", `animation:pop .45s both;animation-delay:${c * 6}ms`);
-        tipOn(rect, `Buried volume ${p[0]} %, yield ${p[1]} %. ${cap(R.full)}.`);
-        if (mode === "shuf" && cellT.has(id)) S("rect", { class: "t", x: x - 0.4, y: y - 0.4, width: cw - gap + 0.8, height: ch - gap + 0.8, rx: 1.5, "pointer-events": "none", style: `animation-delay:${(k++ * 5)}ms` }, s);
-      });
-    });
-    if (mode === "hide") for (const c of [...colT].sort((a, b) => a - b)) S("rect", { class: "t", x: gut + c * cw - 0.6, y: top - 1, width: cw - gap + 1.2, height: rows.length * ch - gap + 2, rx: 2, "pointer-events": "none", style: `animation-delay:${(k++ * 25)}ms` }, s);
-    const yb = top + rows.length * ch + 4;
-    for (const mark of wide ? [22, 24, 26, 28, 30, 32, 35, 40, 50] : [22, 26, 30, 35, 50]) {
-      const i = vs.findIndex((x) => x >= mark); if (i < 0) continue;
-      S("line", { class: "axis", x1: gut + i * cw, x2: gut + i * cw, y1: yb, y2: yb + 4 }, s);
-      S("text", { x: gut + i * cw, y: yb + 16, "text-anchor": "middle" }, s).textContent = mark;
-    }
-    S("text", { x: w, y: yb + 36, "text-anchor": "end" }, s).textContent = wide ? "90 ligands in order of minimum buried volume (%)" : "90 ligands by buried volume (%)";
-    S("text", { x: 0, y: yb + 36 }, s).textContent = "yield 0";
-    [0, 25, 50, 75, 100].forEach((y, i) => S("rect", { class: "c", x: 44 + i * 11, y: yb + 27, width: 9, height: 9, rx: 1.5, "fill-opacity": (0.06 + 0.94 * Math.pow(y / 100, 0.8)).toFixed(2) }, s));
-    S("text", { x: 44 + 5 * 11 + 3, y: yb + 36 }, s).textContent = "100 %";
-    const act = rows.reduce((a, R) => a + R.pts.filter((p) => p[2]).length, 0);
-    const txt = {
-      all: [String(n * rows.length), `reactions, ${act} of them active. A model's job is to say which.`],
-      shuf: [f2(lig.ref[0]), "skill on reactions held back at random, a fifth at a time. One such draw is outlined. Every ligand is still in the training rows."],
-      hide: [f2(lig.new[0]), "skill on the reactions of hidden ligands, a fifth of the ligands at a time. One such draw is outlined. The model never saw them, and here it still works."],
-    }[mode];
-    $("#ft-big").textContent = txt[0]; $("#ft-lbl").textContent = txt[1]; first = false;
-    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-  }
-  btns.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; draw(); }));
   redraws.push(draw); draw();
 })();
 
@@ -1158,7 +1298,7 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
     R.appendChild(document.createTextNode("five refits call it"));
     for (const sh of f.folds) H("span", "c" + (sh === best ? "" : " x"), nice(sh), R);
     $("#fm-cap").textContent = `${cap(f.comp)} descriptor with ${f.n} distinct values among the ${T.n} ${T.units}. The line is the model's curve, the band the spread of five refits.` +
-      (f.sup && f.n <= 40 ? " Each tick and dot is one distinct value: between them nothing holds the curve." : f.sup ? " The ticks are the 90 ligands. The equation of fig. 09, fitted with splines, puts the same window at 25.1 to 31.4 %." : "");
+      (f.sup && f.n <= 40 ? " Each tick and dot is one distinct value: between them nothing holds the curve." : f.sup ? " The ticks are the 90 ligands. The equation of fig. 11, fitted with splines, puts the same window at 25.1 to 31.4 %." : "");
     const fm = $("#fm-formula"); fm.textContent = "";
     H("b", "", "curve for ", fm); H("i", "", f.name.split(" (")[0], fm); fm.appendChild(document.createTextNode(" = the average change in the prediction as it moves"));
     H("small", "", `The other ${T.nfeat - 1} descriptors stay as they are in each reaction. Of the ${T.nfeat} descriptors, the ${T.features.length} with the largest effect are shown. Select one.`, fm);
@@ -1393,7 +1533,7 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
   });
 })();
 (function () {
-  const links = $$(".bar nav a"), secs = links.map((l) => $(l.getAttribute("href"))); let cur = -2;
+  const links = $$(".bar nav a:not(.x)"), secs = links.map((l) => $(l.getAttribute("href"))); let cur = -2;
   function upd() { let k = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 160) k = i; }); if (k !== cur) { cur = k; links.forEach((l, i) => l.classList.toggle("on", i === k)); } }
   window.addEventListener("scroll", upd, { passive: true }); upd();
 })();
@@ -1472,7 +1612,7 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
     [...board.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === cur)));
     const s = SC[cur]; card.textContent = "";
     H("h4", "", `${s.id}: ${s.short}. ${cap(s.verdict)}.`, card);
-    const dl = H("dl", "", null, card), add = (k, v) => { if (!v) return; H("dt", "", k, dl); H("dd", "", v.replace("the third step of the phosphine figure above", "the third step of fig. 11"), dl); };
+    const dl = H("dl", "", null, card), add = (k, v) => { if (!v) return; H("dt", "", k, dl); H("dd", "", v.replace("the third step of the phosphine figure above", "the third step of fig. 13"), dl); };
     add("Predicted", s.predicted); add("Found", s.found); add("Afterward", s.after);
     if (s.id === "H11") {
       const c = H("div", "ctl", null, card); H("span", "lab", "palladium reaction", c);
@@ -1642,13 +1782,13 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
     const RUNGS = [
       { m: "guess", name: "a guess", n: 1, count: "1 number", sub: "the average",
         text: "Ignores the descriptors. It always answers with the average of the reactions it was fitted on. Every skill on this page is counted from here: 0 is this guess, 1 is a perfect answer." },
-      { m: "rule", name: "one rule", n: 5, count: "5 numbers", sub: "two edges, a width, two levels", code: "transfer_ledger(X, y, shift, rule=True)", more: ["#s8", "Section 08 tests one on new ligands."],
+      { m: "rule", name: "one rule", n: 5, count: "5 numbers", sub: "two edges, a width, two levels", code: "transfer_ledger(X, y, shift, rule=True)", more: ["#s8", "Section 09 tests one on new ligands."],
         text: "One descriptor, and one window or step on it. Here: a ligand inside the window is likely to work, a ligand outside is not. It fits in a sentence, and one new ligand can contradict it." },
-      { m: "equation", name: "an equation", n: 15, count: "15 numbers", sub: "11 weights, 4 for the shapes", code: "PieceModel(family=\"binomial\").fit(X, y)", more: ["#s6", "Section 06 takes this one apart."],
+      { m: "equation", name: "an equation", n: 15, count: "15 numbers", sub: "11 weights, 4 for the shapes", code: "PieceModel(family=\"binomial\").fit(X, y)", more: ["#s6", "Section 07 takes this one apart."],
         text: "A few named shapes, each on one descriptor, weighted and added. A product lets the window count for more in some substrate pairs than in others. This one uses 6 of the 15 columns." },
-      { m: "curves", name: "curves", n: 159, count: "about 160 numbers", sub: "14 heights for each of 11 curves, 5 levels", code: "SplineAdditive(n_knots=12)", more: ["#s3", "Section 03 takes one curve apart."],
+      { m: "curves", name: "curves", n: 159, count: "about 160 numbers", sub: "14 heights for each of 11 curves, 5 levels", code: "SplineAdditive(n_knots=12)", more: ["#s3", "Section 05 takes one curve apart."],
         text: "One free curve for every descriptor. Read each descriptor off its own curve, then add the readings. No formula is assumed, and no two descriptors can act together." },
-      { m: "kan", name: "a KAN", n: 512, count: "512 numbers", sub: "64 curves, 8 numbers each", code: "KAN(layers=(15, 4, 1), grid_size=3)", more: ["#s5", "Section 05 reads four of them."],
+      { m: "kan", name: "a KAN", n: 512, count: "512 numbers", sub: "64 curves, 8 numbers each", code: "KAN(layers=(15, 4, 1), grid_size=3)", more: ["#s5", "Section 06 reads four of them."],
         text: "Curves feeding curves. Every descriptor sends a curve to each of 4 middle sums, and each sum passes through one more curve. The middle layer lets descriptors act together. Without it, a KAN is the curves model." },
       { m: "trees", name: "gradient boosting", n: 9300, count: "up to 9,300 numbers", sub: "300 trees, each up to 15 questions and 16 answers", code: "GradientBoostingClassifier(n_estimators=300, max_depth=4)",
         text: "300 small trees of yes-or-no questions, such as whether the buried volume is below 31 %. Each tree is fitted to the error the earlier ones left, and added at a tenth of its size. With enough of them, every ligand can get an answer of its own." },
@@ -2090,7 +2230,7 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
     for (const [a, b] of lines) { const fall = b < 0.05; S("line", { x1: 40, y1: y1(a), x2: 200, y2: y1(b), stroke: fall ? "var(--red)" : "var(--ink)", "stroke-width": 1.5, "stroke-linecap": "round", opacity: fall ? 0.85 : 1 }, s1); }
     for (const [x, t, anchor] of [[34, "shuffled", "end"], [206, "hidden", "start"]]) S("text", { x, y: 12, "text-anchor": anchor, style: "font:400 9.5px var(--mono);fill:var(--muted)" }, s1).textContent = t;
     const fell = lines.filter((l) => l[1] < 0.05).length;
-    $("#su-1t").textContent = `Often not. Gradient boosting falls to zero or below in ${fell} of ${lines.length} such tests, on five tables.`;
+    $("#su-1t").textContent = `Often not. With whole molecules held back, gradient boosting falls to zero or below in ${fell} of ${lines.length} tests on five tables.`;
     // 2. the test: whole columns of the table are held back
     const s2 = S("svg", vb(240, 84), $("#su-2")), r2 = rng(5), hid = new Set([3, 9, 14, 20]);
     for (let c = 0; c < 24; c++) for (let r = 0; r < 5; r++) S("rect", { x: 1 + c * 10, y: 8 + r * 14, width: 8, height: 12, rx: 1.5, fill: "var(--ink)", "fill-opacity": (0.08 + 0.8 * Math.pow(r2(), 2.2) * (c > 4 && c < 15 ? 1 : 0.25)).toFixed(2) }, s2);
@@ -2103,8 +2243,7 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
     S("path", { d: path(C.grid.map((v, i) => [x3(v), y3(C.pwin[i])])), fill: "none", stroke: "var(--red)", "stroke-width": 1.8 }, s3);
     for (const v of [wa, wb]) S("text", { x: x3(v), y: 84, "text-anchor": "middle", style: "font:400 9.5px var(--mono);fill:var(--muted)" }, s3).textContent = v;
     const h10 = DATA.score.find((s) => s.id === "H10");
-    $("#su-3t").textContent = "Read from 90 ligands screened in 2021. Of 23 ligands published in 2024, 74 % of those inside the window were active and 17 % of those outside."
-      + (NEW.second ? ` On ${NEW.second.ligands} hydrogenation ligands a description of the ligand carried again.` : "");
+    $("#su-3t").textContent = `One. A phosphine works for nickel between ${wa} and ${wb} % buried volume. Read from 90 ligands of 2021, it held on 23 ligands published in 2024.`;
     void h10;
     // 4. the two forecasts for the untested phosphines, couplings 3 to 5 lowest
     const B = NEW.bench, s4 = S("svg", vb(240, 84), $("#su-4")), n4 = B.cand.length, cw = Math.min(6.4, 104 / n4);
@@ -2112,8 +2251,420 @@ window.addEventListener("resize", () => { if (window.innerWidth === lastW) retur
       B.cand.forEach((m, c) => m[k].forEach((v, r) => S("rect", { x: x0 + c * cw, y: 16 + r * 12, width: cw - 1, height: 10.5, rx: 1.2, fill: mix(col, v), stroke: "var(--tile2)", "stroke-width": 0.5 }, s4)));
       S("text", { x: x0, y: 10, style: "font:400 9.5px var(--mono);fill:var(--muted)" }, s4).textContent = text;
     });
-    $("#su-4t").textContent = `${n4} small phosphines that no table has tested would settle it. In the three harder couplings one reading expects ${Math.round(B.expect.eq[1])} active pairs of ${n4 * 3}, the other ${Math.round(B.expect.rival[1])}.`;
   })();
+})();
+
+// ================= the guide: the argument in seven steps, what a score means, the words of the page
+// Everything here explains; no number is new. The tour reads the phosphine table and the scores of the
+// notebooks. The skill figure fits two miniature predictors in the browser, as figs. 07 to 09 do.
+
+// ---- the terms of the page: one dictionary for the list and for the notes on first use
+const TERMS = [
+  ["reaction table", "One row per reaction that was run: which molecules were used, numbers that describe them, and the outcome."],
+  ["component", "One role in the reaction: ligand, substrate, base, solvent, additive. A table holds several molecules for each."],
+  ["descriptor", "A computed number that describes a molecule, such as its buried volume or a partial charge. A model sees descriptors, not names."],
+  ["model", "Anything that turns a row of descriptors into a predicted outcome."],
+  ["lesson", "A statement a model makes about what helps, such as a window in one descriptor. It is what a screen is run to learn."],
+  ["guess", "The forecast that uses no descriptor at all: the average outcome of the reactions the model was fitted on. Every skill is counted from it."],
+  ["error", "How far forecasts fall from measurements. For a yield it is the mean squared miss. For a yes/no outcome it is the log loss, which charges most for a confident wrong answer."],
+  ["skill", "The share of the guess's error that a model removes, on reactions held back. 1 is perfect, 0 is no better than the guess, below 0 is worse than the guess."],
+  ["shuffled test", "Reactions are held back at random. Every molecule still has other reactions among those the model learns from."],
+  ["strict test", "Every reaction of some molecules is held back. The model is scored on molecules it never saw, as at the bench."],
+  ["interval", "The 95 % range of a skill, found by leaving out one molecule at a time and scoring again. Few molecules give a wide interval."],
+  ["group of descriptors", "The descriptors of one component, judged together, because near-duplicates can stand in for each other."],
+  ["what a group adds", "The skill the equation loses when that group of descriptors is taken out and the rest is fitted again."],
+  ["verdict", "Read from the interval of what a group adds on hidden molecules. Above zero: transfers. Below zero: does not transfer. Across zero: undetermined."],
+  ["one rule", "One cut or one window in a single descriptor. The shortest model that is still a lesson."],
+  ["equation", "A few named shapes (a line, a step, a window), each on one descriptor, weighted and added. Each term is one lesson."],
+  ["curves model", "One free curve for every descriptor, added up. No formula is assumed."],
+  ["KAN", "A Kolmogorov-Arnold network: curves feeding curves, so that descriptors can act together."],
+  ["ledger", "The list of verdicts: one for each group of descriptors and each kind of new molecule."],
+  ["registered prediction", "A prediction written into the repository before the data it concerns were opened."],
+  ["hidden molecule", "A molecule whose every reaction was held back while the model was fitted. The model is then scored on it as on a stranger."],
+  ["active", "A reaction that counts as working. In the phosphine table: a yield of at least a quarter of the best yield of its coupling. Other tables state their own threshold."],
+  ["buried volume", "The share of a sphere around the metal that the ligand fills, in percent, taken for the ligand's least crowded shape. A measure of its size."],
+  ["window", "A range of one descriptor inside which the reaction works. It has a lower and an upper edge."],
+  ["tree models", "Random forest and gradient boosting: many decision trees whose answers are combined. They can fit almost any pattern and have no formula to read."],
+  ["ee", "Enantiomeric excess: how far a product is from an equal mixture of its two mirror-image forms. 0 is an equal mixture, 100 % is one form only."],
+];
+const DEF = Object.fromEntries(TERMS);
+
+(function () {
+  // the list
+  const host = $("#terms-list");
+  if (host) for (const [k, v] of TERMS) { const d = H("div", "", null, host); H("dt", "", k, d); H("dd", "", v, d); }
+
+  // a note on the first use of a term in each section: dotted underline, shown on hover, focus or tap
+  const WORDS = [
+    [/\bskills?\b/i, "skill"], [/\b(?:a|the) guess\b/i, "guess"], [/\bshuffled (?:reactions|folds)\b/i, "shuffled test"],
+    [/\bstrict (?:test|check)\b/i, "strict test"], [/\bdescriptors?\b/i, "descriptor"], [/\bcomponents?\b/i, "component"],
+    [/\bintervals?\b/i, "interval"], [/\bverdicts?\b/i, "verdict"], [/\bledger\b/i, "ledger"], [/\bequation\b/i, "equation"],
+    [/\bKANs?\b/, "KAN"], [/\bone rule\b/i, "one rule"], [/\bcurves model\b/i, "curves model"], [/\blessons?\b/i, "lesson"],
+    [/\b(?:hidden|held out|left out)\b/i, "hidden molecule"], [/\bactive\b/i, "active"], [/\bburied volume\b/i, "buried volume"], [/\bwindow\b/i, "window"],
+    [/\b(?:random forest|gradient boosting)\b/i, "tree models"], [/\|ee\||\bee\b/, "ee"], [/\b(?:does not transfer|transfers|undetermined)\b/, "verdict"],
+    [/\bregistered\b/i, "registered prediction"], [/\bgroups? of descriptors\b/i, "group of descriptors"],
+  ];
+  const pop = H("div", "", null, document.body); pop.id = "def"; pop.hidden = true; pop.setAttribute("role", "tooltip");
+  let open = null;
+  function show(el) {
+    open = el; pop.textContent = ""; H("b", "", el.dataset.term, pop); H("span", "", DEF[el.dataset.term], pop);
+    pop.hidden = false;
+    const r = el.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 24);
+    pop.style.width = w + "px";
+    const x = clamp(r.left + r.width / 2 - w / 2, 12, window.innerWidth - w - 12);
+    const h = pop.getBoundingClientRect().height, below = r.bottom + 8 + h < window.innerHeight;
+    pop.style.left = x + "px"; pop.style.top = (below ? r.bottom + 8 : Math.max(8, r.top - h - 8)) + "px";
+  }
+  const hide = () => { open = null; pop.hidden = true; };
+  let left = 0;                                        // at most two notes in a paragraph
+  function mark(node, seen) {
+    if (!left) return;
+    if (node.nodeType === 3) {
+      let text = node.nodeValue, best = null;
+      for (const [re, key] of WORDS) { if (seen.has(key)) continue; const m = re.exec(text); if (m && (!best || m.index < best[0].index)) best = [m, key]; }
+      if (!best) return;
+      const [m, key] = best, after = node.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[0].length);
+      const t = document.createElement("span"); t.className = "term"; t.textContent = m[0]; t.dataset.term = key; t.tabIndex = 0; t.setAttribute("role", "button"); t.setAttribute("aria-label", `${m[0]}: ${DEF[key]}`);
+      after.parentNode.insertBefore(t, after); seen.add(key); if (key === "group of descriptors") seen.add("descriptor"); left--; mark(after, seen);
+    } else if (node.nodeType === 1 && !/^(A|BUTTON|CODE|B|SMALL|svg)$/.test(node.nodeName) && !node.classList.contains("term")) for (const c of [...node.childNodes]) mark(c, seen);
+  }
+  let seen = new Set();
+  for (const el of $$(".l-page > *")) {
+    if (el.matches(".sec")) seen = new Set();          // each section explains its words once
+    if (el.id === "s-score" || el.id === "terms" || el.matches(".chap, .brief, .sum")) { if (el.id === "s-score") seen = new Set(WORDS.map((w) => w[1])); continue; }
+    for (const p of el.matches(".txt") ? $$("p", el) : el.matches(".sec") ? $$(".txt p", el) : $$("figcaption", el)) { left = 2; mark(p, seen); }
+  }
+  document.addEventListener("pointerover", (ev) => { const t = ev.target.closest && ev.target.closest(".term"); if (t) show(t); else if (open && !pop.contains(ev.target)) hide(); });
+  document.addEventListener("focusin", (ev) => { const t = ev.target.closest && ev.target.closest(".term"); if (t) show(t); else hide(); });
+  document.addEventListener("click", (ev) => { const t = ev.target.closest && ev.target.closest(".term"); if (t) show(t); else hide(); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hide(); });
+  window.addEventListener("scroll", hide, { passive: true });
+})();
+
+// ================= the tour: the whole argument on the phosphine table
+(function () {
+  const P = DATA.phos, host = $("#ft-grid"), W = P.window, rows = [...P.reactions].sort((a, b) => b.active - a.active);
+  const n = rows[0].pts.length, vs = rows[0].pts.map((p) => p[0]), inWin = (v) => v >= W[0] && v <= W[1];
+  const L = DATA.ledger.ligand.shifts[0], M = L.models;
+  const lad = NEW.factors && NEW.factors.ladder.find((t) => t.table === "phosphines, active");
+  const r = rng(11), cellT = new Set(), colT = new Set();
+  while (cellT.size < 90) cellT.add(Math.floor(r() * n * rows.length));
+  while (colT.size < 18) colT.add(Math.floor(r() * n));
+  // the lesson counted in the table, and on the ligands published later (active there: a yield of 10 % or more)
+  const c = { in: [0, 0], out: [0, 0], lin: [0, 0], lout: [0, 0] };
+  for (const R of rows) {
+    for (const p of R.pts) { const k = inWin(p[0]) ? c.in : c.out; k[0] += p[2]; k[1]++; }
+    for (const [v, y] of R.new || []) { const k = inWin(v) ? c.lin : c.lout; k[0] += y >= 10 ? 1 : 0; k[1]++; }
+  }
+  const share = (k) => pct(k[0] / k[1]), later = rows.find((R) => R.new && R.new.length).new.length;
+  const act = c.in[0] + c.out[0];
+
+  const stat = (host, big, text) => { const d = H("div", "tstat", null, host); H("b", "", big, d); H("span", "", text, d); };
+  function board(host, hidden) {
+    H("p", "sb-d", "Skill is the share of a blind guess's error that a model removes. 1 is perfect. 0 is no better than always saying the average.", host);
+    const b = H("div", "sb", null, host), head = H("div", "sb-r sb-h", null, b);
+    H("span", "", "skill of", head); H("span", "", "on shuffled reactions", head); H("span", "", "on hidden ligands", head);
+    const list = [["equation", M.equation], ["curves", M.curves], ["gradient boosting", M["gradient boosting"]]];
+    if (lad) list.unshift(["names only, no chemistry", { ref: lad.ranks[0], new: null }]);
+    for (const [name, v] of list) {
+      const row = H("div", "sb-r", null, b); H("span", "sb-n", name, row);
+      for (const [val, cls, on] of [[v.ref, "", true], [v.new, " h", hidden]]) {
+        const cell = H("span", "sb-c" + cls, null, row);
+        if (!on) { H("em", "", "?", cell); continue; }
+        if (!val) { H("em", "", "no answer", cell); continue; }
+        H("i", "", null, H("span", "trk", null, cell)).style.width = (clamp(val[0], 0, 0.62) / 0.62 * 100).toFixed(1) + "%"; H("b", "", f2(val[0]), cell);
+      }
+    }
+  }
+  const NICE = { "ligand sterics": "Size of the ligand", "ligand electronics": "Electronics of the ligand", "substrate pair": "Which coupling it is" };
+  const STEPS = [
+    { k: "A screen", h: "Ninety ligands, five couplings, 450 reactions.",
+      p: "Each phosphine ligand was tried in five nickel-catalyzed Suzuki couplings. One tile is one reaction, and a darker tile is a higher yield. The ligands run from small on the left to bulky on the right.",
+      x: (e) => { stat(e, String(n * rows.length), "reactions in the table"); stat(e, String(act), "of them count as active: the yield reaches a quarter of the best yield of its coupling"); } },
+    { k: "A lesson", h: "A model fitted to the table says where the active ligands are.",
+      p: `It says: a ligand works when its buried volume, a measure of its size, lies between ${W[0]} and ${W[1]} %. A statement of this kind is what a screen is run to learn. This page calls it a lesson.`,
+      x: (e) => { stat(e, share(c.in), "of the reactions inside the window are active"); stat(e, share(c.out), "of those outside"); } },
+    { k: "The question", h: "Will the lesson hold for a ligand that is not in the table?",
+      p: "The next ligand has not been run. A model can describe the 90 ligands it has seen very well and still be wrong about the 91st. The goal of this page is to tell which lessons deserve trust before that ligand is run.",
+      x: (e) => { const a = H("div", "tcase", null, e); H("b", "", "If the model learned why ligands work,", a); H("span", "", "the lesson holds for the next one.", a);
+        const b = H("div", "tcase", null, e); H("b", "", "If it learned which ligands work,", b); H("span", "", "it has nothing to say about the next one.", b); } },
+    { k: "The usual check", h: "Hold back reactions at random. Every ligand stays in view.",
+      p: "A fifth of the reactions is held back, the model is fitted to the rest and predicts the ones held back. The outlined tiles are one such draw. Each of their ligands still has other reactions in the fit, so a model can pass by remembering ligands. One that is given only the ligands' names scores as high as the best of the others.",
+      x: (e) => board(e, false) },
+    { k: "The strict check", h: "Hold back whole ligands. Now the model meets strangers.",
+      p: "Every reaction of a fifth of the ligands is held back, which is the situation at the bench. The names-only model has no answer. What the others keep is what they learned from the descriptors. With 90 ligands they keep most of it. In most tables they do not.",
+      x: (e) => board(e, true) },
+    { k: "A verdict", h: "Take one lesson out and score again.",
+      p: `Without the size descriptors the equation loses ${f2(L.cells["ligand sterics"][0])} of skill on hidden ligands, and the interval stays above zero. So the lesson about size gets the verdict "transfers". Every group of descriptors in every table is judged this way, and the list of verdicts is the ledger.`,
+      x: (e) => { const hd = H("div", "tver tv-h", null, e); H("span", "", "group of descriptors", hd); H("span", "", "skill it adds, ligands hidden", hd); H("span", "", "verdict", hd);
+        for (const [name, v] of Object.entries(L.cells)) { const d = H("div", "tver", null, e); H("b", "", NICE[name] || cap(name), d); H("span", "", sci(v), d); H("span", "pillv " + (v[3] === "transfers" ? "yes" : v[3] === "does not transfer" ? "no" : ""), v[3], d); } } },
+    { k: "New ligands", h: `${later} phosphines published three years later.`,
+      p: `They are not among the 90, and were run in two of the five couplings. The window was applied to them unchanged, and the prediction had been written down first. The red-edged tiles are those ligands, placed where their size puts them.`,
+      x: (e) => { stat(e, share(c.lin), `of their ${c.lin[1]} reactions inside the window were active`); stat(e, share(c.lout), `of the ${c.lout[1]} outside`); } },
+  ];
+  let step = 0, first = true;
+  const sbar = $("#ft-steps");
+  STEPS.forEach((s, i) => { const b = H("button", "", null, sbar); b.type = "button"; H("small", "", "STEP " + (i + 1), b); H("b", "", s.k, b); b.addEventListener("click", () => go(i)); });
+  function draw() {
+    host.textContent = "";
+    const w = host.clientWidth, wide = w > 720, gut = wide ? 200 : 0, ghost = wide ? 46 : 22, top = 30, cw = (w - gut - ghost) / n, ch = wide ? 24 : 18, gap = cw > 6 ? 1.6 : 0.7;
+    const h = top + rows.length * ch + 42, s = S("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "The phosphine table as a grid of 450 tiles, one per reaction, shaded by yield" }, host);
+    const lesson = step === 1 || step === 2 || step >= 5, dimOut = step === 1 || step === 5, laterOn = step === 6;
+    const i0 = vs.findIndex((x) => x >= W[0]), i1 = vs.length - 1 - [...vs].reverse().findIndex((x) => x <= W[1]);
+    const bx0 = gut + i0 * cw, bx1 = gut + (i1 + 1) * cw - gap;
+    if (lesson) {
+      S("path", { class: "br", d: `M${bx0},${top - 5} v-7 H${bx1} v7` }, s);
+      S("text", { class: "s", x: (bx0 + bx1) / 2, y: top - 17, "text-anchor": "middle" }, s).textContent = wide ? `buried volume ${W[0]} to ${W[1]} %` : `${W[0]} to ${W[1]} %`;
+    }
+    let k = 0;
+    rows.forEach((R, ri) => {
+      const has = R.new && R.new.length;
+      if (wide) S("text", { class: "m" + (laterOn && has ? " s" : ""), x: gut - 10, y: top + ri * ch + ch / 2 + 4, "text-anchor": "end", opacity: laterOn && !has ? 0.45 : 1 }, s).textContent = R.chip;
+      R.pts.forEach((p, ci2) => {
+        const x = gut + ci2 * cw, y = top + ri * ch, id = ri * n + ci2;
+        let o = 0.06 + 0.94 * Math.pow(p[1] / 100, 0.8);
+        if (laterOn) o *= has ? 0.3 : 0.14; else if (dimOut && !inWin(p[0])) o *= 0.45;
+        const rect = S("rect", { class: "c", x, y, width: cw - gap, height: ch - gap, rx: 1.5, "fill-opacity": o.toFixed(3) }, s);
+        if (first) rect.setAttribute("style", `animation:pop .45s both;animation-delay:${ci2 * 6}ms`);
+        tipOn(rect, `Buried volume ${p[0]} %, yield ${p[1]} %. ${cap(R.full)}.`);
+        if (step === 3 && cellT.has(id)) S("rect", { class: "t", x: x - 0.4, y: y - 0.4, width: cw - gap + 0.8, height: ch - gap + 0.8, rx: 1.5, "pointer-events": "none", style: `animation-delay:${(k++ * 5)}ms` }, s);
+      });
+      if (laterOn && has) {
+        let slot = -1;
+        for (const [v, yv, name] of [...R.new].sort((a, b) => a[0] - b[0])) {
+          slot = Math.max(slot + 1, vs.filter((x) => x < v).length - 0.5);
+          const x = gut + slot * cw, y = top + ri * ch;
+          const t = S("rect", { class: "nw", x, y, width: cw - gap, height: ch - gap, rx: 1.5, "fill-opacity": (0.06 + 0.94 * Math.pow(Math.min(yv, 100) / 100, 0.8)).toFixed(3), style: `animation-delay:${(k++ * 30)}ms` }, s);
+          tipOn(t, `${name}, published in 2024: buried volume ${v} %, yield ${yv} %.`);
+        }
+      }
+    });
+    if (step === 4) for (const col of [...colT].sort((a, b) => a - b)) S("rect", { class: "t", x: gut + col * cw - 0.6, y: top - 1, width: cw - gap + 1.2, height: rows.length * ch - gap + 2, rx: 2, "pointer-events": "none", style: `animation-delay:${(k++ * 25)}ms` }, s);
+    if (step === 2) {                                   // the ligand nobody has run
+      const gx = gut + n * cw + (wide ? 16 : 6), gw = Math.max(cw - gap, wide ? 12 : 8);
+      rows.forEach((R, ri) => S("rect", { class: "gh", x: gx, y: top + ri * ch, width: gw, height: ch - gap, rx: 1.5, style: `animation-delay:${ri * 70}ms` }, s));
+      S("text", { class: "s", x: gx + gw / 2, y: top - 8, "text-anchor": "middle" }, s).textContent = "?";
+    }
+    const yb = top + rows.length * ch + 4;
+    for (const mark of wide ? [22, 24, 26, 28, 30, 32, 35, 40, 50] : [22, 26, 30, 35, 50]) {
+      const i = vs.findIndex((x) => x >= mark); if (i < 0) continue;
+      S("line", { class: "axis", x1: gut + i * cw, x2: gut + i * cw, y1: yb, y2: yb + 4 }, s);
+      S("text", { x: gut + i * cw, y: yb + 16, "text-anchor": "middle" }, s).textContent = mark;
+    }
+    S("text", { x: w, y: yb + 36, "text-anchor": "end" }, s).textContent = wide ? "90 ligands in order of minimum buried volume (%)" : "90 ligands by buried volume (%)";
+    S("text", { x: 0, y: yb + 36 }, s).textContent = "yield 0";
+    [0, 25, 50, 75, 100].forEach((y, i) => S("rect", { class: "c", x: 44 + i * 11, y: yb + 27, width: 9, height: 9, rx: 1.5, "fill-opacity": (0.06 + 0.94 * Math.pow(y / 100, 0.8)).toFixed(2) }, s));
+    S("text", { x: 44 + 5 * 11 + 3, y: yb + 36 }, s).textContent = "100 %";
+    first = false;
+  }
+  function go(i) {
+    step = clamp(i, 0, STEPS.length - 1);
+    const st = STEPS[step];
+    [...sbar.children].forEach((b, j) => { b.setAttribute("aria-pressed", String(j === step)); b.classList.toggle("done", j < step); });
+    $("#ft-k").textContent = `step ${step + 1} of ${STEPS.length}`; $("#ft-h").textContent = st.h; $("#ft-p").textContent = st.p;
+    const x = $("#ft-x"); x.textContent = ""; st.x(x);
+    $("#ft-prev").disabled = step === 0; $("#ft-next").textContent = step === STEPS.length - 1 ? "Start again" : "Next step";
+    draw();
+  }
+  $("#ft-prev").addEventListener("click", () => go(step - 1));
+  $("#ft-next").addEventListener("click", () => go(step === STEPS.length - 1 ? 0 : step + 1));
+  sbar.addEventListener("keydown", (ev) => { if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { go(step + (ev.key === "ArrowRight" ? 1 : -1)); sbar.children[step].focus(); ev.preventDefault(); } });
+  redraws.push(draw); go(0);
+})();
+
+// ================= what skill measures: hidden ligands, the guess, a model, and the share of the error removed
+(function () {
+  const R = DATA.phos.reactions.find((q) => q.roman === "II") || DATA.phos.reactions[0], pts = R.pts, n = pts.length, host = $("#sk-chart");
+  const KINDS = [
+    { id: "guess", label: "The guess itself", say: "the guess" },
+    { id: "near", label: "Copy the most similar ligand", say: "copying" },
+    { id: "rule", label: "One rule: a window of size", say: "the rule" },
+  ];
+  let seed = 4, round = 0, kind = 2, shown = new Set([0]);
+  const mean = (a) => a.reduce((u, v) => u + v, 0) / a.length;
+  function folds() {
+    const r = rng(seed), idx = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return [0, 1, 2, 3, 4].map((k) => idx.filter((_, i) => i % 5 === k));
+  }
+  function fitRule(tr) {                              // the window on buried volume that leaves the least squared error
+    const xs = [...new Set(tr.map((i) => pts[i][0]))].sort((a, b) => a - b), cuts = xs.slice(1).map((v, i) => (v + xs[i]) / 2);
+    const ord = [...tr].sort((a, b) => pts[a][0] - pts[b][0]), ys = ord.map((i) => pts[i][1]), xo = ord.map((i) => pts[i][0]);
+    const c1 = [0], c2 = [0]; ys.forEach((y, i) => { c1.push(c1[i] + y); c2.push(c2[i] + y * y); });
+    const pos = cuts.map((cut) => xo.findIndex((x) => x > cut)), N = ys.length;
+    let best = null;
+    for (let a = 0; a < cuts.length; a++) for (let b = a + 1; b < cuts.length; b++) {
+      const i = pos[a], j = pos[b], ni = j - i, no = N - ni; if (ni < 3 || no < 3) continue;
+      const si = c1[j] - c1[i], so = c1[N] - si, sse = c2[N] - si * si / ni - so * so / no;
+      if (!best || sse < best.sse) best = { sse, a: cuts[a], b: cuts[b], hi: si / ni, lo: so / no };
+    }
+    return best;
+  }
+  function run(k, hid) {
+    const set = new Set(hid), tr = [...Array(n).keys()].filter((i) => !set.has(i)), g = mean(tr.map((i) => pts[i][1]));
+    let f, rule = null;
+    if (k === "guess") f = () => g;
+    else if (k === "near") f = (x) => { let b = tr[0]; for (const i of tr) if (Math.abs(pts[i][0] - x) < Math.abs(pts[b][0] - x)) b = i; return pts[b][1]; };
+    else { rule = fitRule(tr); f = (x) => (x > rule.a && x < rule.b ? rule.hi : rule.lo); }
+    const pred = hid.map((i) => f(pts[i][0]));
+    const sg2 = hid.reduce((u, i) => u + (pts[i][1] - g) ** 2, 0), sm = hid.reduce((u, i, j) => u + (pts[i][1] - pred[j]) ** 2, 0);
+    return { g, pred, rule, sg: sg2, sm, eg: sg2 / hid.length, em: sm / hid.length, skill: 1 - sm / sg2, ntr: tr.length };
+  }
+  function draw() {
+    const F5 = folds(), hid = F5[round], K = KINDS[kind], res = F5.map((h) => run(K.id, h)), cur = res[round], set = new Set(hid);
+    const F = frame(host, { h: 330, x: [20, 46], y: [0, 100], yt: [0, 25, 50, 75, 100], xt: [20, 25, 30, 35, 40, 45], xlab: "minimum buried volume of the ligand (%)", ylab: "yield (%)", mr: 16, label: "Yield against ligand size, with the hidden ligands, the guess and a model's forecasts" });
+    const cx = (v) => F.sx(Math.min(v, 46));
+    pts.forEach((p, i) => { if (!set.has(i)) S("circle", { class: "d f", cx: cx(p[0]), cy: F.sy(p[1]), r: 3 }, F.s); });
+    S("line", { class: "gl", x1: F.m.l, x2: F.w - F.m.r, y1: F.sy(cur.g), y2: F.sy(cur.g) }, F.s);
+    S("text", { class: "halo s", x: F.w - F.m.r - 4, y: F.sy(cur.g) - 7, "text-anchor": "end" }, F.s).textContent = `the guess, ${Math.round(cur.g)} %`;
+    if (cur.rule) {
+      const q = cur.rule;
+      S("path", { class: "ln r", d: path([[F.m.l, F.sy(q.lo)], [F.sx(q.a), F.sy(q.lo)], [F.sx(q.a), F.sy(q.hi)], [F.sx(q.b), F.sy(q.hi)], [F.sx(q.b), F.sy(q.lo)], [F.w - F.m.r, F.sy(q.lo)]]) }, F.s);
+    }
+    hid.forEach((i, j) => {
+      const p = pts[i], x = cx(p[0]), y = F.sy(p[1]);
+      S("line", { class: "ms g", x1: x - 2.5, x2: x - 2.5, y1: y, y2: F.sy(cur.g) }, F.s);
+      if (K.id !== "guess") {
+        S("line", { class: "ms r", x1: x + 2.5, x2: x + 2.5, y1: y, y2: F.sy(cur.pred[j]) }, F.s);
+        if (K.id === "near") S("line", { class: "ln r", x1: x - 3, x2: x + 8, y1: F.sy(cur.pred[j]), y2: F.sy(cur.pred[j]) }, F.s);
+      }
+    });
+    hid.forEach((i, j) => dot(F, Math.min(pts[i][0], 46), pts[i][1], "a", `Hidden ligand: buried volume ${pts[i][0]} %, measured yield ${pts[i][1]} %. The guess says ${Math.round(cur.g)} %` + (K.id === "guess" ? "." : `, ${K.id === "near" ? "its nearest neighbor gave" : "the rule says"} ${Math.round(cur.pred[j])} %.`), 5));
+    // the arithmetic
+    const m = $("#sk-math"); m.textContent = "";
+    const top = Math.max(cur.eg, cur.em);
+    for (const [name, e, cls] of [["the guess misses by", cur.eg, "g"], [K.id === "guess" ? "the guess misses by" : cap(K.say) + " misses by", cur.em, "r"]]) {
+      const row = H("div", "er", null, m); H("span", "", name, row);
+      const bar = H("span", "eb", null, row); H("i", cls, null, bar).style.width = (e / top * 100).toFixed(1) + "%";
+      H("b", "", Math.round(e).toLocaleString("en-US"), row); H("small", "", `mean squared miss, or about ${Math.round(Math.sqrt(e))} points of yield per ligand`, row);
+    }
+    const eq = H("p", "sk-eq", null, m);
+    eq.append("skill = 1 − "); H("i", "r", Math.round(cur.em).toLocaleString("en-US"), eq); eq.append(" / "); H("i", "g", Math.round(cur.eg).toLocaleString("en-US"), eq); eq.append(" = "); H("b", "", f2(cur.skill), eq);
+    const says = K.id === "guess" ? "The guess removes none of its own error. By definition its skill is 0."
+      : cur.skill > 0.005 ? `${cap(K.say)} removes ${Math.round(cur.skill * 100)} % of the guess's error on these ${hid.length} ligands.`
+      : cur.skill < -0.005 ? `${cap(K.say)} misses by more than the guess does. Saying the average would have been the better forecast for these ${hid.length} ligands.`
+      : `${cap(K.say)} does no better than the guess on these ${hid.length} ligands.`;
+    H("p", "sk-say", says, m);
+    // the five rounds on the scale of skill
+    const st = $("#sk-strip"); st.textContent = "";
+    const w = Math.max(240, st.clientWidth), h = 74, lo = -1, x = (v) => 14 + (clamp(v, lo, 1) - lo) / (1 - lo) * (w - 28);
+    const s = S("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "The skill of each round on a scale from below zero to one" }, st);
+    S("line", { class: "axis", x1: x(lo), x2: x(1), y1: 30, y2: 30 }, s);
+    for (const [v, t] of [[-1, "−1"], [-0.5, "−0.5"], [0, "0: the guess"], [0.5, "0.5"], [1, "1: perfect"]]) {
+      S("line", { class: v === 0 ? "zero" : "axis", x1: x(v), x2: x(v), y1: v === 0 ? 14 : 26, y2: 34 }, s);
+      S("text", { class: v === 0 || v === 1 ? "s" : "", x: x(v), y: 50, "text-anchor": v === 1 ? "end" : v === -1 ? "start" : "middle" }, s).textContent = t;
+    }
+    S("text", { x: x(-0.5), y: 66, "text-anchor": "middle" }, s).textContent = w > 520 ? "worse than the guess" : "worse";
+    S("text", { x: x(0.5), y: 66, "text-anchor": "middle" }, s).textContent = w > 520 ? "better than the guess" : "better";
+    res.forEach((q, i) => { if (!shown.has(i)) return;
+      const off = q.skill < lo, g = S("g", {}, s);
+      if (off) S("path", { d: `M${x(lo) - 9},30 l8,-5 v10 z`, fill: i === round ? "var(--red)" : "var(--faint)" }, g);
+      else S("circle", { cx: x(q.skill), cy: 30, r: i === round ? 6.5 : 4.5, fill: i === round ? "var(--red)" : "var(--faint)", stroke: "var(--panel)", "stroke-width": 1.5 }, g);
+      tipOn(g, `Round ${i + 1}: skill ${f2(q.skill)}`); });
+    const all = shown.size === 5, pooled = 1 - res.reduce((u, q) => u + q.sm, 0) / res.reduce((u, q) => u + q.sg, 0);
+    if (all) { tipOn(S("path", { d: `M${x(pooled)},22 l6,-9 h-12 z`, fill: "var(--ink)" }, s), `All five rounds pooled: skill ${f2(pooled)}`); S("text", { class: "s", x: x(pooled), y: 9, "text-anchor": "middle" }, s).textContent = "all five"; }
+    $("#sk-round").textContent = all ? `All five rounds: every ligand has been hidden once. Pooled, the skill is ${f2(pooled)}. The rounds ran from ${f2(Math.min(...res.map((q) => q.skill)))} to ${f2(Math.max(...res.map((q) => q.skill)))}.`
+      : `Round ${round + 1} of 5: ${hid.length} ligands hidden, skill ${f2(cur.skill)}. Hide the next fifth and the number changes.`;
+    $("#sk-next").textContent = all ? "Shuffle the ligands and start again" : "Hide the next fifth";
+    press($("#sk-kinds"), kind);
+  }
+  pills($("#sk-kinds"), KINDS, kind, (i) => { kind = i; draw(); });
+  $("#sk-next").addEventListener("click", () => { if (shown.size === 5) { seed++; round = 0; shown = new Set([0]); } else { round = (round + 1) % 5; shown.add(round); } draw(); });
+  redraws.push(draw); draw();
+  // for scale: three results of the study
+  const A = DATA.ledger.arylation.shifts[0].models["gradient boosting"], E = DATA.ledger.ligand.shifts[0].models.equation;
+  const ex = $("#sk-real");
+  for (const [v, t] of [[A.ref[0], "gradient boosting on shuffled reactions of the direct arylation table"], [E.new[0], "the equation on hidden phosphines"], [A.new[0], "the same gradient boosting on a hidden ligand of the direct arylation table"]]) { const d = H("div", "", null, ex); H("b", "", f2(v), d); H("span", "", t, d); }
+})();
+
+// ================= from a score to a verdict: the rule of the package, on a handle that can be dragged
+(function () {
+  const host = $("#vd-chart"), LO = -1.3, HI = 0.6, TOL = 0.005;
+  const T = DATA.ledger, cell = (t, s, b) => T[t].shifts.find((q) => q.name === s).cells[b];
+  const CASES = [
+    { label: "Size, 90 phosphines", v: cell("ligand", "new ligand", "ligand sterics"), say: "the size descriptors of the ligand, 90 ligands hidden in turn" },
+    { label: "Electronics, 90 phosphines", v: cell("ligand", "new ligand", "ligand electronics"), say: "the electronic descriptors of the ligand, the same 90 ligands" },
+    { label: "Alcohol, 37 alcohols", v: cell("deoxyf", "new alcohol", "alcohol"), say: "the descriptors of the alcohol in the deoxyfluorination table" },
+    { label: "Base, 3 bases", v: cell("buchwald", "new base", "base"), say: "the descriptors of the base in the C-N coupling table, which has three bases" },
+  ];
+  let p = CASES[0].v[0], lo = CASES[0].v[1], hi = CASES[0].v[2], cur = 0, drag = null, geo = null;
+  const side = () => (lo > 0 && p >= TOL ? "transfers" : hi < 0 && p <= -TOL ? "does not transfer" : "undetermined");
+  for (const c of CASES) console.assert(c.v[3] === (c.v[1] > 0 && c.v[0] >= TOL ? "transfers" : c.v[2] < 0 && c.v[0] <= -TOL ? "does not transfer" : "undetermined"), "verdict rule", c.label);
+  function draw() {
+    host.textContent = "";
+    const w = Math.max(260, host.clientWidth), h = 190, ml = 12, mr = 12, x = (v) => ml + (clamp(v, LO, HI) - LO) / (HI - LO) * (w - ml - mr), inv = (px) => LO + (px - ml) / (w - ml - mr) * (HI - LO);
+    const s = S("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "group", "aria-label": "An effect and its interval on an axis of skill, with the verdict it gets" }, host), v = side();
+    geo = { x, inv };
+    const col = v === "transfers" ? "var(--ink)" : v === "does not transfer" ? "var(--red)" : "var(--faint)";
+    S("rect", { x: x(LO), y: 44, width: x(0) - x(LO), height: 86, fill: "var(--red)", opacity: 0.05 }, s);
+    S("rect", { x: x(0), y: 44, width: x(HI) - x(0), height: 86, fill: "var(--ink)", opacity: 0.045 }, s);
+    S("text", { class: "m", x: x(LO) + 4, y: 60 }, s).textContent = w > 560 ? "the group makes forecasts worse" : "worse";
+    S("text", { class: "m", x: x(HI) - 4, y: 60, "text-anchor": "end" }, s).textContent = w > 560 ? "the group makes forecasts better" : "better";
+    S("line", { class: "zero", x1: x(0), x2: x(0), y1: 36, y2: 136 }, s);
+    S("line", { class: "axis", x1: x(LO), x2: x(HI), y1: 136, y2: 136 }, s);
+    for (const t of [-1, -0.5, 0, 0.5]) { S("line", { class: "axis", x1: x(t), x2: x(t), y1: 136, y2: 140 }, s); S("text", { x: x(t), y: 154, "text-anchor": "middle" }, s).textContent = minus(t); }
+    S("text", { x: (x(LO) + x(HI)) / 2, y: 176, "text-anchor": "middle" }, s).textContent = w > 560 ? "skill the group of descriptors adds, with its molecules hidden" : "skill the group adds, molecules hidden";
+    S("line", { x1: x(lo), x2: x(hi), y1: 96, y2: 96, stroke: col, "stroke-width": 3, "stroke-linecap": "round" }, s);
+    if (lo < LO) S("path", { d: `M${x(LO) - 1},96 l9,-6 v12 z`, fill: col }, s);
+    for (const [k, val] of [["lo", lo], ["hi", hi]]) {
+      if (val < LO) continue;
+      S("line", { x1: x(val), x2: x(val), y1: 84, y2: 108, stroke: col, "stroke-width": 3, "stroke-linecap": "round" }, s);
+      S("rect", { class: "grab", x: x(val) - 14, y: 72, width: 28, height: 48, "data-k": k, tabindex: 0, role: "slider", "aria-label": k === "lo" ? "Lower end of the interval" : "Upper end of the interval", "aria-valuemin": LO, "aria-valuemax": HI, "aria-valuenow": val.toFixed(2) }, s);
+    }
+    S("circle", { cx: x(p), cy: 96, r: 8, fill: col, stroke: "var(--panel)", "stroke-width": 2 }, s);
+    S("rect", { class: "grab", x: x(p) - 13, y: 80, width: 26, height: 32, "data-k": "p", tabindex: 0, role: "slider", "aria-label": "The effect", "aria-valuemin": LO, "aria-valuemax": HI, "aria-valuenow": p.toFixed(2) }, s);
+    S("text", { class: "s", x: clamp(x(p), 70, w - 70), y: 30, "text-anchor": "middle" }, s).textContent = `${sg(p)} [${sg(lo)}, ${sg(hi)}]`;
+    const out = $("#vd-out"); out.textContent = "";
+    H("span", "pillv big " + (v === "transfers" ? "yes" : v === "does not transfer" ? "no" : ""), v, out);
+    H("span", "", v === "transfers" ? "The whole interval lies above zero. With its molecules hidden, the group still improves the forecasts. The lesson can be taken to a new molecule."
+      : v === "does not transfer" ? "The whole interval lies below zero. With its molecules hidden, the group makes the forecasts worse. It helped only because it told the molecules apart."
+      : "The interval reaches across zero. The table cannot say whether the group helps or hurts for a new molecule. That is a statement about the evidence, and section 10 asks whether more molecules would settle it.", out);
+    $("#vd-case").textContent = cur == null ? "Your own setting. Pick a case to return to a measured one." : `Measured: ${CASES[cur].say}.`;
+    press($("#vd-cases"), cur == null ? -1 : cur);
+  }
+  function move(k, val, key) {
+    val = clamp(val, LO + 0.02, HI - 0.02); cur = null;
+    if (k === "p") { const d = val - p; if (lo + d < LO + 0.01 || hi + d > HI - 0.01) return; p = val; lo += d; hi += d; }
+    else if (k === "lo") lo = Math.min(val, p - 0.01); else hi = Math.max(val, p + 0.01);
+    draw();
+    if (key) { const e = $(`#vd-chart [data-k="${k}"]`); if (e) e.focus(); }
+  }
+  host.addEventListener("pointerdown", (ev) => {
+    const k = ev.target.dataset && ev.target.dataset.k; if (!k) return;
+    const box = host.querySelector("svg").getBoundingClientRect(), at = (k === "p" ? p : k === "lo" ? lo : hi);
+    drag = { k, off: ev.clientX - (box.left + geo.x(at)) }; ev.preventDefault();
+  });
+  window.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    const box = host.querySelector("svg").getBoundingClientRect(); move(drag.k, geo.inv(ev.clientX - box.left - drag.off));
+  });
+  for (const name of ["pointerup", "pointercancel"]) window.addEventListener(name, () => { drag = null; });
+  host.addEventListener("keydown", (ev) => {
+    const k = ev.target.dataset && ev.target.dataset.k; if (!k || !/^Arrow(Left|Right)$/.test(ev.key)) return;
+    move(k, (k === "p" ? p : k === "lo" ? lo : hi) + (ev.key === "ArrowRight" ? 0.02 : -0.02), true); ev.preventDefault();
+  });
+  pills($("#vd-cases"), CASES, 0, (i) => { cur = i; [p, lo, hi] = CASES[i].v; draw(); });
+  redraws.push(draw); draw();
+})();
+
+// ================= the map of the page: two more thumbnails
+(function () {
+  const vb = (w, h) => ({ viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: "xMidYMid meet", "aria-hidden": "true" });
+  const a = $("#su-5"), b = $("#su-6");
+  if (a) {                                             // a new molecule's row: one reaction measured, the rest asked for
+    const s = S("svg", vb(240, 84), a), r = rng(9);
+    for (let row = 0; row < 5; row++) for (let col = 0; col < 12; col++) {
+      const mine = row === 3, known = mine && col === 2;
+      S("rect", { x: 30 + col * 15.4, y: 6 + row * 14.6, width: 13, height: 12, rx: 1.5, fill: mine && !known ? "none" : "var(--ink)", "fill-opacity": mine ? (known ? 0.85 : 1) : (0.08 + 0.7 * Math.pow(r(), 2)).toFixed(2),
+        stroke: mine ? "var(--red)" : "none", "stroke-width": 1.4, "stroke-dasharray": mine && !known ? "2.5 2" : "none" }, s);
+    }
+  }
+  if (b) {                                             // one command, one report
+    const s = S("svg", vb(240, 84), b);
+    S("rect", { x: 4, y: 10, width: 232, height: 64, rx: 8, fill: "var(--tile)" }, s);
+    S("text", { x: 16, y: 36, style: "font:500 11.5px var(--mono);fill:var(--ink)" }, s).textContent = "$ transferledger run table.csv";
+    S("text", { x: 16, y: 56, style: "font:400 10.5px var(--mono);fill:var(--muted)" }, s).textContent = "report.html  ledger.json  equation.py";
+  }
 })();
 
 (function () {

@@ -67,7 +67,7 @@ def write(D, strict=True):
 
     names = [n for n in new if n != "equation"]
 
-    # ---------------- section 11: the field's models
+    # ---------------- section [[sec:s11]]: the field's models
     def told(rows, v):
         return [n for n in rows if rows[n]["verdict"] == v]
 
@@ -97,7 +97,7 @@ def write(D, strict=True):
     )
     gap_rf, gap_cu = -new["random forest"]["diff"][0], -new["curves"]["diff"][0]
     ck(round(gap_rf, 2) == round(gap_cu, 2), "one gap for both")
-    out["s11-claim"] = "A random forest predicts a hidden ligand better than the equation does."
+    out["s11-claim"] = "No. A random forest predicts a hidden ligand better than the equation does."
     p1 = (
         f"<p>{act('field:90 phosphines|new ligand', 'On the 90 phosphines')}, with a ligand hidden, the random forest scores {num(sk(new, 'random forest'))} "
         f"and the curves model {num(sk(new, 'curves'))}. Each is {num(gap_rf)} ahead of the equation ({num(sk(new, 'equation'))}), and the interval of that difference "
@@ -159,11 +159,11 @@ def write(D, strict=True):
         )
     p3 = (
         "<p>So accuracy is not what the equation offers. It offers size. On the phosphines it has three parts (a base rate for each coupling, a window in ligand size, a tent in ligand electronics), "
-        "against the forest's 500 trees. Each part can be tested on its own, and section 12 tests one.</p>"
+        "against the forest's 500 trees. Each part can be tested on its own, and section [[sec:s12]] tests one.</p>"
     )
     out["s11-after"] = p1 + p2 + tally + p3
 
-    # ---------------- section 12: the lower edge
+    # ---------------- section [[sec:s12]]: the lower edge
     C, B = D["cutwin"], D["bench"]
     lo_eq, hi_eq = C["edge"]["equation"]
     small = [g for g in C["ligands"] if g[0] < lo_eq]
@@ -247,11 +247,14 @@ def write(D, strict=True):
             table[("there is no lower edge", n)]["rival better"],
         )
 
-    ck(abs(told(ind, 8) - worst8) < 0.002, "the independent plates are those of KAN_Field_Baselines")
+    ck(
+        abs(told(ind, 8) - worst8) < 0.002,
+        "the independent plates are those of KAN_Field_Baselines",
+    )
     dep8, dep12 = told(dep, 8), min(told(dep, 12), told(dep, n_c))
     ck(dep8 < worst8 - 0.05 and dep12 > 0.95, "dependence weakens a plate of 8, not one of 12")
     out["s12-after"] = (
-        f"<p>The first block of fig. 16 shows what the edge rests on. Seven ligands of 2021 lie below {lo_eq} %. Three of them differ from an ordinary phosphine in more than size "
+        f"<p>The first block of fig. [[fig:f-plate]] shows what the edge rests on. Seven ligands of 2021 lie below {lo_eq} %. Three of them differ from an ordinary phosphine in more than size "
         f"(a cage, a triol and an allyl phosphine) and are inactive in every coupling. So are the four unusual ligands just above the edge. The other four are tri-n-alkylphosphines. "
         f"They are active in {easy} of 8 pairs in the two easiest couplings and in none of 12 in the three harder ones, where plain phosphines just inside the window are active in {in_hard} of {3 * inside['n']}. "
         f"{WORD[near].capitalize()} of those twelve fall short of the line by 3 yield points or less, so part of the edge depends on where active is drawn.</p>"
@@ -259,7 +262,7 @@ def write(D, strict=True):
         f"{WORD[n_aryl]} of them with an aryl group on phosphorus. For their {3 * n_c} pairs in the harder couplings the equation expects {round(B['expect']['eq'][1])} active, and the same equation without a lower edge {round(B['expect']['rival'][1])}. "
         f"In {B['n_sim']} simulated plates that draw each reaction on its own, the {n_c} candidates told the two forecasts apart every time, and 8 candidates did in {100 * worst8:.1f} % of them at worst. "
         f"That was too high for 8. A ligand's five outcomes move together: after the equation's forecast the 90 ligands still differ by a standard deviation of {num(sd)} on the log-odds. "
-        f"Simulated with that dependence (fig. 16b), 8 candidates tell the forecasts apart in {100 * dep8:.1f} % of plates at worst, and 12 or more in {100 * dep12:.1f} % or above. "
+        f"Simulated with that dependence (fig. [[fig:tf-plate]]), 8 candidates tell the forecasts apart in {100 * dep8:.1f} % of plates at worst, and 12 or more in {100 * dep12:.1f} % or above. "
         f"The three predictions are registered as H16 to H18 and are unchanged; a note dated December 15 records the lower figure. No bench run is planned at this time.</p>"
     )
     out["fq-cap"] = (
@@ -268,12 +271,12 @@ def write(D, strict=True):
         "Candidates are kraken entries not flagged as virtual, with a molar mass of at least 130. Whether each can be bought was not checked, and none has been run."
     )
 
-    # ---------------- the closing section, section 10 and the summary line
+    # ---------------- the closing section, section [[sec:s10]] and the summary line
     out["cannot-forest"] = (
         f"Beat a random forest on accuracy. On the 90 phosphines the forest is {num(gap_rf)} ahead of the equation on hidden ligands."
     )
     Z = D.get("second")
-    earlier = {"held": 7, "failed": 4}  # H1 to H11, as fig. 13 shows them
+    earlier = {"held": 7, "failed": 4}  # H1 to H11, as fig. [[fig:f-score]] shows them
     if Z:
         second(D, Z, out, ck)
         verdicts = [h["verdict"] for h in Z["predictions"]]
@@ -289,12 +292,12 @@ def write(D, strict=True):
             + ", 3 wait for a plate"
         )
         out["s10-more"] = (
-            "Seven more predictions were written on December 5. Four are about a second ligand table and are scored in section 13. "
-            "Three are about a plate that has not been run (section 12)."
+            "Seven more predictions were written on December 5. Four are about a second ligand table and are scored in section [[sec:s13]]. "
+            "Three are about a plate that has not been run (section [[sec:s12]])."
         )
     else:
         scored = "7 held, 4 failed, 7 not scored yet"
-        out["s10-more"] = "Seven more predictions were written on December 5 (section 12)."
+        out["s10-more"] = "Seven more predictions were written on December 5 (section [[sec:s12]])."
     out["su-n"] = "".join(
         f"<span><b>{n}</b>{what}</span>"
         for n, what in (
@@ -308,7 +311,7 @@ def write(D, strict=True):
 
 
 def second(D, Z, out, ck):
-    """Section 13: the second ligand table."""
+    """Section [[sec:s13]]: the second ligand table."""
     {h["id"]: h for h in Z["predictions"]}
     new = {r["name"]: r for r in Z["rungs"]["new ligand"]["rows"]}
 
@@ -380,7 +383,7 @@ def second(D, Z, out, ck):
         "the selectivity equation: two substrates and one ligand descriptor",
     )
     out["s13-claim"] = (
-        f"The result repeats on {Z['ligands']} ligands. Three of the four predictions held."
+        f"No. It repeats on {Z['ligands']} ligands, and three of the four predictions held."
     )
     out["s13-after"] = (
         f"<p>The ligands differ: knowing which ligand it is adds {num(Z['ceiling']['adds'][0])} of skill on ligands already seen. "

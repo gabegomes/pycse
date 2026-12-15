@@ -200,7 +200,7 @@
     for (const [a, b] of lines) { const fall = b < 0.05; S("line", { x1: 40, y1: y1(a), x2: 200, y2: y1(b), stroke: fall ? "var(--red)" : "var(--ink)", "stroke-width": 1.5, "stroke-linecap": "round", opacity: fall ? 0.85 : 1 }, s1); }
     for (const [x, t, anchor] of [[34, "shuffled", "end"], [206, "hidden", "start"]]) S("text", { x, y: 12, "text-anchor": anchor, style: "font:400 9.5px var(--mono);fill:var(--muted)" }, s1).textContent = t;
     const fell = lines.filter((l) => l[1] < 0.05).length;
-    $("#su-1t").textContent = `Often not. Gradient boosting falls to zero or below in ${fell} of ${lines.length} such tests, on five tables.`;
+    $("#su-1t").textContent = `Often not. With whole molecules held back, gradient boosting falls to zero or below in ${fell} of ${lines.length} tests on five tables.`;
     // 2. the test: whole columns of the table are held back
     const s2 = S("svg", vb(240, 84), $("#su-2")), r2 = rng(5), hid = new Set([3, 9, 14, 20]);
     for (let c = 0; c < 24; c++) for (let r = 0; r < 5; r++) S("rect", { x: 1 + c * 10, y: 8 + r * 14, width: 8, height: 12, rx: 1.5, fill: "var(--ink)", "fill-opacity": (0.08 + 0.8 * Math.pow(r2(), 2.2) * (c > 4 && c < 15 ? 1 : 0.25)).toFixed(2) }, s2);
@@ -213,8 +213,7 @@
     S("path", { d: path(C.grid.map((v, i) => [x3(v), y3(C.pwin[i])])), fill: "none", stroke: "var(--red)", "stroke-width": 1.8 }, s3);
     for (const v of [wa, wb]) S("text", { x: x3(v), y: 84, "text-anchor": "middle", style: "font:400 9.5px var(--mono);fill:var(--muted)" }, s3).textContent = v;
     const h10 = DATA.score.find((s) => s.id === "H10");
-    $("#su-3t").textContent = "Read from 90 ligands screened in 2021. Of 23 ligands published in 2024, 74 % of those inside the window were active and 17 % of those outside."
-      + (NEW.second ? ` On ${NEW.second.ligands} hydrogenation ligands a description of the ligand carried again.` : "");
+    $("#su-3t").textContent = `One. A phosphine works for nickel between ${wa} and ${wb} % buried volume. Read from 90 ligands of 2021, it held on 23 ligands published in 2024.`;
     void h10;
     // 4. the two forecasts for the untested phosphines, couplings 3 to 5 lowest
     const B = NEW.bench, s4 = S("svg", vb(240, 84), $("#su-4")), n4 = B.cand.length, cw = Math.min(6.4, 104 / n4);
@@ -222,6 +221,5 @@
       B.cand.forEach((m, c) => m[k].forEach((v, r) => S("rect", { x: x0 + c * cw, y: 16 + r * 12, width: cw - 1, height: 10.5, rx: 1.2, fill: mix(col, v), stroke: "var(--tile2)", "stroke-width": 0.5 }, s4)));
       S("text", { x: x0, y: 10, style: "font:400 9.5px var(--mono);fill:var(--muted)" }, s4).textContent = text;
     });
-    $("#su-4t").textContent = `${n4} small phosphines that no table has tested would settle it. In the three harder couplings one reading expects ${Math.round(B.expect.eq[1])} active pairs of ${n4 * 3}, the other ${Math.round(B.expect.rival[1])}.`;
   })();
 })();

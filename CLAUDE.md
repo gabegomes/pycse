@@ -336,23 +336,34 @@ controls with both forecasts, written by `explainer/export/plate_csv.py`.
 
 ### Explainer page (`explainer/`)
 The page "Reaction lessons that transfer" (see `explainer/README.md`). `python explainer/build.py`
-writes `explainer/built/kan_explainer.html` from `article.html`, three script files, `prose.py`,
-four data files and the figures of `factors.html` and `factors.js` (below); the build stops when a sentence of `prose.py` no longer agrees with the
-data. `explainer/export/field_baselines.py` and `hydrogenation.py` write two of the data files by
+writes `explainer/built/kan_explainer.html` from `article.html`, four script files, `prose.py`,
+four data files and the figures of `factors.html` and `factors.js` (below); the build stops when a
+sentence of `prose.py` no longer agrees with the data. It is written for a reader who has not seen
+the work: six lines (goal, obstacle, method, what was done, what was found, what it is for), a
+figure that carries the argument on the phosphine table in seven steps, a map of six parts, and in
+every section the question, the short answer and what was done before any detail. Section
+`s-score` defines skill, its interval and the verdict (figures `f-skill` and `f-verdict`, which
+can be operated) and lists the words of the page; `TERMS` in `guide.js` is the one dictionary for
+that list and for the notes shown on the first use of a word in a section. Keep that frame when a
+section is added, and add a word to `TERMS` before using it.
+No source file holds the number of a section or figure: write `[[sec:ID]]` and `[[fig:ID]]`, and
+`build.py` numbers them in the order of the page (`numbering`, `SUB_FIGURES`).
+`explainer/export/field_baselines.py` and `hydrogenation.py` write two of the data files by
 running the code cells of `KAN_Field_Baselines` and `KAN_Hydrogenation_Ligands` (a minute each
 with `FIELD_RESUME` / `HYDRO_RESUME`, hours without). After a change to those notebooks, export,
-build, run `node explainer/check.js`, and commit the built page with its sources. The page and
-the notebooks are written in US English. Not linted or tested in CI.
+build, run `node explainer/check.js "$PWD/explainer/built/kan_explainer.html" all full`, and commit
+the built page with its sources. The page and the notebooks are written in US English. Not linted
+or tested in CI.
 A companion page, "Reaction table factors" (mostly figures), shows what `KAN_Table_Factors` found:
 `explainer/export/table_factors.py` writes `data/table_factors.json` (two minutes with
 `RANK_RESUME`, `FIELD_RESUME` and `HYDRO_RESUME`), `python explainer/build_factors.py` writes
 `explainer/built/table_factors.html` from `factors.html` and `factors.js`, and
-`node explainer/check_factors.js` checks it in a browser. Its ten figures are also fig. 16b and
-figs. 18 to 26 of the main page (sections 12, 14 and 15): `factors_parts.py` takes each
-`<figure id="tf-NAME">` and the styles between `/*tf*/` markers out of `factors.html`, and
-`build.py` puts them at `<!--tf:NAME-->` in `article.html` with the main page's figure
-numbers (`TF_NUMBERS`). Change such a figure in `factors.html` or `factors.js`, then build
-both pages; `node explainer/check.js <page> wide,phone tf` checks the shared figures.
+`node explainer/check_factors.js` checks it in a browser. Its ten figures are also in the main
+page (sections `s12`, `s14` and `s15`): `factors_parts.py` takes each `<figure id="tf-NAME">` and
+the styles between `/*tf*/` markers out of `factors.html`, and `build.py` puts them at
+`<!--tf:NAME-->` in `article.html`, numbered with the other figures. Change such a figure in
+`factors.html` or `factors.js`, then build both pages;
+`node explainer/check.js <page> wide,phone tf` checks the shared figures.
 
 ### Utilities
 - `hashcache.py` - Disk caching for expensive computations
