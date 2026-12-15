@@ -104,3 +104,18 @@ def test_plan_with_floor(csv, capsys, tmp_path):
     assert "Knowing which site it is adds" in text
     saved = pd.read_json(out, typ="series")["new site"]
     assert set(saved) == {"ceiling", "curve", "detection"} and saved["curve"]["unit"] == "site"
+
+
+def test_plan_with_partner_and_known_rows(csv, capsys, tmp_path):
+    out = tmp_path / "plan.json"
+    code = main(["plan", str(csv), "--target", "response", "--group", "site", "--partner", "operator",
+                 "--known", "2", "--json", str(out)])  # fmt: skip
+    text = capsys.readouterr().out
+    assert code == 0 and "low rank" in text and "From identities alone" in text
+    assert (
+        "by the number of its rows known" in text
+        and "A new site from its description alone" in text
+    )
+    saved = pd.read_json(out, typ="series")["new site"]
+    assert set(saved) == {"ceiling", "curve", "known"}
+    assert saved["ceiling"]["rank"] in (0, 1, 2) and saved["known"]["unit"] == "site"

@@ -23,6 +23,7 @@ import pandas as pd
 
 from .baselines import baseline_status, field_baselines
 from .ceiling import unit_ceiling
+from .known import known_rows
 from .detection import detectable
 from .learning import learning_curve
 from .ledger import transfer_ledger
@@ -228,15 +229,27 @@ def cmd_plan(args):
     if not groups:
         raise SystemExit("a plan needs units to count: --group COL (repeatable)")
     out = {}
+    partners = None
+    if args.partner:
+        if args.partner == ["auto"]:
+            partners = "auto"
+        else:  # labels read from the file: a partner need not be a predictor
+            partners = [_column(_read(args.data), c).to_numpy() for c in args.partner]
     for name, shift in groups.items():
         top = unit_ceiling(X, y, shift, family=args.family, sample_weight=weight,
-                           n_jobs=args.jobs, random_state=args.seed)  # fmt: skip
+                           partners=partners, n_jobs=args.jobs, random_state=args.seed)  # fmt: skip
         print(top)
         print()
         curve = learning_curve(X, y, shift, family=args.family, sample_weight=weight,
                                n_jobs=args.jobs, random_state=args.seed)  # fmt: skip
         print(curve)
         out[name] = {"ceiling": top.to_dict(), "curve": curve.to_dict()}
+        if args.known:
+            known = known_rows(X, y, shift, k=args.known, family=args.family, partners=partners,
+                               sample_weight=weight, n_jobs=args.jobs, random_state=args.seed)  # fmt: skip
+            print()
+            print(known)
+            out[name]["known"] = known.to_dict()
         if args.floor:
             found = detectable(X, y, shift, family=args.family, sample_weight=weight,
                                n_trials=args.trials, n_jobs=args.jobs, random_state=args.seed)  # fmt: skip
@@ -392,6 +405,11 @@ def build_parser():
     p.add_argument("--floor", action="store_true",
                    help="also plant properties of known strength: what the units could have shown")  # fmt: skip
     p.add_argument("--trials", type=int, default=24, help="plantings per cell for --floor")
+    p.add_argument("--partner", action="append",
+                   help="a column naming what else a row is a cell of (the substrate of a ligand's "
+                        "reaction; repeatable, or 'auto'): adds the low-rank kind to the ceiling")  # fmt: skip
+    p.add_argument("--known", type=int, nargs="+", metavar="K",
+                   help="also score a new unit with K of its own rows known, against its description")  # fmt: skip
     p.add_argument("--jobs", type=int, default=None, help="parallel workers")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--json", help="write every table as JSON")

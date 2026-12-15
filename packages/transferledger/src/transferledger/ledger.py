@@ -524,6 +524,11 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
             detail of the cases seen. Pass ``{name: PieceModel}`` to score several statements
             side by side, each as a rung of its own name (for example a cut alone and a window
             alone), and :meth:`Ledger.compare` to ask whether one earns its place over another.
+        ceiling: True runs :func:`~transferledger.ceiling.unit_ceiling` for every shift that
+            holds out groups (``Ledger.ceilings``, the summary, the report and the JSON).
+            ``"low rank"`` also scores its low-rank kind, with the other group shifts as the
+            partners of each (or, with one group shift, each distinct row of the variables that
+            change within a group).
         n_splits: folds per scheme. A group shift with fewer groups leaves one out at a time.
         n_repeats: repeats of schemes whose splits depend on a seed.
         model_repeats: score the extra ``models`` on this many repeats only (default: all).
@@ -794,18 +799,24 @@ def transfer_ledger(X, y, shifts, *, model=None, models=None, family="gaussian",
         from .ceiling import unit_ceiling
         from .shifts import NewGroups
 
-        for name, s in shifts.items():
-            if isinstance(s, NewGroups):
-                ceilings[name] = unit_ceiling(
-                    frame,
-                    y,
-                    s,
-                    family=fam.name,
-                    sample_weight=w,
-                    level=level,
-                    random_state=random_state,
-                    n_jobs=n_jobs,
-                )
+        if ceiling not in (True, "low rank"):
+            raise ValueError("ceiling is True, False or 'low rank'")
+        groups = {name: s for name, s in shifts.items() if isinstance(s, NewGroups)}
+        for name, s in groups.items():
+            partners = None
+            if ceiling == "low rank":
+                partners = [o for other, o in groups.items() if other != name] or "auto"
+            ceilings[name] = unit_ceiling(
+                frame,
+                y,
+                s,
+                family=fam.name,
+                partners=partners,
+                sample_weight=w,
+                level=level,
+                random_state=random_state,
+                n_jobs=n_jobs,
+            )
     return Ledger(
         ceilings=ceilings, losses=row_losses, baselines=row_baselines, units=row_units, tol=tol,
         skill=skill, contributions=contributions, verdicts=verdicts, blocks=block_table,

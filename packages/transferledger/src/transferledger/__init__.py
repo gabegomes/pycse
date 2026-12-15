@@ -6,6 +6,8 @@ from .ceiling import Ceiling, unit_ceiling
 from .curves import KANAdditive, ModelCurves, SplineAdditive
 from .detection import Detection, detectable
 from .forms import FORMS, Form, Piece, match_curve, register_form
+from .identity import IdentityModel
+from .known import KnownRows, known_rows
 from .learning import LearningCurve, backtest, learning_curve
 from .ledger import Ledger, transfer_ledger
 from .model import PieceModel
@@ -13,9 +15,9 @@ from .preflight import Preflight, preflight
 from .shifts import BeyondRange, ForwardInTime, NewGroups, Reference, Shift, Splitter
 from .truth import scorecard
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __all__ = [
-    "transfer_ledger", "Ledger", "learning_curve", "LearningCurve", "backtest", "detectable", "Detection", "unit_ceiling", "Ceiling", "preflight", "Preflight", "PieceModel", "SplineAdditive", "KANAdditive", "ModelCurves", "Form", "Piece", "FORMS",
+    "transfer_ledger", "Ledger", "learning_curve", "LearningCurve", "backtest", "detectable", "Detection", "unit_ceiling", "Ceiling", "known_rows", "KnownRows", "IdentityModel", "preflight", "Preflight", "PieceModel", "SplineAdditive", "KANAdditive", "ModelCurves", "Form", "Piece", "FORMS",
     "register_form", "match_curve", "Shift", "Reference", "NewGroups", "ForwardInTime",
     "BeyondRange", "Splitter", "scorecard", "field_baselines", "baseline_status", "ThresholdRule",
     "AsProbability", "Bounded",

@@ -340,6 +340,49 @@ of their reactions inside the window against 17 % outside (p = 0.0047), balanced
 And in 4 of 6 Pd-catalyzed reactions the active ligands lay above a cut, the opposite side, as
 the ligation-state argument says.
 
+### When a unit is more than one number, and what a measured row is worth
+
+Many tables are arrays: a row is one cell of ligand x substrate, site x month, patient x drug.
+Two questions can then be asked of the table before any variable is used.
+
+```python
+from transferledger import known_rows
+
+ligands = NewGroups(ligand, "new ligand")
+top = unit_ceiling(df, y, ligands, partners=[substrate])  # adds a third kind: "low rank"
+top.rank()  # 0: a ligand is one number in this table; 1: two; ...
+
+known = known_rows(df, y, ligands, k=(1, 2), partners=[substrate])
+print(known)  # a new ligand from its description, from k of its own rows, from both
+known.worth()  # the fewest known rows that reach the skill of the description
+known.compare(("identity", 2), ("description", 0))  # with the ledger's interval
+```
+
+**How many numbers a unit is.** One level per unit says a ligand is good or bad whatever the
+substrate. With `partners=` (label arrays, other `NewGroups` shifts, column names, or `"auto"`)
+`unit_ceiling` also fits the table from the identities alone, with an `IdentityModel`: a level
+per unit and per partner and, at rank r, r hidden numbers each whose products let a unit be
+good with some partners and poor with others (matrix factorization for two components, the
+Rasch model at rank 0 on a yes/no target, a factorization machine for more). The rank is chosen
+inside each training fold and raised only for a gain of more than two standard errors.
+On 90 phosphines in five couplings the low-rank figure equals the additive one and the rank is
+0: a phosphine is one number there (+0.455 [+0.347, +0.563] against +0.464). For the |ee| of
+186 chiral ligands on five substrates the additive and boosted kinds give +0.125 and +0.112
+and the low-rank kind +0.359 [+0.287, +0.432] at rank 1: selectivity toward one family of
+substrates says nothing about the other, so no single curve of a ligand descriptor can carry
+it. `transfer_ledger(..., ceiling="low rank")` runs this kind too, with the other group shifts
+as partners.
+
+**A description, or a measurement.** `known_rows` holds out whole units, puts `k` rows of each
+back into training, and scores its other rows three ways: the description (a random forest of
+the variables by default), the identity alone, and the description plus one level per unit
+fitted to the known rows. For a new phosphine the description alone gives 0.374 [0.267, 0.481],
+its identity with two known reactions 0.363 and with three 0.515; for a new aryl halide of the
+Buchwald-Hartwig table, whose description does not transfer (0.159 [-0.243, 0.560]), one
+measured reaction gives 0.594 [0.477, 0.711]. The known rows are drawn at random: which row to
+measure first is a design question this does not answer. An identity model cannot score a unit
+with no row at all, so it is not a rung of the ledger.
+
 ## Taking the result elsewhere
 
 ```python
@@ -363,6 +406,7 @@ transferledger preflight data.csv --target yield --group site
 transferledger fit       data.csv --target yield --select-on group:site --save equation.json
 transferledger ledger    data.csv --target yield --group site --time date --report ledger.html
 transferledger plan      data.csv --target yield --group site --floor
+transferledger plan      data.csv --target ee --group ligand --partner substrate --known 1 2
 transferledger predict   equation.json new_rows.csv --out predictions.csv
 transferledger truth
 ```
@@ -378,7 +422,10 @@ given; `--baselines fast` keeps the three quick baselines, `--baselines none` le
 `--clusters K` holds out regions of the numeric columns when there are no labels. A column that
 defines a shift is not used as a predictor unless named with `--keep`. `predict` adds, per row,
 which variables lie outside the fitted range. `ledger --rule` also scores the best one-variable
-rule; `ledger --ceiling` also asks whether the units of each `--group` differ at all. CSV, TSV and Parquet files are read.
+rule; `ledger --ceiling` also asks whether the units of each `--group` differ at all.
+`plan --partner COL` (or `--partner auto`) adds the low-rank kind to the ceiling, and
+`plan --known K ...` scores a new unit with K of its own rows known against its description.
+CSV, TSV and Parquet files are read.
 
 ## Known answers
 
@@ -408,7 +455,9 @@ hold each above a stated floor, so a change that makes the method quietly worse 
 | `ledger.compare(a, b)`, `ledger.standings(shift)`, `ledger.brief()` | are two rungs told apart on the held-out rows; every rung against the equation; the result in words |
 | `field_baselines(family)`, `baseline_status()` | the standard models as extra rungs: `ThresholdRule`, linear model, random forest, EBM, SISSO (`AsProbability` and `Bounded` wrap a regressor for a yes/no target and keep a formula's predictions in range) |
 | `preflight(X, y, shifts)` | what the data can support |
-| `unit_ceiling(X, y, shift)` | what knowing the group adds on groups already seen, and how much of it the group's description reaches: `.state()`, `.ceiling()`, `.captured()`, `.skill`, `.adds` |
+| `unit_ceiling(X, y, shift, partners=...)` | what knowing the group adds on groups already seen, and how much of it the group's description reaches: `.state()`, `.ceiling()`, `.captured()`, `.skill`, `.adds`; with partners, a low-rank kind and `.rank()` |
+| `known_rows(X, y, shift, k=(1, 2))` | a new group from its description, from `k` of its own rows, and from both: `.skill`, `.table()`, `.compare(a, b)`, `.worth()`, `.verdict()` |
+| `IdentityModel(sizes, rank, family)` | a table from the identities of its units alone: `fit(C, y)`, `predict(C)`, `parts()` |
 | `learning_curve(X, y, shift)` | skill on unseen groups against the number of groups trained on: `.curve`, `.state()`, `.floor()`, `.advice()` |
 | `backtest(X, y, shift, have=...)` | measure a curve on part of the groups, then reveal the rest |
 | `detectable(X, y, shift)` | planted properties of known strength: `.power`, `.floor(shape)`, `.needed(share, shape)`, `.rate(units, share, shape)` |
@@ -421,9 +470,21 @@ hold each above a stated floor, so a change that makes the method quietly worse 
 
 ## Status
 
-Version 0.3. The equation's shape parameters (where a step sits, how wide it is) come from the
+Version 0.4. The equation's shape parameters (where a step sits, how wide it is) come from the
 curve and are not refined against the data afterward. Missing values are an error, not
 handled. Families beyond gaussian, binomial and poisson are not built.
+
+Changes in 0.4.0 (additions only; every table of 0.3.0 is unchanged):
+
+- Added `IdentityModel`: a table fitted from the identities of its units alone (levels and, at
+  rank r, r hidden numbers per unit; gaussian, binomial and poisson families).
+- `unit_ceiling(..., partners=...)` scores a third kind of model, "low rank", from identities
+  alone; `Ceiling.rank()` says how many numbers a unit is in its table, and `Ceiling.ranks`
+  how often each rank was chosen. Without `partners` nothing changes.
+  `transfer_ledger(..., ceiling="low rank")` passes the other group shifts as partners.
+- Added `known_rows`: whole units held out, `k` of each one's rows put back; the description,
+  the identity alone and both, with `compare` (the ledger's interval) and `worth()`.
+- `transferledger plan --partner COL --known K ...` on the command line.
 
 Changes in 0.3.0 (additions only; every table of 0.2.1 is unchanged):
 

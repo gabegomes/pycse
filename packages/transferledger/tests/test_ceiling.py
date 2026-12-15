@@ -66,3 +66,56 @@ def test_thin_units_count_in_the_boosted_model():
     c = unit_ceiling(X[["x"]], yes, NewGroups(unit, "new site"), family="binomial")
     row = c.adds[(c.adds.adds == "identity") & (c.adds.kind == "any")].iloc[0]
     assert row.contribution > 0.1
+
+
+def _array(trait, n_units=24, n_partners=6, seed=0):
+    """Every cell of units x partners. With ``trait`` a unit is good with half of the partners
+    and poor with the other half, which no single level of the unit can say."""
+    rng = np.random.default_rng(seed)
+    unit = np.repeat(np.arange(n_units), n_partners)
+    partner = np.tile(np.arange(n_partners), n_units)
+    load = np.where(np.arange(n_partners) < n_partners // 2, 1.0, -1.0)
+    level, hidden = rng.normal(size=n_units), rng.normal(size=n_units)
+    y = 0.5 * partner + (hidden[unit] * load[partner] if trait else level[unit])
+    y = y + 0.3 * rng.normal(size=len(unit))
+    return pd.DataFrame({"partner": partner.astype(float)}), y, unit, partner
+
+
+def test_no_partners_changes_nothing():
+    X, y, unit, _ = _array(trait=False)
+    c = unit_ceiling(X, y, NewGroups(unit, "new ligand"))
+    assert set(c.skill.kind) == {"additive", "any"}
+    assert c.ranks is None and c.rank() is None and "rank" not in c.to_dict()
+
+
+def test_low_rank_finds_a_unit_that_is_two_numbers():
+    X, y, unit, partner = _array(trait=True)
+    c = unit_ceiling(X, y, NewGroups(unit, "new ligand"), partners=[partner], ranks=(0, 1))
+    assert set(c.skill.kind) == {"additive", "any", "low rank"}
+    assert c.state() == "units differ"
+    assert c.ceiling().kind == "low rank" and c.ceiling().contribution > 0.4
+    assert c.ceiling("additive").contribution < 0.1
+    assert c.rank() == 1 and c.to_dict()["rank"] == 1
+    assert "two numbers" in str(c)
+    assert c.captured() is None  # nothing describes the unit here
+
+
+def test_low_rank_agrees_with_a_level_when_a_unit_is_one_number():
+    X, y, unit, partner = _array(trait=False)
+    c = unit_ceiling(X, y, NewGroups(unit, "new ligand"), partners="auto", ranks=(0, 1))
+    low, additive = c.ceiling("low rank"), c.ceiling("additive")
+    assert abs(low.contribution - additive.contribution) < 0.05
+    assert c.rank() == 0 and "one number" in c.verdict()
+
+
+def test_partners_by_name_and_errors():
+    X, y, unit, partner = _array(trait=True, n_units=12)
+    c = unit_ceiling(X, y, NewGroups(unit, "new ligand"), partners="partner", ranks=(0, 1))
+    assert c.rank() == 1
+    with pytest.raises(ValueError, match="does not have"):
+        unit_ceiling(X, y, NewGroups(unit, "new ligand"), partners=["missing"])
+    with pytest.raises(ValueError, match="rows"):
+        unit_ceiling(X, y, NewGroups(unit, "new ligand"), partners=[partner[:-1]])
+    rough = X.assign(partner=np.random.default_rng(0).normal(size=len(X)))
+    with pytest.raises(ValueError, match="name the partners"):
+        unit_ceiling(rough, y, NewGroups(unit, "new ligand"), partners="auto")

@@ -285,3 +285,21 @@ def test_ceiling_in_the_ledger_says_when_units_do_not_differ(tmp_path):
     page = ledger.report(tmp_path / "ledger.html")
     assert "Do the sites differ at all?" in page and "nothing to explain" in page
     pd.testing.assert_frame_equal(plain.skill, ledger.skill)
+
+
+@pytest.mark.slow
+def test_low_rank_ceiling_in_the_ledger(tmp_path):
+    # a ligand that is good with half of the substrates and poor with the other half
+    rng = np.random.default_rng(0)
+    ligand, substrate = np.repeat(np.arange(20), 6), np.tile(np.arange(6), 20)
+    trait = rng.normal(size=20)
+    y = trait[ligand] * np.where(substrate < 3, 1.0, -1.0) + 0.3 * rng.normal(size=120)
+    X = pd.DataFrame({"size": rng.normal(size=6)[substrate], "bulk": rng.normal(size=20)[ligand]})
+    shifts = [NewGroups(ligand, "new ligand"), NewGroups(substrate, "new substrate")]
+    ledger = transfer_ledger(X, y, shifts, n_repeats=1, ceiling="low rank")
+    top = ledger.ceilings["new ligand"]
+    assert top.ceiling().kind == "low rank" and top.rank() == 1
+    assert ledger.to_dict()["ceilings"]["new ligand"]["rank"] == 1
+    assert "low rank" in ledger.report(tmp_path / "ledger.html")
+    with pytest.raises(ValueError, match="low rank"):
+        transfer_ledger(X, y, shifts, n_repeats=1, ceiling="rank")
